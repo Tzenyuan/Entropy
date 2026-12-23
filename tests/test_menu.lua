@@ -21,6 +21,7 @@ local steps = {
 	{ "Go through the top door", "seen", "gap_room" }, { "Cross the broken bridge", "solved", "the_gap" },
 	{ "Go through the far door", "seen", "core_room" }, { "Stop the fall", "solved", "stop_the_fall" },
 	{ "Go out into the city", "seen", "street_room" }, { "Find the way to the Energy Core", "seen", "hill_room" },
+	{ "Open the first gate on Hill Street", "seen", "hill_gate" }, { "Open the second gate", "solved", "the_slope" }, { "Go on to the flywheel yard", "seen", "yard_room" },
 }
 for i, step in ipairs(steps) do
 	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])

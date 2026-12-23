@@ -11,6 +11,7 @@ function init(self)
 		place = "Lantern Street", flag = "street_room", say = city, ambient = vmath.vector4(0.36, 0.26, 0.44, 1),
 		doors = {
 			{ x = 47, words = function() return "Go back to the core" end, to = { room = "core", x = 735 } },
+			{ x = 1340, words = function() return "Go to Hill Street" end, to = { room = "hill", x = 60 } },
 		},
 	})
 	-- Nobody here moves. But if you leave and come back, one of them has.

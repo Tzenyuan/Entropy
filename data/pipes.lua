@@ -7,4 +7,8 @@ return {
 		{ points = { { -40, 31 }, { 1440, 31 } }, every = 84, speed = 62 },
 		{ points = { { -40, 12 }, { 1440, 12 } }, every = 130, speed = 44, size = 0.35 },
 	},
+	hill = {
+		{ points = { { -40, 31 }, { 1816, 31 } }, every = 84, speed = 62 },
+		{ points = { { -40, 12 }, { 1816, 12 } }, every = 130, speed = 44, size = 0.35 },
+	},
 }

@@ -11,23 +11,23 @@ function roof(c, x, w, top, r, seed) {                                        //
   ledge(c, x - 18, top - 4, w + 36, 12, STONE, 4.6); c.rect(x + 26, top - h - 3, w - 52, 5, tone(r, 5), { z: 15 });
 }
 function chimney(c, x, y, h) { c.block(x, y - h, 34, h, STONE, 2.8, { z: 11, edge: 3 }); c.block(x - 4, y - h - 6, 42, 10, STONE, 4, { z: 14, edge: 2 }); for (const i of [6, 20]) c.block(x + i, y - h - 18, 9, 14, R.rust, 3, { z: 12, edge: 2 }); }
-function awning(c, x, y, w, a, b) {
+export function awning(c, x, y, w, a, b) {
   c.poly([[x, y], [x + w, y], [x + w + 12, y + 44], [x - 12, y + 44]], (i, j, u) => { const s = Math.floor(u * 11); return mix(tone(s % 2 ? a : b, 4 - (j - y) / 16), hex("ffe0a0"), j - y < 4 ? 0.4 : 0); }, { z: 24 });
   for (let k = 0; k < 11; k++) { const q = x - 12 + (k + 0.5) * (w + 24) / 11; c.disc(q, y + 44, (w + 24) / 22, 9, (i, j) => (j < 0 ? null : tone(k % 2 ? a : b, 2.6 - j / 6)), { z: 24 }); }
   c.shade(x - 10, y + 54, w + 20, 34, (i, j) => 0.55 + 0.45 * (j - y - 54) / 34);
 }
-function house(c, x, w, top, o) {
+export function house(c, x, w, top, o) {
   wall(c, x, top, w, F - top, { ramp: o.ramp, seed: o.seed, plaster: o.plaster ?? 0.6, base: o.base ?? 3 });
   c.rect(x, F - 26, w, 26, (i, j) => tone(STONE, 2 + (j < 3 ? 1.6 : 0) + (i % 60 < 2 ? -1 : 0)), { z: 9 });
   for (const e of [x, x + w - 16]) for (let j = top; j < F - 26; j += 28) c.block(e + (((j - top) / 28) % 2 ? 0 : e === x ? 0 : -6), j, ((j - top) / 28) % 2 ? 16 : 22, 27, STONE, 3.6, { z: 10, edge: 2 });
   ledge(c, x - 8, F - 238, w + 16, 11, STONE, 4.2); if (o.tall) ledge(c, x - 8, F - 404, w + 16, 10, STONE, 4.2);
   roof(c, x, w, top, o.roof, o.seed); chimney(c, x + w * 0.7, top - 34, 54);
 }
-function houseDoor(c, x, r, number) {
+export function houseDoor(c, x, r, number) {
   c.block(x - 34, F - 146, 68, 146, STONE, 3.4, { z: 12, edge: 4 }); c.block(x - 25, F - 136, 50, 136, r, 2.4, { z: 10, edge: 3 }); for (const j of [F - 124, F - 62]) c.block(x - 17, j, 34, 48, r, 1.8, { z: 8, edge: 2 });
   c.ball(x + 17, F - 66, 3.4, GOLD, 4, { z: 16 }); c.rect(x - 17, F - 124, 34, 22, (i, j) => mix(hex("8a4358"), hex("ffd08a"), j / 30), { z: 6, glow: 0.3 }); write(c, x, F - 96, number, GOLD[4], 1, { centre: true }); c.block(x - 40, F - 10, 80, 12, STONE, 4, { z: 16, edge: 2 });
 }
-function flowers(c, x, y, w, seed) {                                          // a window box. Every petal has stopped too
+export function flowers(c, x, y, w, seed) {                                          // a window box. Every petal has stopped too
   c.block(x, y, w, 13, R.rust, 3, { z: 18, edge: 2 }); for (let i = 3; i < w - 2; i += 4) { const h = 6 + noise(i, seed) * 14; c.line(x + i, y, x + i + (noise(i, 2, seed) - 0.5) * 6, y - h, R.green[2 + (i % 3)], 2, { z: 16 }); if (noise(i, 3, seed) > 0.4) c.ball(x + i + (noise(i, 2, seed) - 0.5) * 6, y - h, 3, [R.cloth, GOLD, R.red][i % 3], 3.4, { z: 20 }); }
 }
 function bakery(c, x) {

@@ -1,0 +1,2 @@
+images { image: "/assets/art/dot_white.png" }
+extrude_borders: 2

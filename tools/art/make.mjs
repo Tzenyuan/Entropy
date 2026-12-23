@@ -21,6 +21,8 @@ import * as ending from "./ending.mjs";
 import * as aether from "./aether.mjs";
 import * as faces from "./faces.mjs";
 import * as street from "./street.mjs";
+import * as machines from "./machines.mjs";
+import * as hill from "./hill.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
 
@@ -40,7 +42,7 @@ const JOBS = {
     [0, 0, 0, 1, 1, 0, 2, 3, 2, 3, 0, 0].forEach((pose, i) => save("perch" + two(i + 1), life.perch(pose)));
   },
   gap: () => { save("gap_start", gap.start()); save("gap_middle", gap.middle()); save("gap_end", gap.end()); save("field", gap.field()); save("sheen", gap.sheen()); each(gap.props()); },
-  people: () => { for (const kind of ["watch", "crate", "think"]) for (let i = 0; i < 8; i++) save(`echo_${kind}0${i + 1}`, people.echo(kind, i)); save("radio", people.radio()); save("ui_cole", people.coleFace()); save("ui_radio", people.radioFace()); save("ui_message", people.messageFace()); },
+  people: () => { for (const kind of ["watch", "crate", "think", "boast", "heart", "feel"]) for (let i = 0; i < 8; i++) save(`echo_${kind}0${i + 1}`, people.echo(kind, i)); save("radio", people.radio()); save("ui_cole", people.coleFace()); save("ui_radio", people.radioFace()); save("ui_message", people.messageFace()); },
   drop: () => each(drop.all()),
   garden: () => each(garden.all()),
   prologue: () => { const story = prologue.all(); for (const name in story) save("story_" + name, story[name]); },
@@ -62,6 +64,8 @@ const JOBS = {
   },
   faces: () => { save("ui_wren", faces.wren()); save("ui_tomas", faces.tomas(people.G)); save("ui_file", faces.file()); for (let n = 1; n <= 6; n++) save("drawing" + n, drawing(n)); save("easel", easel()); },
   street: () => each(street.all()),
+  machines: () => each(machines.all()),
+  hill: () => each(hill.all()),
 };
 
 if (isMainThread) {

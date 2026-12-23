@@ -1,0 +1,13 @@
+images { image: "/assets/normal/cart0.png" }
+images { image: "/assets/normal/cart1.png" }
+images { image: "/assets/normal/cart2.png" }
+images { image: "/assets/normal/winch.png" }
+images { image: "/assets/normal/winch_wheel.png" }
+images { image: "/assets/normal/top_pulley.png" }
+images { image: "/assets/normal/slate.png" }
+images { image: "/assets/normal/speed_sign.png" }
+images { image: "/assets/normal/paddle.png" }
+images { image: "/assets/normal/big_gate.png" }
+images { image: "/assets/normal/bumper.png" }
+images { image: "/assets/normal/wire_rope.png" }
+extrude_borders: 2
