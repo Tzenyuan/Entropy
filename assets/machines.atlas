@@ -5,6 +5,7 @@ images { image: "/assets/art/winch.png" }
 images { image: "/assets/art/winch_wheel.png" }
 images { image: "/assets/art/top_pulley.png" }
 images { image: "/assets/art/slate.png" }
+images { image: "/assets/art/slate_wide.png" }
 images { image: "/assets/art/speed_sign.png" }
 images { image: "/assets/art/paddle.png" }
 images { image: "/assets/art/big_gate.png" }

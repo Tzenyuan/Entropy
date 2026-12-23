@@ -24,6 +24,7 @@ local steps = {
 	{ "Open the first gate on Hill Street", "seen", "hill_gate" }, { "Open the second gate", "solved", "the_slope" }, { "Go on to the flywheel yard", "seen", "yard_room" },
 	{ "Turn the first flywheel", "seen", "yard_gate" }, { "Turn the second flywheel", "solved", "the_flywheel" }, { "Go on to the post office", "seen", "post_room" },
 	{ "Find something that can throw a parcel", "seen", "launcher" }, { "Send the first parcel up", "seen", "post_gate" }, { "Send the second parcel up", "solved", "the_spring_lift" }, { "Go on to the energy centre", "seen", "centre_room" },
+	{ "Fill the first receiver", "seen", "centre_gate" }, { "Fill the second receiver", "solved", "the_rough_track" }, { "Go on to the Energy Core", "seen", "energy_room" },
 }
 for i, step in ipairs(steps) do
 	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])

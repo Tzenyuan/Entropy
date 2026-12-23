@@ -11,7 +11,7 @@ function init(self)
 	for name, list in pairs(looks) do
 		if hash(name) == self.room then
 			for i, look in ipairs(list) do
-				self.things[i] = use.add({ x = look.x, y = look.y, reach = 20, rank = 0, look = i, words = function() return look.words end })
+				self.things[i] = use.add({ x = look.x, y = look.y, reach = 20, rank = 0, look = i, words = function() if not look.solved or state.solved[look.solved] then return look.words end end })
 			end
 			self.list = list
 		end

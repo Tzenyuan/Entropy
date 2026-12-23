@@ -139,7 +139,22 @@ return {
 			nova("The shop did not sell any others."),
 		} },
 	},
+	centre = {
+		{ x = 400, y = 64, words = "Look at the frost", lines = {
+			you("Why is there ice in here?"),
+			nova("Warmth is energy too. Someone has been thorough."),
+		} },
+		{ x = 1035, y = 64, words = "Look at the window", lines = {
+			you("Someone is standing behind that glass."),
+			nova("The night shift is very dedicated."),
+		} },
+		{ x = 930, y = 64, words = "Look at the cat", solved = "the_rough_track", lines = {
+			you("That's the cat from the tram."),
+			nova("It has found the missing energy. It has not reported it."),
+		} },
+	},
 	robots = {
+		centre = { you("It's sweeping snow. Indoors."), nova("It has waited its whole life for this.") },
 		post = { you("It's sorting the dust by size."), nova("Standards must be kept.") },
 		yard = { you("It's polishing the bolts."), nova("There are nine thousand. It has favourites.") },
 		hill = { you("It's sweeping uphill."), nova("The dust always comes back down. It calls this job security.") },

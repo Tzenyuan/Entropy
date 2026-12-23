@@ -1,0 +1,27 @@
+-- A little snow, drifting through a broken roof. Each flake falls past the
+-- camera, then starts again at the top.
+local function start(flake, x, y)
+	flake.x, flake.y = x + math.random() * 700 - 350, y
+	flake.fall, flake.sway, flake.size = 9 + math.random() * 14, math.random() * 6, 0.09 + math.random() * 0.12
+end
+
+function init(self)
+	self.flakes, self.time = {}, 0
+	while go.exists("/flake" .. #self.flakes + 1) do
+		local flake = { id = "/flake" .. #self.flakes + 1 }
+		start(flake, 320, 70 + math.random() * 290)
+		go.set(flake.id .. "#sprite", "tint", vmath.vector4(0.62, 0.74, 0.95, 1))
+		self.flakes[#self.flakes + 1] = flake
+	end
+end
+
+function update(self, dt)
+	self.time = self.time + dt
+	local camera = go.get_position("/camera").x
+	for _, f in ipairs(self.flakes) do
+		f.y = f.y - f.fall * dt
+		if f.y < 66 or math.abs(f.x - camera) > 380 then start(f, camera, f.y < 66 and 345 or f.y) end
+		go.set_position(vmath.vector3(f.x + math.sin(self.time * 0.9 + f.sway) * 8, f.y, 0.04), f.id)
+		go.set_scale(vmath.vector3(f.size, f.size, 1), f.id)
+	end
+end

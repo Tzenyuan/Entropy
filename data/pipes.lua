@@ -19,4 +19,8 @@ return {
 		{ points = { { -40, 31 }, { 1590, 31 } }, every = 84, speed = 64 },
 		{ points = { { -40, 12 }, { 1590, 12 } }, every = 130, speed = 46, size = 0.35 },
 	},
+	centre = {
+		{ points = { { -40, 31 }, { 1570, 31 } }, every = 72, speed = 72 },
+		{ points = { { -40, 12 }, { 1570, 12 } }, every = 104, speed = 54, size = 0.35 },
+	},
 }

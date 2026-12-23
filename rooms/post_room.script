@@ -10,6 +10,7 @@ function init(self)
 		place = "The Post Office", flag = "post_room", solved = "the_spring_lift", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.36, 0.28, 0.46, 1),
 		doors = {
 			{ x = 47, words = function() return "Go back to the flywheel yard" end, to = { room = "yard", x = 1585 } },
+			{ x = 1500, words = function() return "Go to the energy centre" end, to = { room = "centre", x = 60 } },
 		},
 	})
 end
