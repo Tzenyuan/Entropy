@@ -1,0 +1,29 @@
+-- One of Lucia's chalk drawings. The first look puts it in the Journal.
+local drawings = require("data.drawings")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+go.property("number", 1)
+
+local HUD = "main:/screens#hud"
+
+function init(self)
+	local at = go.get_position()
+	self.flag = "drawing" .. self.number
+	sprite.play_flipbook("#sprite", self.flag)
+	self.thing = use.add({ x = at.x, y = 64, reach = 20, rank = 0.5, words = function() return "Look at the drawing" end })
+end
+
+function final(self) use.remove(self.thing) end
+
+function on_message(self, message_id)
+	if message_id ~= hash("use") then return end
+	msg.post(HUD, "bark", { lines = drawings[self.number].lines })
+	if state.seen[self.flag] then return end
+	state.seen[self.flag] = true
+	sound.play("chalk", 0.6)
+	local found = 0
+	for i = 1, #drawings do if state.seen["drawing" .. i] then found = found + 1 end end
+	msg.post(HUD, "toast", { title = "Lucia's drawings: " .. found .. " of " .. #drawings, text = "Added to your Journal. Press J." })
+end

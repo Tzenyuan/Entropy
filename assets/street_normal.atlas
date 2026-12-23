@@ -1,0 +1,6 @@
+images { image: "/assets/normal/lamp_off.png" }
+images { image: "/assets/normal/lamp_on.png" }
+images { image: "/assets/normal/newspaper.png" }
+images { image: "/assets/normal/family1.png" }
+images { image: "/assets/normal/family2.png" }
+extrude_borders: 2

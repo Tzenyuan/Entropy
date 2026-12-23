@@ -2,7 +2,7 @@
 // and the old radios that still speak for everyone else.
 import { Canvas, ramp, hex, tone, mix, clamp, noise, dither } from "./canvas.mjs";
 import { R, INK } from "./parts.mjs";
-const G = ramp("0a2c52", "125a86", "1f8fb8", "4fcbe6", "a5f3ff", "f2ffff");       // light, not colour
+export const G = ramp("0a2c52", "125a86", "1f8fb8", "4fcbe6", "a5f3ff", "f2ffff");       // light, not colour
 export const ECHO_W = 130, ECHO_H = 180;
 
 // The same puppet idea as the hero: angles for legs and arms, 0 hangs down.

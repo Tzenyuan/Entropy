@@ -393,8 +393,23 @@ embedded_instances {
 }
 embedded_instances {
   id: "solids"
-  data: "embedded_components {\n  id: \"solids\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 130.0 y: 32.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: -13.0 y: 232.0 }\\n    rotation { }\\n    index: 3\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 481.0 y: 32.0 }\\n    rotation { }\\n    index: 6\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 680.0 y: 232.0 }\\n    rotation { }\\n    index: 9\\n    count: 3\\n  }\\n  data: 170.0\\n  data: 32.0\\n  data: 10.0\\n  data: 27.0\\n  data: 168.0\\n  data: 10.0\\n  data: 181.0\\n  data: 32.0\\n  data: 10.0\\n  data: 20.0\\n  data: 168.0\\n  data: 10.0\\n}\\n\"\n}\n"
+  data: "embedded_components {\n  id: \"solids\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 130.0 y: 32.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: -13.0 y: 232.0 }\\n    rotation { }\\n    index: 3\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 481.0 y: 32.0 }\\n    rotation { }\\n    index: 6\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 810.0 y: 232.0 }\\n    rotation { }\\n    index: 9\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 735.0 y: 54.0 }\\n    rotation { }\\n    index: 12\\n    count: 3\\n  }\\n  data: 170.0\\n  data: 32.0\\n  data: 10.0\\n  data: 27.0\\n  data: 168.0\\n  data: 10.0\\n  data: 181.0\\n  data: 32.0\\n  data: 10.0\\n  data: 20.0\\n  data: 168.0\\n  data: 10.0\\n  data: 73.0\\n  data: 10.0\\n  data: 10.0\\n}\\n\"\n}\n"
   position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "end_wall"
+  data: "embedded_components {\n  id: \"body\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 680.0 y: 232.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  data: 20.0\\n  data: 168.0\\n  data: 10.0\\n}\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "city_door"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"city_door\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/city.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/city_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 748 y: 126 z: -0.4 }
+}
+embedded_instances {
+  id: "gangway"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"gangway\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/city.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/city_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 585 y: 54 z: -0.16 }
 }
 embedded_instances {
   id: "flame1"

@@ -12,5 +12,14 @@ images { image: "/assets/art/ui_cartSketch.png" }
 images { image: "/assets/art/ui_cole.png" }
 images { image: "/assets/art/ui_radio.png" }
 images { image: "/assets/art/ui_message.png" }
+images { image: "/assets/art/ui_wren.png" }
+images { image: "/assets/art/ui_tomas.png" }
+images { image: "/assets/art/ui_file.png" }
+images { image: "/assets/art/drawing1.png" }
+images { image: "/assets/art/drawing2.png" }
+images { image: "/assets/art/drawing3.png" }
+images { image: "/assets/art/drawing4.png" }
+images { image: "/assets/art/drawing5.png" }
+images { image: "/assets/art/drawing6.png" }
 images { image: "/assets/art/glow.png" }
 extrude_borders: 2

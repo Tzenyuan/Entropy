@@ -1,0 +1,10 @@
+-- Where golden light runs through the pipes of each room in Chapter 2. The
+-- points are listed from left to right, the way the light flows: towards the
+-- Genesis Engine. Once the Energy Core works, it flows back to the city.
+-- every: units between two drops of light.  speed: units each second.
+return {
+	street = {
+		{ points = { { -40, 31 }, { 1440, 31 } }, every = 84, speed = 62 },
+		{ points = { { -40, 12 }, { 1440, 12 } }, every = 130, speed = 44, size = 0.35 },
+	},
+}

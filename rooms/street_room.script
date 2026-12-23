@@ -1,0 +1,37 @@
+-- Lantern Street: a quiet walk into the city, and Wren's first call.
+local city = require("data.city")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+
+local CALL_X = 700                               -- where the radio starts to crackle
+
+function init(self)
+	room.enter(self, {
+		place = "Lantern Street", flag = "street_room", say = city, ambient = vmath.vector4(0.36, 0.26, 0.44, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to the core" end, to = { room = "core", x = 735 } },
+		},
+	})
+	-- Nobody here moves. But if you leave and come back, one of them has.
+	if state.seen.street_left then sprite.play_flipbook("/family#sprite", "family2") end
+end
+
+function final(self)
+	if state.seen.street_room then state.seen.street_left = true end
+	room.final(self)
+end
+
+function update(self, dt)
+	room.update(self, dt)
+	local free = state.seen.street_room and not state.seen.wren and not state.busy and not self.talking
+	if free and go.get_position("/player").x > CALL_X and not self.calling then
+		self.calling = true
+		sound.play("static", 0.5)
+		state.busy = true                          -- stand still and listen
+		timer.delay(0.9, false, function() room.say(self, "wren", city.wren, function() self.calling = nil end) end)
+	end
+end
+
+on_message = room.on_message
+on_input = room.on_input

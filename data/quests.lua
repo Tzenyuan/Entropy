@@ -13,4 +13,6 @@ return {
 	{ text = "Cross the broken bridge", done = { "solved", "the_gap" } },
 	{ text = "Go through the far door", done = { "seen", "core_room" } },
 	{ text = "Stop the fall", done = { "solved", "stop_the_fall" } },
+	{ text = "Go out into the city", done = { "seen", "street_room" } },
+	{ text = "Find the way to the Energy Core", done = { "seen", "hill_room" } },
 }

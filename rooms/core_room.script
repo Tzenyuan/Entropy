@@ -1,6 +1,7 @@
 -- What happens around the Gravity Core besides the ride: conversations, the
 -- simulator cutting out, and the end of Chapter 1.
 local lights = require("game.lights")
+local city = require("data.city")
 local puzzle = require("data.stop_the_fall")
 local quake = require("rooms.quake")
 local sound = require("game.sound")
@@ -17,21 +18,42 @@ local function say(self, name, lines, more)
 	msg.post(HUD, "talk", { lines = lines, done = msg.url(), low = more and more.low, cut = more and more.cut })
 end
 
+-- The way into Chapter 2: a door in the shaft wall and a gangway to it. It is
+-- there only while the platform is home, so the gangway slides in for a ride.
+local function show_way_out(self, dt)
+	local out = self.open and not state.riding
+	self.slide = math.max(0, math.min(1, self.slide + (out and dt or -dt) / 1.1))
+	local t = self.slide * self.slide * (3 - 2 * self.slide)
+	local up = state.fall and state.fall.depth * 24 or 0       -- the wall slides past with the rest of the shaft
+	go.set_position(vmath.vector3(585 + 150 * t, 54, -0.16), "/gangway")
+	go.set_position(vmath.vector3(748, 126 + up, -0.4), "/city_door")
+	go.set("/city_door#sprite", "tint", self.open and vmath.vector4(1) or vmath.vector4(0))
+	go.set_position(vmath.vector3(644, 85 - 46 * t, t > 0 and -0.17 or -0.12), "/rail_end")
+	self.door_light.y, self.door_light.strength = 130 + up, self.open and 0.35 + 0.65 * t or 0
+end
+
 function init(self)
 	msg.post(".", "acquire_input_focus")
 	lights.ambient = vmath.vector4(0.24, 0.23, 0.46, 1)
 	quake.init(self, 12)
-	self.back = use.add({ x = 47, y = 64, words = function() return "Go back" end })
+	self.back = use.add({ x = 47, y = 64, go = "gap", words = function() return "Go back" end })
+	self.door = use.add({ x = 748, y = 64, go = "street", words = function() if self.open then return "Go out into the city" end end })
+	self.door_light = lights.add({ x = 748, y = 130, height = 50, radius = 200, r = 0.85, g = 0.42, b = 0.2, strength = 0 })
+	self.slide = 0                                 -- how far out the gangway is, from 0 to 1
+	if state.solved.stop_the_fall then self.slide, self.open = 1, true msg.post("/end_wall", "disable") end
+	show_way_out(self, 0)
+	if self.open and not state.seen.way_out then timer.delay(1.6, false, function() say(self, "way_out", city.way_out) end) end
 	if not state.seen.core_room then
 		msg.post(HUD, "place", { text = "The Gravity Core" })
 		timer.delay(1.6, false, function() say(self, "core_room", puzzle.say.enter) end)
 	end
 end
 
-function final(self) use.remove(self.back) end
+function final(self) use.remove(self.back) use.remove(self.door) lights.remove(self.door_light) end
 
 function update(self, dt)
 	if self.out then lights.power = 0 else quake.update(self, dt) end
+	show_way_out(self, math.min(dt, 1 / 20))
 end
 
 local function fill(lines, values)               -- put this run's numbers into the words
@@ -92,7 +114,12 @@ function on_message(self, message_id, message)
 	elseif message_id == hash("home") then
 		timer.delay(1, false, function() msg.post(ENDING, "chapter", { done = msg.url() }) end)
 	elseif message_id == hash("chapter_over") then
-		state.scene, state.busy = nil, false
+		state.scene, state.busy = nil, true
+		sound.play("clamp", 0.7, 0.8) sound.play("lift_up", 0.5, 0.7)
+		msg.post("/end_wall", "disable")
+		msg.post("/camera", "look", { x = 560, y = 180, speed = 1.6 })
+		self.open = true
+		timer.delay(1.5, false, function() say(self, "way_out", city.way_out) end)
 	elseif message_id == hash("talked") then
 		local flag = self.talking
 		self.talking = nil
@@ -106,9 +133,14 @@ function on_message(self, message_id, message)
 			msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
 		elseif flag then
 			state.seen[flag] = true
+			if flag == "way_out" then msg.post("/camera", "look_away") end
 		end
 	elseif message_id == hash("use") then
-		msg.post("main:/rooms", "go_to", { room = "gap", x = 2085, y = 64 })
+		if message.go == "street" then
+			msg.post("main:/rooms", "go_to", { room = "street", x = 60, y = 64 })
+		else
+			msg.post("main:/rooms", "go_to", { room = "gap", x = 2085, y = 64 })
+		end
 	end
 end
 

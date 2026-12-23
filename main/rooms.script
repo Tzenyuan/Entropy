@@ -6,11 +6,13 @@ local sound = require("game.sound")
 local save = require("game.save")
 local settings = require("game.settings")
 
-local LOADERS = { menu = "#menu", prologue = "#prologue", wake = "#wake_room", drop = "#drop_room", garden = "#garden_room", hall = "#hall_room", lift = "#lift_room", gap = "#gap_room", core = "#core_room" }
+local LOADERS = { menu = "#menu", prologue = "#prologue", wake = "#wake_room", drop = "#drop_room", garden = "#garden_room", hall = "#hall_room", lift = "#lift_room", gap = "#gap_room", core = "#core_room",
+	street = "#street_room" }
 
 -- Each room's own layers over the music. They all started together, so they
 -- stay in time however often the player goes back and forth.
-local LAYERS = { drop = { harp = 0.1, drums = 0.12 }, garden = { harp = 0.34 }, hall = { pulse = 0.34 }, lift = { pulse = 0.2 }, gap = { harp = 0.26 }, core = { drums = 0.42, pulse = 0.16 } }
+local LAYERS = { drop = { harp = 0.1, drums = 0.12 }, garden = { harp = 0.34 }, hall = { pulse = 0.34 }, lift = { pulse = 0.2 }, gap = { harp = 0.26 }, core = { drums = 0.42, pulse = 0.16 },
+	street = { strings = 0.4 } }
 
 -- Some browsers block storage, for example in strict private windows. Only the
 -- browser knows, so ask it. The answer arrives a moment later.
@@ -75,7 +77,7 @@ function on_message(self, message_id, message, sender)
 		state.zone, state.flight, state.fall, state.scene = nil, nil, nil, nil
 		local layers = LAYERS[self.room] or {}
 		if self.room == "core" and state.solved.stop_the_fall then layers = { harp = 0.3 } end
-		for _, name in ipairs({ "harp", "pulse", "drums" }) do sound.level(name, layers[name] or 0) end
+		for _, name in ipairs({ "harp", "pulse", "drums", "strings", "ticks" }) do sound.level(name, layers[name] or 0) end
 		msg.post(sender, "enable")
 		msg.post("/screens#hud", "fade_in")
 	end

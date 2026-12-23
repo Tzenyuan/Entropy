@@ -1,0 +1,67 @@
+-- Drops of golden light that travel along the pipes in data/pipes.lua. Other
+-- scripts can send "drip" to pour one more drop in, such as a lamp going out.
+local pipes = require("data.pipes")
+local state = require("game.state")
+
+go.property("room", hash("street"))
+
+local function measure(points)                   -- how long the pipe is, and where each bend comes
+	local long, bends = 0, { 0 }
+	for i = 2, #points do
+		local dx, dy = points[i][1] - points[i - 1][1], points[i][2] - points[i - 1][2]
+		long = long + math.sqrt(dx * dx + dy * dy)
+		bends[i] = long
+	end
+	return long, bends
+end
+
+local function place(drop, pipe, at)             -- put a drop this far along the pipe
+	local i = 2
+	while i < #pipe.points and pipe.bends[i] < at do i = i + 1 end
+	local a, b = pipe.points[i - 1], pipe.points[i]
+	local t = (at - pipe.bends[i - 1]) / math.max(1, pipe.bends[i] - pipe.bends[i - 1])
+	go.set_position(vmath.vector3(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, pipe.z or -0.5), drop)
+	go.set_rotation(vmath.quat_rotation_z(math.atan2(b[2] - a[2], b[1] - a[1])), drop)
+end
+
+local function pour(size) return factory.create("#drop", vmath.vector3(0, -900, 0), nil, {}, size or 0.5) end
+
+function init(self)
+	self.pipes, self.drips, self.time = {}, {}, 0
+	for name, list in pairs(pipes) do
+		if hash(name) == self.room then
+			for i, from in ipairs(list) do
+				local long, bends = measure(from.points)
+				local pipe = { points = from.points, z = from.z, bends = bends, every = from.every, speed = from.speed, long = long, drops = {} }
+				for n = 1, math.ceil(long / from.every) do pipe.drops[n] = pour(from.size) end
+				self.pipes[i] = pipe
+			end
+		end
+	end
+end
+
+function update(self, dt)
+	self.time = self.time + dt * (state.solved.the_energy_core and -1 or 1)
+	for _, pipe in ipairs(self.pipes) do
+		local loop = #pipe.drops * pipe.every
+		for n, drop in ipairs(pipe.drops) do place(drop, pipe, math.min(pipe.long, (n * pipe.every + self.time * pipe.speed) % loop)) end
+	end
+	for i = #self.drips, 1, -1 do                 -- extra drops hurry along the first pipe, then fade
+		local d = self.drips[i]
+		d.at, d.life = d.at + 240 * dt, d.life - dt
+		if d.life <= 0 or d.at > self.pipes[1].long then
+			go.delete(d.id)
+			table.remove(self.drips, i)
+		else
+			place(d.id, self.pipes[1], d.at)
+			local k = math.min(1, d.life)
+			go.set(msg.url(nil, d.id, "sprite"), "tint", vmath.vector4(k, k, k, 1))
+		end
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("drip") then
+		table.insert(self.drips, { id = pour(0.8), at = message.x - self.pipes[1].points[1][1], life = 2.6 })
+	end
+end

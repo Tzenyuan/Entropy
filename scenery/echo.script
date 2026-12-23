@@ -38,9 +38,11 @@ function on_message(self, message_id)
 	elseif message_id == hash("talked") then
 		if state.seen["echo_" .. self.name] then return end
 		state.seen["echo_" .. self.name] = true
-		if not state.seen.echo then
-			state.seen.echo = true
-			msg.post("main:/screens#hud", "talk", { lines = echoes.first })
+		local first = self.lines[1].who == "Tomas" and "first_tomas" or "first"      -- NOVA explains each person once
+		local flag = first == "first" and "echo" or first
+		if not state.seen[flag] then
+			state.seen[flag] = true
+			msg.post("main:/screens#hud", "talk", { lines = echoes[first] })
 		end
 	end
 end
