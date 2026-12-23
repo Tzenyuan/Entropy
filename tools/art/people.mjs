@@ -26,14 +26,32 @@ function cole(pose, p) {
   if (pose.stool) { c.rect(X - 20, foot - 34, 36, 6, G[2], { z: 2 }); for (const x of [X - 16, X + 10]) c.rect(x, foot - 28, 4, 32, G[1], { z: 1 }); }
   return c;
 }
+// Tomas Reyes: broad, in a hard hat and a tool belt, and always mid-story.
+function reyes(pose, p) {
+  const c = new Canvas(ECHO_W, ECHO_H), X = 60, foot = 170, sit = pose.sit ?? 0, hip = foot - 68 + sit, chest = hip - 40 + Math.sin(p) * 0.8, hx = X + 2 + (pose.lean ?? 0), hy = chest - 21 + Math.sin(p - 0.5) * 0.8;
+  const limb = (x, y, a, b, l1, l2, r1, r2, base, z) => { const kx = x + Math.sin(a) * l1, ky = y + Math.cos(a) * l1, ex = kx + Math.sin(a + b) * l2, ey = ky + Math.cos(a + b) * l2; c.tube(x, y, kx, ky, r1, r2 + 0.6, G, base, { z }); c.tube(kx, ky, ex, ey, r2 + 0.4, r2, G, base, { z }); return [ex, ey]; };
+  const far = limb(X + 9, chest + 5, ...pose.arms[1], 19, 17, 7.4, 5.6, 1.1, 0); c.ball(far[0], far[1] + 1, 5, G, 2.4, { z: 1 });
+  for (const [i, base] of [[1, 0.9], [0, 1.8]]) { const [fx, fy] = limb(X + (i ? 6 : -5), hip, ...pose.legs[i], 34, 31, 9, 6.4, base, i ? 0 : 3); c.tube(fx - 1, fy + 1, fx + 11, fy + 3, 5.4, 4, G, base - 0.5, { z: 4 }); }
+  c.tube(X, chest + 6, X, hip - 6, 16, 17.5, G, 2.6, { z: 6 }); c.poly([[X - 9, chest - 4], [X + 12, chest - 4], [X + 13, hip], [X - 9, hip]], (x, y) => tone(G, 1.7 - (x - X) / 30), { z: 20 }); for (const s of [-7, 9]) c.line(X + s, chest - 6, X + s, chest + 12, G[4], 3, { z: 22 });
+  c.rect(X - 18, hip - 6, 37, 7, G[1], { z: 22 }); for (const [x, h] of [[-15, 12], [-4, 15], [10, 11]]) c.rect(X + x, hip - 3, 7, h, G[3], { z: 23 });
+  c.disc(X + 3, chest + 11, 5 + Math.sin(p * 2) * 0.8, 5 + Math.sin(p * 2) * 0.8, G[5], { z: 24, glow: 1 });                                                  // his mended heart
+  c.tube(hx, hy + 6, X, chest, 6, 7, G, 1.7, { z: 6 }); c.tube(hx, hy - 2, hx + 2, hy + 5, 11, 10, G, 3, { z: 12 }); c.ball(hx + 12, hy + 2, 3, G, 3.6, { z: 22 });
+  c.tube(hx + 2, hy + 7, hx + 13, hy + 7, 3.4, 2.4, G, 0.8, { z: 22 }); c.line(hx + 5, hy - 2, hx + 9, hy - 3, G[0], 2, { z: 24 });
+  c.disc(hx, hy - 7, 14, 12, (i, j) => (j > 1 ? null : tone(G, 4.4 - i / 9 - j / 14)), { z: 24 }); c.rect(hx - 15, hy - 8, 34, 4, G[5], { z: 26 }); c.rect(hx + 7, hy - 14, 6, 5, G[5], { z: 28, glow: 1 });
+  const near = limb(X - 9, chest + 6, ...pose.arms[0], 19, 17, 7.8, 6, 3, 25); c.ball(near[0], near[1] + 1, 5.4, G, 3.2, { z: 28 });
+  return c;
+}
 const POSES = {
+  boast: { legs: [[0.12, -0.06], [-0.16, 0.02]], arms: [[1.2, 1.1], [-0.5, 1.3]], tomas: true },
+  heart: { legs: [[0.06, -0.04], [-0.12, 0]], arms: [[0.35, 2.1], [-0.1, 0.25]], tomas: true },
+  feel: { legs: [[1.3, -1.9], [0.3, -1.5]], arms: [[0.9, 0.35], [0.5, 1.2]], sit: 26, lean: 6, tomas: true },
   watch: { legs: [[0.06, -0.04], [-0.1, 0]], arms: [[0.5, 1.6], [-0.1, 0.3]], watch: true },
   crate: { legs: [[0.1, -0.06], [-0.12, 0]], arms: [[0.55, 1.1], [1.25, 0.15]], board: true, lean: 2 },
   think: { legs: [[1.35, -1.3], [1.2, -1.35]], arms: [[0.7, 1.95], [0.5, 0.9]], sit: 34, stool: true, lean: 3 },
 };
 // Light that is losing its place: lines missing, and rows that slip sideways.
 export function echo(kind, n, count = 8) {
-  const src = cole(POSES[kind], n / count * 6.283), c = new Canvas(ECHO_W, ECHO_H);
+  const src = (POSES[kind].tomas ? reyes : cole)(POSES[kind], n / count * 6.283), c = new Canvas(ECHO_W, ECHO_H);
   for (let y = 0; y < ECHO_H; y++) {
     const band = Math.floor(y / 5), slip = noise(band, n, 31) > 0.9 ? Math.round((noise(band, n, 32) - 0.5) * 16) : 0, dim = y % 3 === 0 ? 0.42 : 0.88, lost = clamp((y - 118) / 56);
     for (let x = 0; x < ECHO_W; x++) { const i = y * ECHO_W + x - slip, col = src.at ? src.at(x - slip, y) : null; if (!col) continue; if (lost > 0 && noise(x >> 1, y >> 1, 7 + (n >> 1)) < lost * 0.95) continue; c.dot(x, y, col, 0, 0.8, dim); }

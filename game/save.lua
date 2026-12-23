@@ -8,7 +8,7 @@ local tubes = require("data.the_drop")
 local M = {}
 
 local VERSION = 1                                -- raise this if the saved shape changes
-local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true, street = true }
+local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true, street = true, hill = true }
 local FIRST_GAP, SECOND_GAP = 760, 1500          -- on the bridge
 local FIRST_GATE, SECOND_GATE = 550, 1110        -- in the garden
 local FAR_PLATFORM = 1000                        -- in the tram hall
@@ -18,7 +18,24 @@ local UPSTAIRS = 400                             -- higher than this in the lift
 local CITY = {
 	core = { gates = { { x = 660, solved = "stop_the_fall" } } },
 	street = { after = "stop_the_fall", gates = {} },
+	hill = { after = "stop_the_fall", gates = { { x = 1190, seen = "hill_gate" }, { x = 1636, solved = "the_slope" } } },
 }
+
+-- Each board row is a short list of words, with a name to recognise it by.
+local function rows(from)
+	local out = {}
+	for room, list in pairs(type(from) == "table" and from or {}) do
+		out[room] = {}
+		for _, row in ipairs(type(list) == "table" and list or {}) do
+			if type(row) == "table" and type(row.key) == "string" and #out[room] < 5 then
+				local copy = { key = row.key }
+				for i, cell in ipairs(row) do copy[i] = tostring(cell) end
+				table.insert(out[room], copy)
+			end
+		end
+	end
+	return out
+end
 
 local function number(value, otherwise) return type(value) == "number" and value or otherwise end
 local function flags(from)                       -- a clean copy of a list of names that are true
@@ -62,6 +79,7 @@ function M.pack(state)
 		hints = state.hints,
 		experiments = experiments,
 		drops = M.pack_drops(state.drops),
+		tries = rows(state.tries),
 	}
 end
 
@@ -82,7 +100,7 @@ end
 function M.unpack(data, state)
 	if type(data) ~= "table" or data.version ~= VERSION then return false end
 	state.solved, state.seen, state.pushed = flags(data.solved), flags(data.seen), flags(data.pushed)
-	state.drops = unpack_drops(data.drops)
+	state.drops, state.tries = unpack_drops(data.drops), rows(data.tries)
 	state.glove = state.seen.glove or state.solved.dead_lift or false
 	state.xp, state.hints = number(data.xp, 0), number(data.hints, 0)
 	state.opening, state.asleep = not state.seen.waking, not state.seen.waking

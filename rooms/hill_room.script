@@ -1,0 +1,30 @@
+-- Hill Street: height becomes speed, and the mass makes no difference.
+local puzzle = require("data.the_slope")
+local room = require("rooms.room")
+local state = require("game.state")
+
+function init(self)
+	room.enter(self, {
+		place = "Hill Street", flag = "hill_room", solved = "the_slope", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.36, 0.26, 0.44, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to Lantern Street" end, to = { room = "street", x = 1326 } },
+		},
+	})
+end
+
+final = room.final
+update = room.update
+on_input = room.on_input
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("gate") then return room.on_message(self, message_id, message) end
+	if message.number == 1 then
+		state.xp = state.xp + puzzle.xp.gate
+		room.say(self, "hill_gate", puzzle.say.first_gate)
+	else
+		room.say(self, "hill_talk", puzzle.say.solved, function()
+			state.solved.the_slope, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post("main:/screens#hud", "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		end)
+	end
+end

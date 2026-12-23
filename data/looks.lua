@@ -109,7 +109,18 @@ return {
 			nova("At least they agree."),
 		} },
 	},
+	hill = {
+		{ x = 640, y = 64, words = "Look at the pipes", lines = {
+			you("All the pipes run the same way."),
+			nova("Aether was a very well organised city."),
+		} },
+		{ x = 984, y = 64, words = "Look at the stall", lines = {
+			you('"Tomas Reyes eats free on Fridays."'),
+			nova("It was a large bet."),
+		} },
+	},
 	robots = {
+		hill = { you("It's sweeping uphill."), nova("The dust always comes back down. It calls this job security.") },
 		street = { you("It's sweeping up newspapers."), nova("They all have the same date. It finds that tidy.") },
 		hall = {
 			you("It's sweeping right up to the edge."),

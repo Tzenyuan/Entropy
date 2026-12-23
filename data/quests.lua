@@ -15,4 +15,7 @@ return {
 	{ text = "Stop the fall", done = { "solved", "stop_the_fall" } },
 	{ text = "Go out into the city", done = { "seen", "street_room" } },
 	{ text = "Find the way to the Energy Core", done = { "seen", "hill_room" } },
+	{ text = "Open the first gate on Hill Street", done = { "seen", "hill_gate" } },
+	{ text = "Open the second gate", done = { "solved", "the_slope" } },
+	{ text = "Go on to the flywheel yard", done = { "seen", "yard_room" } },
 }

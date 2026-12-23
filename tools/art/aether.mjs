@@ -12,7 +12,13 @@ export const GOLD = ramp("5a2c3a", "93503c", "cc8238", "f4b445", "ffde7a", "fff6
 export const AMBER = ramp("6e2f48", "a44c4a", "d97a48", "f8ae5a", "ffd98c", "fff4cc");     // people made of glass
 export const FROST = ramp("4a5a94", "7690c4", "a8c4e6", "d8ecfa", "ffffff");
 export const make = (w, h, f) => { const c = new Canvas(w, h); f(c); return c; };
-export const ROOM_H = 800, Y = (u) => 760 - u * 2, F = Y(64);
+// Y turns a height in the game into a row of the picture, and F is the floor.
+// A room taller than usual says so first. "raised" draws something higher up,
+// so a whole house can be built on a hillside.
+export let ROOM_H = 800, F = 632;
+export const Y = (u) => ROOM_H - 40 - u * 2;
+export function tall(h) { ROOM_H = h; F = Y(64); }
+export function raised(lift, draw) { F -= lift; draw(); F += lift; }
 
 // Blocks of stone or brick, each a little different, with worn edges.
 export function wall(c, x, y, w, h, o = {}) {
