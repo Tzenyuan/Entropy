@@ -1,0 +1,52 @@
+[project]
+title = ENTROPY: The Falling City
+version = 0.1
+
+[bootstrap]
+main_collection = /main/main.collectionc
+render = /render/entropy.renderc
+
+[display]
+width = 1280
+height = 720
+
+[render]
+clear_color_red = 0.027
+clear_color_green = 0.031
+clear_color_blue = 0.094
+
+[graphics]
+default_texture_min_filter = nearest
+default_texture_mag_filter = nearest
+
+[physics]
+type = 2D
+gravity_y = 0.0
+scale = 0.02
+
+[input]
+repeat_delay = 0.35
+repeat_interval = 0.06
+game_binding = /input/game.input_bindingc
+
+[html5]
+cssfile = /builtins/manifests/web/dark_theme.css
+scale_mode = fit
+show_made_with_defold = 0
+show_fullscreen_button = 0
+
+[script]
+shared_state = 1
+
+[sprite]
+max_count = 512
+
+[sound]
+max_component_count = 64
+max_sound_data = 64
+
+[label]
+max_count = 256
+
+[collection_proxy]
+max_count = 24
