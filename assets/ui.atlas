@@ -9,6 +9,11 @@ images { image: "/assets/art/ui_stopSketch.png" }
 images { image: "/assets/art/ui_dropSketch.png" }
 images { image: "/assets/art/ui_switchSketch.png" }
 images { image: "/assets/art/ui_cartSketch.png" }
+images { image: "/assets/art/ui_hillSketch.png" }
+images { image: "/assets/art/ui_ballSketch.png" }
+images { image: "/assets/art/ui_springSketch.png" }
+images { image: "/assets/art/ui_heatSketch.png" }
+images { image: "/assets/art/ui_sumSketch.png" }
 images { image: "/assets/art/ui_cole.png" }
 images { image: "/assets/art/ui_radio.png" }
 images { image: "/assets/art/ui_message.png" }

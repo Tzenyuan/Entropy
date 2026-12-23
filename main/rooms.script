@@ -82,6 +82,8 @@ function on_message(self, message_id, message, sender)
 		state.zone, state.flight, state.fall, state.scene = nil, nil, nil, nil
 		local layers = LAYERS[self.room] or {}
 		if self.room == "core" and state.solved.stop_the_fall then layers = { harp = 0.3 } end
+		-- Once the Energy Core works, the music-box tune is back in every street.
+		if state.solved.the_energy_core and layers.strings then layers = { strings = layers.strings, ticks = layers.ticks, harp = 0.3 } end
 		for _, name in ipairs({ "harp", "pulse", "drums", "strings", "ticks" }) do sound.level(name, layers[name] or 0) end
 		msg.post(sender, "enable")
 		msg.post("/screens#hud", "fade_in")

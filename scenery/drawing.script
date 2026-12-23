@@ -1,5 +1,6 @@
 -- One of Lucia's chalk drawings. The first look puts it in the Journal.
 local drawings = require("data.drawings")
+local pages = require("game.pages")
 local sound = require("game.sound")
 local state = require("game.state")
 local use = require("game.use")
@@ -23,7 +24,6 @@ function on_message(self, message_id)
 	if state.seen[self.flag] then return end
 	state.seen[self.flag] = true
 	sound.play("chalk", 0.6)
-	local found = 0
-	for i = 1, #drawings do if state.seen["drawing" .. i] then found = found + 1 end end
-	msg.post(HUD, "toast", { title = "Lucia's drawings: " .. found .. " of " .. #drawings, text = "Added to your Journal. Press J." })
+	pages.added(state, "drawings")
+	msg.post(HUD, "toast", { title = "Lucia's drawings: " .. pages.drawings(state) .. " of " .. #drawings, text = "Added to your Journal. Press J." })
 end

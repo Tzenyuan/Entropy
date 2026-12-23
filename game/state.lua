@@ -22,6 +22,7 @@ function M.new_game()
 	M.xp = 0
 	M.experiments = {}        -- results from the test rig, oldest first
 	M.drops = {}              -- results from the glass tubes, oldest first
+	M.new_page = nil          -- the Journal page that was added to last
 	M.tries = {}              -- the last few results on each board in Chapter 2, by room
 	M.glove = false           -- true once the player wears the Gravity Glove
 	M.field = nil             -- where the glove can change gravity: left, right and g, in N/kg
