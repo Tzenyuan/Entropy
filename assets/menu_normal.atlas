@@ -1,0 +1,17 @@
+images { image: "/assets/normal/ledge.png" }
+animations {
+  id: "stare"
+  images { image: "/assets/normal/stare01.png" }
+  images { image: "/assets/normal/stare02.png" }
+  images { image: "/assets/normal/stare03.png" }
+  images { image: "/assets/normal/stare04.png" }
+  images { image: "/assets/normal/stare05.png" }
+  images { image: "/assets/normal/stare06.png" }
+  images { image: "/assets/normal/stare07.png" }
+  images { image: "/assets/normal/stare08.png" }
+  images { image: "/assets/normal/stare09.png" }
+  images { image: "/assets/normal/stare10.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+extrude_borders: 2

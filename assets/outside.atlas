@@ -1,0 +1,11 @@
+images { image: "/assets/art/sky.png" }
+images { image: "/assets/art/skyline.png" }
+images { image: "/assets/art/tower1.png" }
+images { image: "/assets/art/tower2.png" }
+images { image: "/assets/art/tower3.png" }
+images { image: "/assets/art/tower4.png" }
+images { image: "/assets/art/rock1.png" }
+images { image: "/assets/art/rock2.png" }
+images { image: "/assets/art/rock3.png" }
+images { image: "/assets/art/near_cables.png" }
+extrude_borders: 2

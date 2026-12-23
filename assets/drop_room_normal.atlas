@@ -1,0 +1,2 @@
+images { image: "/assets/normal/drop_room.png" }
+extrude_borders: 2

@@ -1,0 +1,24 @@
+images { image: "/assets/normal/emitter.png" }
+images { image: "/assets/normal/glove_stand.png" }
+images { image: "/assets/normal/glove.png" }
+images { image: "/assets/normal/crate_60.png" }
+images { image: "/assets/normal/crate_120.png" }
+images { image: "/assets/normal/sw_base.png" }
+images { image: "/assets/normal/sw_plate.png" }
+images { image: "/assets/normal/sw_clamp.png" }
+images { image: "/assets/normal/scale_post.png" }
+images { image: "/assets/normal/garden_gate.png" }
+images { image: "/assets/normal/garden_board.png" }
+images { image: "/assets/normal/leaf.png" }
+images { image: "/assets/normal/petal.png" }
+images { image: "/assets/normal/pot.png" }
+images { image: "/assets/normal/can.png" }
+images { image: "/assets/normal/seat.png" }
+images { image: "/assets/normal/frog_sit.png" }
+images { image: "/assets/normal/frog_puff.png" }
+images { image: "/assets/normal/frog_jump.png" }
+images { image: "/assets/normal/tuft1.png" }
+images { image: "/assets/normal/tuft2.png" }
+images { image: "/assets/normal/tuft3.png" }
+images { image: "/assets/normal/tuft4.png" }
+extrude_borders: 2

@@ -1,0 +1,11 @@
+images { image: "/assets/art/streak.png" }
+animations {
+  id: "flame"
+  images { image: "/assets/art/flame01.png" }
+  images { image: "/assets/art/flame02.png" }
+  images { image: "/assets/art/flame03.png" }
+  images { image: "/assets/art/flame04.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 16
+}
+extrude_borders: 2

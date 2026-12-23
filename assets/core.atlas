@@ -1,0 +1,42 @@
+images { image: "/assets/art/ring_back.png" }
+images { image: "/assets/art/ring_front.png" }
+images { image: "/assets/art/ring_lamp.png" }
+images { image: "/assets/art/shaft_lamp.png" }
+images { image: "/assets/art/jaw.png" }
+images { image: "/assets/art/ruler.png" }
+images { image: "/assets/art/deck.png" }
+images { image: "/assets/art/cradle.png" }
+images { image: "/assets/art/quadrant.png" }
+images { image: "/assets/art/lever.png" }
+images { image: "/assets/art/core_panel.png" }
+images { image: "/assets/art/pointer.png" }
+images { image: "/assets/art/rail_end.png" }
+images { image: "/assets/art/near_pipes.png" }
+images { image: "/assets/art/shaft_end.png" }
+images { image: "/assets/art/wreck1.png" }
+images { image: "/assets/art/wreck2.png" }
+images { image: "/assets/art/wreck3.png" }
+images { image: "/assets/art/wreck4.png" }
+images { image: "/assets/art/wreck5.png" }
+animations {
+  id: "core"
+  images { image: "/assets/art/core01.png" }
+  images { image: "/assets/art/core02.png" }
+  images { image: "/assets/art/core03.png" }
+  images { image: "/assets/art/core04.png" }
+  images { image: "/assets/art/core05.png" }
+  images { image: "/assets/art/core06.png" }
+  images { image: "/assets/art/core07.png" }
+  images { image: "/assets/art/core08.png" }
+  images { image: "/assets/art/core09.png" }
+  images { image: "/assets/art/core10.png" }
+  images { image: "/assets/art/core11.png" }
+  images { image: "/assets/art/core12.png" }
+  images { image: "/assets/art/core13.png" }
+  images { image: "/assets/art/core14.png" }
+  images { image: "/assets/art/core15.png" }
+  images { image: "/assets/art/core16.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 14
+}
+extrude_borders: 2

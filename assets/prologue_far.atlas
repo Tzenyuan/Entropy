@@ -1,0 +1,6 @@
+images { image: "/assets/art/story_far1.png" }
+images { image: "/assets/art/story_far2.png" }
+images { image: "/assets/art/story_far3.png" }
+images { image: "/assets/art/story_far4.png" }
+images { image: "/assets/art/story_far5.png" }
+extrude_borders: 2

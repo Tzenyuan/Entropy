@@ -1,0 +1,2 @@
+images { image: "/assets/art/wind.png" }
+extrude_borders: 2

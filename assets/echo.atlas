@@ -1,0 +1,40 @@
+animations {
+  id: "echo_watch"
+  images { image: "/assets/art/echo_watch01.png" }
+  images { image: "/assets/art/echo_watch02.png" }
+  images { image: "/assets/art/echo_watch03.png" }
+  images { image: "/assets/art/echo_watch04.png" }
+  images { image: "/assets/art/echo_watch05.png" }
+  images { image: "/assets/art/echo_watch06.png" }
+  images { image: "/assets/art/echo_watch07.png" }
+  images { image: "/assets/art/echo_watch08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+animations {
+  id: "echo_crate"
+  images { image: "/assets/art/echo_crate01.png" }
+  images { image: "/assets/art/echo_crate02.png" }
+  images { image: "/assets/art/echo_crate03.png" }
+  images { image: "/assets/art/echo_crate04.png" }
+  images { image: "/assets/art/echo_crate05.png" }
+  images { image: "/assets/art/echo_crate06.png" }
+  images { image: "/assets/art/echo_crate07.png" }
+  images { image: "/assets/art/echo_crate08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+animations {
+  id: "echo_think"
+  images { image: "/assets/art/echo_think01.png" }
+  images { image: "/assets/art/echo_think02.png" }
+  images { image: "/assets/art/echo_think03.png" }
+  images { image: "/assets/art/echo_think04.png" }
+  images { image: "/assets/art/echo_think05.png" }
+  images { image: "/assets/art/echo_think06.png" }
+  images { image: "/assets/art/echo_think07.png" }
+  images { image: "/assets/art/echo_think08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+extrude_borders: 2

@@ -1,0 +1,15 @@
+images { image: "/assets/normal/rail.png" }
+images { image: "/assets/normal/stay.png" }
+images { image: "/assets/normal/sensor.png" }
+images { image: "/assets/normal/banner.png" }
+images { image: "/assets/normal/pdoor.png" }
+images { image: "/assets/normal/pscreen_l.png" }
+images { image: "/assets/normal/pscreen_r.png" }
+images { image: "/assets/normal/door_sign.png" }
+images { image: "/assets/normal/tram_back.png" }
+images { image: "/assets/normal/tram_front.png" }
+images { image: "/assets/normal/tram_lever.png" }
+images { image: "/assets/normal/cat1.png" }
+images { image: "/assets/normal/cat2.png" }
+images { image: "/assets/normal/cat3.png" }
+extrude_borders: 2

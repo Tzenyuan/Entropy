@@ -1,0 +1,5 @@
+images { image: "/assets/art/title.png" }
+images { image: "/assets/art/shard1.png" }
+images { image: "/assets/art/shard2.png" }
+images { image: "/assets/art/shard3.png" }
+extrude_borders: 2

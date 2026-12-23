@@ -1,0 +1,5 @@
+images { image: "/assets/normal/wake_room.png" }
+images { image: "/assets/normal/slab_small.png" }
+images { image: "/assets/normal/slab_big.png" }
+images { image: "/assets/normal/iris.png" }
+extrude_borders: 2

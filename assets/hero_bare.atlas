@@ -1,0 +1,83 @@
+animations {
+  id: "idle"
+  images { image: "/assets/art/bare_idle01.png" }
+  images { image: "/assets/art/bare_idle02.png" }
+  images { image: "/assets/art/bare_idle03.png" }
+  images { image: "/assets/art/bare_idle04.png" }
+  images { image: "/assets/art/bare_idle05.png" }
+  images { image: "/assets/art/bare_idle06.png" }
+  images { image: "/assets/art/bare_idle07.png" }
+  images { image: "/assets/art/bare_idle08.png" }
+  images { image: "/assets/art/bare_idle09.png" }
+  images { image: "/assets/art/bare_idle10.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+animations {
+  id: "run"
+  images { image: "/assets/art/bare_run01.png" }
+  images { image: "/assets/art/bare_run02.png" }
+  images { image: "/assets/art/bare_run03.png" }
+  images { image: "/assets/art/bare_run04.png" }
+  images { image: "/assets/art/bare_run05.png" }
+  images { image: "/assets/art/bare_run06.png" }
+  images { image: "/assets/art/bare_run07.png" }
+  images { image: "/assets/art/bare_run08.png" }
+  images { image: "/assets/art/bare_run09.png" }
+  images { image: "/assets/art/bare_run10.png" }
+  images { image: "/assets/art/bare_run11.png" }
+  images { image: "/assets/art/bare_run12.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 20
+}
+animations {
+  id: "crank"
+  images { image: "/assets/art/bare_crank01.png" }
+  images { image: "/assets/art/bare_crank02.png" }
+  images { image: "/assets/art/bare_crank03.png" }
+  images { image: "/assets/art/bare_crank04.png" }
+  images { image: "/assets/art/bare_crank05.png" }
+  images { image: "/assets/art/bare_crank06.png" }
+  images { image: "/assets/art/bare_crank07.png" }
+  images { image: "/assets/art/bare_crank08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 14
+}
+animations {
+  id: "pull"
+  images { image: "/assets/art/bare_pull01.png" }
+  images { image: "/assets/art/bare_pull02.png" }
+  images { image: "/assets/art/bare_pull03.png" }
+  playback: PLAYBACK_ONCE_FORWARD
+  fps: 8
+}
+animations {
+  id: "jump"
+  images { image: "/assets/art/bare_jump01.png" }
+  images { image: "/assets/art/bare_jump02.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 6
+}
+animations {
+  id: "fall"
+  images { image: "/assets/art/bare_fall01.png" }
+  images { image: "/assets/art/bare_fall02.png" }
+  images { image: "/assets/art/bare_fall03.png" }
+  images { image: "/assets/art/bare_fall04.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 10
+}
+animations {
+  id: "land"
+  images { image: "/assets/art/bare_land01.png" }
+  images { image: "/assets/art/bare_land02.png" }
+  playback: PLAYBACK_ONCE_FORWARD
+  fps: 16
+}
+animations {
+  id: "kneel"
+  images { image: "/assets/art/bare_land01.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 1
+}
+extrude_borders: 2

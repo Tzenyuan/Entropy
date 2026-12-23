@@ -1,0 +1,6 @@
+images { image: "/assets/art/story_near1.png" }
+images { image: "/assets/art/story_near2.png" }
+images { image: "/assets/art/story_near3.png" }
+images { image: "/assets/art/story_near4.png" }
+images { image: "/assets/art/story_near5.png" }
+extrude_borders: 2
