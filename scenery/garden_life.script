@@ -1,0 +1,151 @@
+-- Everything in the garden that lives or moves, and feels gravity change:
+-- the fountain, leaves, floating pots, flowers, butterflies and one frog.
+local lights = require("game.lights")
+local puzzle = require("data.the_heavy_switch")
+local sound = require("game.sound")
+local state = require("game.state")
+
+local FLOOR, PIXELS = 64, require("physics.weight").PIXELS
+local FIELD = puzzle.field
+local DROPS, JET, FOUNTAIN, POOL = 34, 190, vmath.vector3(670, 116, -0.12), 80
+local FLOAT_BELOW = 3.5                          -- weaker gravity than this lets loose things drift up
+local LIGHT, HEAVY = vmath.vector4(0.22, 0.28, 0.5, 1), vmath.vector4(0.27, 0.17, 0.4, 1)
+local THINGS = { { 300, 74 }, { 344, 126 }, { 500, 168 }, { 620, 150 }, { 724, 96 }, { 960, 150 } }   -- where each drifts to
+local RESTS = { 14, 10, 15 }                     -- half the height of a pot, a can and a stool
+local BLOOMS = { { 330, 92 }, { 384, 90 }, { 505, 94 }, { 1064, 92 } }
+
+local function random(a, b) return a + math.random() * (b - a) end
+local function toward(v, goal, step) return v < goal and math.min(goal, v + step) or math.max(goal, v - step) end
+
+function init(self)
+	self.time, self.g = 0, state.field and state.field.g or puzzle.gravity.start
+	self.streaks, self.drops, self.leaves, self.things, self.tufts, self.flies = {}, {}, {}, {}, {}, {}
+	for i = 1, 24 do self.streaks[i] = { x = random(FIELD.left + 10, FIELD.right - 10), y = random(80, 400), k = random(0.6, 1.4) } end
+	for i = 1, DROPS do self.drops[i] = { wait = i * 0.05 } end
+	for i = 1, 14 do self.leaves[i] = { x = random(820, 1100), y = random(70, 330), phase = random(0, 6) } end
+	for i, at in ipairs(THINGS) do self.things[i] = { x = at[1], up = at[2], y = at[2], rest = FLOOR + RESTS[(i - 1) % 3 + 1], speed = 0, turn = random(-0.4, 0.4), phase = random(0, 6) } end
+	for i = 1, 16 do self.tufts[i] = { x = go.get_position("/tuft" .. i).x, bend = 0 } end
+	for i, at in ipairs(BLOOMS) do self.flies[i] = { x = at[1], y = at[2] + 40, home = at, phase = random(0, 6), tx = at[1], ty = at[2] + 40, wait = 0 } end
+	self.frog = { x = 632, y = FLOOR, vx = 0, vy = 0, wait = 1.5, way = 1 }
+end
+
+local function fountain(self, d, i, dt)
+	if d.wait then
+		d.wait = d.wait - dt
+		if d.wait > 0 then return end
+		local flight = 2 * JET / (self.g * PIXELS)
+		d.wait, d.x, d.y, d.vy, d.vx = nil, FOUNTAIN.x + random(-2, 2), FOUNTAIN.y, JET * random(0.86, 1.04), random(-40, 40) / (flight + 0.35)
+	end
+	d.vy = d.vy - self.g * PIXELS * dt
+	d.x, d.y = d.x + d.vx * dt, d.y + d.vy * dt
+	if d.y < POOL then d.wait, d.y = random(0, 0.12), -900 end
+	go.set_position(vmath.vector3(d.x, d.y, -0.12), "/drop" .. i)
+	go.set_rotation(vmath.quat_rotation_z(math.atan2(-d.vx, d.vy < 0 and -d.vy or d.vy) * 0.6), "/drop" .. i)
+end
+
+local function drift(self, t, i, dt)
+	local floats = self.g < FLOAT_BELOW
+	if floats then
+		t.speed = t.speed + ((t.up + math.sin(self.time * 0.8 + t.phase) * 5 - t.y) * 1.2 - t.speed) * math.min(1, dt * 1.5)
+		t.y, t.lands = t.y + t.speed * dt, true
+	elseif t.lands then
+		t.speed = t.speed - self.g * PIXELS * dt
+		t.y = t.y + t.speed * dt
+		if t.y <= t.rest then
+			local hard = math.min(1, -t.speed / 400)
+			t.y, t.speed, t.lands = t.rest, 0, false
+			sound.play("clink", 0.12 + 0.25 * hard, 0.6 + i * 0.08)
+			msg.post("/effects", "burst", { kind = "dust", x = t.x, y = FLOOR, count = 3 })
+		end
+	end
+	local lean = t.lands and math.sin(self.time * 0.5 + t.phase) * 0.5 + t.turn or 0
+	t.lean = (t.lean or 0) + (lean - (t.lean or 0)) * math.min(1, dt * (t.lands and 1.5 or 14))
+	go.set_position(vmath.vector3(t.x, t.y, -0.08), "/floater" .. i)
+	go.set_rotation(vmath.quat_rotation_z(t.lean), "/floater" .. i)
+end
+
+local function hop(self, player, dt)             -- the frog's jumps depend on gravity too
+	local f = self.frog
+	f.wait = f.wait - dt
+	if f.y <= FLOOR and f.vy <= 0 then
+		if f.air then f.air = false sprite.play_flipbook("/frog#sprite", "frog_sit") sound.play("step", 0.15, 1.6) end
+		f.y = FLOOR
+		local scared = math.abs(player.x - f.x) < 34 and math.abs(player.y - f.y) < 40
+		if scared and f.wait > 0.3 then f.wait = 0.15 end
+		if f.wait < 0.6 and not f.puffed and not scared then
+			f.puffed = true
+			sprite.play_flipbook("/frog#sprite", "frog_puff")
+			if math.abs(player.x - f.x) < 260 then sound.play("croak", 0.25, random(0.9, 1.15)) end
+		end
+		if f.wait <= 0 then
+			f.way = scared and (f.x > player.x and 1 or -1) or (math.random() < 0.5 and 1 or -1)
+			if f.x < 590 then f.way = 1 elseif f.x > 748 then f.way = -1 end
+			f.vy, f.vx, f.air, f.puffed, f.wait = random(130, 165), f.way * random(24, 44), true, false, random(1.4, 3.6)
+			sprite.play_flipbook("/frog#sprite", "frog_jump")
+		end
+	end
+	if f.air then
+		f.vy = f.vy - self.g * PIXELS * dt
+		f.x, f.y = math.max(580, math.min(758, f.x + f.vx * dt)), f.y + f.vy * dt
+	end
+	go.set_position(vmath.vector3(f.x, math.max(FLOOR, f.y) + 8, -0.03), "/frog")
+	sprite.set_hflip("/frog#sprite", f.way < 0)
+end
+
+local function flutter(self, b, i, dt)
+	b.wait = b.wait - dt
+	local tired = self.g >= 9                    -- too heavy to fly: they wait on the flowers
+	if b.wait <= 0 then
+		b.wait = random(0.6, 2)
+		b.tx, b.ty = b.home[1] + random(-60, 60), b.home[2] + random(10, 40) + (12 - self.g) * 9
+	end
+	local tx, ty = b.tx, b.ty
+	if tired then tx, ty = b.home[1], b.home[2] end
+	b.x, b.y = b.x + (tx - b.x) * dt * 0.9, b.y + (ty - b.y) * dt * 1.1
+	local resting = tired and math.abs(b.y - ty) < 4
+	go.set("/fly" .. i .. "#sprite", "playback_rate", resting and 0.15 or 1)
+	go.set_position(vmath.vector3(b.x + math.sin(self.time * 2.1 + b.phase) * (resting and 0 or 7), b.y + math.sin(self.time * 5 + b.phase) * (resting and 0 or 4), 0.08), "/fly" .. i)
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	local field = state.field
+	if not field then return end
+	self.g = field.g
+	self.mood = (self.mood or 0.3) + ((self.g - 2) / 10 - (self.mood or 0.3)) * math.min(1, dt * 3)
+	lights.ambient = vmath.lerp(self.mood, LIGHT, HEAVY)
+	local player = go.get_position("/player")
+
+	for i, s in ipairs(self.streaks) do          -- lines of falling light: faster means stronger
+		s.y = s.y - (12 + self.g * 26) * s.k * dt
+		if s.y < 60 then s.y, s.x = 410, random(FIELD.left + 8, FIELD.right - 8) end
+		local k = (0.05 + self.g * 0.022) * math.min(1, (s.y - 60) / 60, (410 - s.y) / 60)
+		go.set_position(vmath.vector3(s.x, s.y, 0.3), "/streak" .. i)
+		go.set("/streak" .. i, "scale.y", 0.3 + self.g * 0.09)
+		go.set("/streak" .. i .. "#sprite", "tint", vmath.vector4(k * (0.5 + self.mood * 0.5), k * (0.9 - self.mood * 0.4), k, 1))
+	end
+	for i, d in ipairs(self.drops) do fountain(self, d, i, dt) end
+	for i, l in ipairs(self.leaves) do
+		l.y = l.y - (5 + self.g * 5) * dt
+		l.x = l.x - 4 * dt + math.cos(self.time * 1.4 + l.phase) * 12 * dt
+		if l.y < FLOOR + 1 then l.x, l.y = random(850, 1100), random(240, 340) end
+		go.set_position(vmath.vector3(l.x, l.y, -0.02), "/leaf" .. i)
+		go.set_rotation(vmath.quat_rotation_z(math.sin(self.time * 1.4 + l.phase) * 0.9), "/leaf" .. i)
+	end
+	for i, t in ipairs(self.things) do drift(self, t, i, dt) end
+	for i, t in ipairs(self.tufts) do            -- grass bends away as someone walks through
+		local gap = t.x - player.x
+		local push = math.abs(gap) < 22 and player.y < FLOOR + 24 and (gap > 0 and -1 or 1) * (1 - math.abs(gap) / 22) * 0.8 or 0
+		t.bend = t.bend + (push - t.bend) * math.min(1, dt * 9)
+		go.set_rotation(vmath.quat_rotation_z(t.bend + math.sin(self.time * 1.5 + t.x) * 0.06), "/tuft" .. i)
+		go.set("/tuft" .. i, "scale.y", 1.08 - self.g * 0.02)
+	end
+	for i, b in ipairs(self.flies) do flutter(self, b, i, dt) end
+	hop(self, player, dt)
+	-- The fountain gets louder as we come near.
+	local near = math.max(0, 1 - math.abs(player.x - FOUNTAIN.x) / 420)
+	if math.abs(near - (self.heard or 0)) > 0.05 then self.heard = near sound.level("water", near * 0.32) end
+end
+
+function final(self) sound.level("water", 0) end

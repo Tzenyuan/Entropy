@@ -1,0 +1,10 @@
+-- A thin curl of steam, from a mug or a leaking pipe.
+go.property("every", 0.5)                        -- seconds between puffs
+
+function update(self, dt)
+	self.time = (self.time or 0) + dt
+	if self.time < self.every then return end
+	self.time = 0
+	local at = go.get_position()
+	msg.post("/effects", "burst", { kind = "steam", x = at.x, y = at.y, count = 1, wide = 3 })
+end

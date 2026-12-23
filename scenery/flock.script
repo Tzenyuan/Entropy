@@ -1,0 +1,27 @@
+-- Birds crossing the sky together. They hurry when the city shakes.
+local state = require("game.state")
+
+go.property("left", -60)
+go.property("right", 1160)
+go.property("wait", 0)                           -- seconds before the first crossing
+
+function init(self)
+	self.home, self.x, self.time, self.speed = go.get_position(), self.left, 0, 38
+	for i = 1, 5 do
+		sprite.play_flipbook("#bird" .. i, hash("bird"), nil, { offset = i * 0.23 % 1, playback_rate = 0.8 + i * 0.07 })
+	end
+end
+
+function update(self, dt)
+	self.time, self.wait = self.time + dt, self.wait - dt
+	if self.wait <= 0 then
+		local goal = state.shake > 1.5 and 120 or 38
+		self.speed = self.speed + (goal - self.speed) * math.min(1, dt * (goal > self.speed and 6 or 0.4))
+		self.x = self.x + self.speed * dt
+		if self.x > self.right then
+			self.x, self.wait = self.left, 3 + math.random() * 9
+			self.high = math.random() * 40 - 20
+		end
+	end
+	go.set_position(vmath.vector3(self.x, self.home.y + (self.high or 0) + math.sin(self.time * 0.5) * 8, self.home.z))
+end
