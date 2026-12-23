@@ -1,0 +1,287 @@
+-- The garden's machine. Inside the marked zone the Gravity Glove changes how
+-- hard gravity pulls: 1 N/kg for each press. Crates get heavier or lighter,
+-- and the switches in the floor feel that weight, not the crate's mass.
+local movement = require("player.movement")
+local puzzle = require("data.the_heavy_switch")
+local weight = require("physics.weight")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD, ROOM = "main:/screens#hud", "/story"
+local FLOOR, PLATE_TOP = 64, 82
+local HOLD = 0.7                                 -- a switch must feel the right weight this long
+local FIELD, LEDGE = puzzle.field, puzzle.ledge
+local DIM, GREEN, ORANGE, RED = vmath.vector4(0.5, 0.75, 0.95, 1), vmath.vector4(0.5, 1, 0.65, 1), vmath.vector4(1, 0.75, 0.35, 1), vmath.vector4(1, 0.4, 0.35, 1)
+
+local function in_field(x) return x > FIELD.left and x < FIELD.right end
+local function held(self) return state.held and self.crates[state.held] end
+local function too_heavy(c) return not weight.can_lift(c.mass, state.field.g, puzzle.strength) end
+
+local function show_gravity(self)
+	local words = state.field.g .. " N/KG"
+	label.set_text("/emitter1#label", words)
+	label.set_text("/g_words#label", words)
+end
+
+-- A switch that has been worked holds on to its crate, and its gate stays open.
+local function latch(self, s, quiet)
+	s.latched = true
+	for way = 1, 2 do
+		msg.post("/clamp" .. s.n .. way, "enable")
+		go.animate("/clamp" .. s.n .. way, "position.y", go.PLAYBACK_ONCE_FORWARD, 80, go.EASING_OUTBACK, quiet and 0 or 0.25)
+	end
+	go.animate("/gate" .. s.n, "position.y", go.PLAYBACK_ONCE_FORWARD, 226, go.EASING_INOUTQUAD, quiet and 0 or 1.4, quiet and 0 or 0.5)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	state.field = { left = FIELD.left, right = FIELD.right, g = puzzle.gravity.start }
+	state.held = nil
+	self.time, self.words_left, self.rows = 0, 0, {}
+	self.crates, self.switches = {}, {}
+	for i, at in ipairs(puzzle.crates) do
+		local c = { id = "/crate" .. i, mass = at.mass, half = at.half, x = at.x, y = at.y + at.half, speed = 0, resting = true, place = "room" }
+		c.thing = use.add({ x = c.x, y = c.y, reach = 32, rank = 2, crate = i, words = function()
+			if c.place ~= "room" or state.held then return end
+			if state.glove and too_heavy(c) then return "Too heavy: " .. weight.weight(c.mass, state.field.g) .. " N" end
+			return state.glove and "Pick up the crate" or "Try to lift it"
+		end })
+		self.crates[i] = c
+	end
+	self.drop = use.add({ x = 0, y = 0, reach = 1e6, rank = 0, hands = true, words = function() if state.held then return "Put it down" end end })
+	for n, at in ipairs(puzzle.switches) do
+		local s = { n = n, x = at.x, needs = at.needs, most = at.most, held_for = 0, down = 0 }
+		s.thing = use.add({ x = s.x, y = FLOOR, reach = 46, rank = 3, hands = true, switch = n, words = function()
+			if state.held and not s.latched then return "Put it on the switch" end
+		end })
+		s.thing.crate = 10 + n
+		self.switches[n] = s
+		for way = 1, 2 do msg.post("/clamp" .. n .. way, "disable") end
+	end
+	-- Coming back later: what was solved stays solved.
+	for n, done in ipairs({ state.seen.garden_gate, state.solved.the_heavy_switch }) do
+		if done then
+			local s, c = self.switches[n], self.crates[n]
+			c.place, c.x, c.y = "switch", s.x, PLATE_TOP + c.half
+			s.crate = c
+			latch(self, s, true)
+		end
+	end
+	if state.glove then msg.post("/glove", "disable") end
+	self.take_glove = use.add({ x = 160, y = FLOOR, reach = 22, rank = 2, crate = 20, words = function() if not state.glove then return "Take the glove" end end })
+	show_gravity(self)
+end
+
+function final(self)
+	for _, c in ipairs(self.crates) do use.remove(c.thing) end
+	for _, s in ipairs(self.switches) do use.remove(s.thing) end
+	use.remove(self.drop) use.remove(self.take_glove)
+	state.field, state.held = nil, nil
+end
+
+-- ------------------------------------------------------------------ the glove
+
+local function change(self, by)
+	local g = math.max(puzzle.gravity.least, math.min(puzzle.gravity.most, state.field.g + by))
+	if g == state.field.g then sound.play("click", 0.3, 0.6) return end
+	state.field.g = g
+	self.words_left = 1.8
+	sound.play("gravity", 0.55, 1.5 - g * 0.075)
+	state.shake = math.max(state.shake, by > 0 and 0.5 + g * 0.08 or 0.3)
+	go.cancel_animations("/pulse", "scale")
+	go.set_scale(0.2, "/pulse")
+	go.animate("/pulse", "scale", go.PLAYBACK_ONCE_FORWARD, 3.2, go.EASING_OUTCUBIC, 0.5)
+	self.pulse = 1
+	show_gravity(self)
+	local c = held(self)
+	if c and too_heavy(c) then                   -- it drags itself out of our hands
+		c.place, c.speed, c.resting, state.held = "room", 40, false, nil
+		room.once("too_heavy", puzzle.say.too_heavy)
+	end
+end
+
+function on_input(self, action_id, action)
+	if not action.pressed or state.busy or not state.glove or not self.inside then return end
+	if action_id == hash("up") then change(self, 1) elseif action_id == hash("down") then change(self, -1) end
+end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("use") then return end
+	if message.crate == 20 then
+		msg.post("/player", "pull")
+		sound.play("shimmer", 0.9)
+		timer.delay(0.45, false, function()
+			state.glove = true
+			msg.post("/glove", "disable")
+			sound.play("gravity", 0.8, 1.2)
+			msg.post("/effects", "burst", { kind = "sparks", x = 160, y = 108, count = 14 })
+		end)
+		timer.delay(0.8, false, function() msg.post(ROOM, "found_glove") end)
+	elseif message.crate > 10 then               -- set it down squarely on the switch
+		local c, s = held(self), self.switches[message.crate - 10]
+		c.place, c.speed, c.resting, c.drawn_to, state.held = "room", 0, false, s.x, nil
+	elseif message.crate > 0 and not state.held then
+		local c = self.crates[message.crate]
+		if not state.glove then
+			room.once("no_glove", puzzle.say.no_glove)
+			c.wobble = 0.4
+			sound.play("thud", 0.25, 1.4)
+		elseif too_heavy(c) then
+			room.once("too_heavy", puzzle.say.too_heavy)
+			c.wobble = 0.4
+			sound.play("thud", 0.25, 1.2)
+		else
+			c.place, state.held = "hand", message.crate
+			sound.play("lift_up", 0.6, 1.2 - state.field.g * 0.04)
+		end
+	end
+end
+
+-- ----------------------------------------------------------------- the crates
+
+local function floor_under(c)
+	for _, s in ipairs(puzzle.switches) do if math.abs(c.x - s.x) < 30 then return PLATE_TOP end end
+	if c.x > LEDGE.left - 4 and c.x < LEDGE.right + 4 and c.y > LEDGE.top then return LEDGE.top end
+	return FLOOR
+end
+
+local function move(self, c, player, dt)
+	if c.place == "hand" then
+		local x, y = player.x + (state.facing or 1) * 34, player.y + 42 + math.sin(self.time * 3) * 2
+		local ease = math.min(1, dt * 14)
+		c.x, c.y = c.x + (x - c.x) * ease, c.y + (y - c.y) * ease
+		-- Keep it out of the walls, the ledge and any closed gate.
+		local low, high = FIELD.left + c.half, FIELD.right - c.half
+		for _, s in ipairs(self.switches) do
+			local gate = puzzle.switches[s.n].gate
+			if not s.latched then
+				if player.x < gate then high = math.min(high, gate - 12 - c.half) else low = math.max(low, gate + 12 + c.half) end
+			end
+		end
+		c.x = math.max(low, math.min(high, c.x))
+		if c.y - c.half < LEDGE.top and c.x > LEDGE.left - c.half and c.x < LEDGE.right + c.half then
+			c.x = player.x < LEDGE.left and LEDGE.left - c.half or player.x > LEDGE.right and LEDGE.right + c.half or c.x
+		end
+		if math.abs(player.x - c.x) > 80 then c.place, c.speed, c.resting, state.held = "room", 0, false, nil end
+	elseif c.place == "room" and not c.resting then
+		if c.drawn_to then c.x = c.x + (c.drawn_to - c.x) * math.min(1, dt * 12) end
+		c.speed = c.speed + state.field.g * weight.PIXELS * dt
+		c.y = c.y - c.speed * dt
+		local floor = floor_under(c) + c.half
+		if c.y <= floor then
+			c.y, c.resting, c.drawn_to = floor, true, nil
+			local force = math.min(1, c.speed / 420) * c.mass / 120
+			sound.play("thud", 0.3 + 0.6 * force, 1.3 - 0.5 * force)
+			state.shake = math.max(state.shake, 4 * force)
+			msg.post("/effects", "burst", { kind = "dust", x = c.x, y = floor - c.half, count = 6, wide = 30 })
+			for _, s in ipairs(self.switches) do
+				if math.abs(c.x - s.x) < 30 then c.x, s.crate, s.fresh = s.x, c, true end
+			end
+		end
+	end
+end
+
+-- --------------------------------------------------------------- the switches
+
+local function chalk(self, s, mass, g)           -- write one weighing on the board
+	for _, r in ipairs(self.rows) do if r.mass == mass and r.g == g then return end end
+	table.insert(self.rows, { mass = mass, g = g })
+	if #self.rows <= 6 then state.xp = state.xp + puzzle.xp.new_weighing end
+	sound.play("chalk", 0.4)
+	local first = math.max(0, #self.rows - 4)
+	for row = 1, 4 do
+		local r = self.rows[first + row]
+		for n = 1, 2 do
+			label.set_text("/garden_board" .. n .. "#m" .. row, r and tostring(r.mass) or "")
+			label.set_text("/garden_board" .. n .. "#g" .. row, r and "× " .. r.g or "")
+			label.set_text("/garden_board" .. n .. "#w" .. row, r and "= " .. weight.weight(r.mass, r.g) or "")
+		end
+	end
+end
+
+local function opened(self, s)
+	latch(self, s)
+	s.crate.place = "switch"
+	sound.play("clamp", 0.8) sound.play("chime", 0.45)
+	timer.delay(0.5, false, function() sound.play("hatch", 0.8) end)
+	state.shake = 2
+	msg.post("/effects", "burst", { kind = "sparks", x = s.x, y = 84, count = 12, wide = 40 })
+	if s.n == 1 then
+		state.seen.garden_gate = true
+		state.xp = state.xp + puzzle.xp.first
+		timer.delay(1.2, false, function() msg.post(HUD, "bark", { lines = puzzle.say.first }) end)
+	else
+		state.busy = true
+		timer.delay(1.9, false, function() msg.post(ROOM, "solved") end)
+	end
+end
+
+local function feel(self, s, dt)
+	if s.crate and not s.latched and s.crate.place ~= "room" then s.crate, s.held_for = nil, 0 end
+	local c = s.crate
+	local w = c and weight.weight(c.mass, state.field.g) or 0
+	local what = weight.press(w, s.needs, s.most)
+	s.down = s.down + (math.min(1, w / s.needs) - s.down) * math.min(1, dt * 10)
+	go.set_position(vmath.vector3(s.x, 78 - s.down * 4, -0.09), "/plate" .. s.n)
+	if c then c.y = 82 - s.down * 4 + c.half end
+	label.set_text("/scale" .. s.n .. "#weight", s.latched and "OPEN" or w .. " N")
+	local colour = (s.latched or what == "good") and GREEN or what == "too_much" and RED or c and ORANGE or DIM
+	go.set("/scale" .. s.n .. "#weight", "color", colour)
+	if s.latched or not c then return end
+	s.held_for = what == s.what and s.held_for + dt or 0
+	s.what = what
+	if s.held_for > 0.45 and s.shown ~= w then   -- it has settled: read it out
+		s.shown = w
+		chalk(self, s, c.mass, state.field.g)
+		if what ~= "good" and (s.fresh or what == "too_much" and not s.warned) then
+			s.warned = what == "too_much"
+			msg.post(HUD, "bark", { lines = room.fill(puzzle.say[what], { weight = tostring(w) }) })
+		end
+		if what == "too_much" then sound.play("alarm", 0.35) end
+		s.fresh = false
+	end
+	if what == "good" and s.held_for > HOLD then opened(self, s) end
+end
+
+-- ----------------------------------------------------------------- every frame
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	local player = go.get_position("/player")
+	local inside = in_field(player.x)
+	if inside ~= self.inside or state.glove ~= self.had_glove then
+		self.inside, self.had_glove = inside, state.glove
+		msg.post(HUD, "keys", inside and state.glove and { { "↑", "↓", "Change gravity" } } or {})
+		if inside and state.glove then room.once("glove_on", puzzle.say.glove_on) end
+	end
+	for i, c in ipairs(self.crates) do
+		move(self, c, player, dt)
+		c.wobble = math.max(0, (c.wobble or 0) - dt)
+		local shake = c.wobble > 0 and math.sin(self.time * 70) * 1.2 or 0
+		c.thing.x, c.thing.y = c.x, c.y - c.half
+		go.set_position(vmath.vector3(c.x + shake, c.y, c.place == "hand" and 0.05 or -0.05), c.id)
+		-- Its mass is painted on. Its weight glows above it when we are close.
+		local near = state.glove and c.place ~= "switch" and math.abs(player.x - c.x) < 110 and 1 or 0
+		c.shown = (c.shown or 0) + (near - (c.shown or 0)) * math.min(1, dt * 6)
+		label.set_text(c.id .. "#weight", weight.weight(c.mass, state.field.g) .. " N ↓")
+		local heavy = too_heavy(c)
+		go.set(c.id .. "#weight", "color", vmath.vector4(heavy and 1 or 0.78, heavy and 0.55 or 0.6, heavy and 0.6 or 1, c.shown))
+	end
+	for _, s in ipairs(self.switches) do feel(self, s, dt) end
+	self.drop.x, self.drop.y = player.x, player.y
+
+	self.words_left = math.max(0, self.words_left - dt)
+	go.set("/g_words#label", "color", vmath.vector4(0.55, 0.95, 1, math.min(1, self.words_left * 2)))
+	go.set_position(vmath.vector3(player.x, player.y + 98, 0.5), "/g_words")
+	self.pulse = math.max(0, (self.pulse or 0) - dt * 2.2)
+	go.set("/pulse#sprite", "tint", vmath.vector4(0.25 * self.pulse, 0.8 * self.pulse, self.pulse, 1))
+	go.set_position(vmath.vector3(player.x, player.y + 34, 0.2), "/pulse")
+	local c = held(self)
+	local glow = c and 0.55 + 0.15 * math.sin(self.time * 6) or 0
+	go.set("/glove_glow#sprite", "tint", vmath.vector4(0.2 * glow, 0.8 * glow, glow, 1))
+	if c then go.set_position(vmath.vector3(c.x, c.y, 0.06), "/glove_glow") end
+	if not state.glove then go.set_position(vmath.vector3(160, 112 + math.sin(self.time * 1.8) * 3, -0.04), "/glove") end
+end

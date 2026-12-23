@@ -1,0 +1,189 @@
+-- The test rig: a small lift for safe experiments. The player loads crates,
+-- takes the wheel, sets the motor's force and lets the brake go. The needles,
+-- arrows and chalkboard show what the physics did.
+local lift = require("physics.lift")
+local puzzle = require("data.dead_lift")
+local state = require("game.state")
+local use = require("game.use")
+local sound = require("game.sound")
+local arrow = require("rig.arrow")
+local dial = require("rig.dial")
+local kit = require("screens.kit")
+
+local PIXELS_PER_METRE = 32
+local X, FLOOR, WHEEL_X = 424, 80, 553
+local CAGE_TOP = 55                              -- from the cage's floor to its roof
+local MOTOR_Y = 336
+local MIDDLE = puzzle.rig.rail / 2
+local STEADY = 0.35                              -- how long a force must stay the same to count
+local ROWS = 6
+
+local function mass(self) return self.crates * puzzle.mass.crate end
+
+local function write_board()
+	local first = math.max(0, #state.experiments - ROWS)
+	for row = 1, ROWS do
+		local r, words = state.experiments[first + row], { "", "", "" }
+		if r then
+			local a = r.acceleration
+			words = { r.mass .. " KG", kit.number(r.force) .. " N", a == 0 and "HOLDS" or string.format("%.3g", math.abs(a)) .. (a > 0 and " UP" or " DOWN") }
+		end
+		for column = 1, 3 do label.set_text("/board#r" .. row .. "c" .. column, words[column]) end
+		local good = r and (r.acceleration == 0 and "ffe59b" or r.acceleration == puzzle.safe_acceleration and "8df0b0")
+		go.set("/board#r" .. row .. "c3", "color", kit.colour(good or "e8e5e4"))
+	end
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.crates, self.force = 0, puzzle.rig.force.start
+	self.body = { height = 0, speed = 0, acceleration = 0 }
+	self.mode = "parked"                       -- parked, hauling, clamped or free
+	self.turn, self.steady = 0, 0
+	arrow.hide("rig_up") arrow.hide("rig_down")
+	write_board()
+	self.thing = use.add({ x = WHEEL_X - 18, y = 64, reach = 30, rank = 2, words = function()
+		if not state.at_wheel then return "Take the motor wheel" end
+	end })
+end
+
+function final(self) use.remove(self.thing) end
+
+local function haul(self, height, next_mode)     -- the crew's winch, not part of the test
+	self.mode, self.goal, self.next_mode = "hauling", height, next_mode
+end
+
+local function take(self)
+	if self.crates == 0 then
+		msg.post("main:/screens#hud", "talk", { lines = puzzle.say.empty })
+		return
+	end
+	state.at_wheel = "rig"
+	msg.post("/player", "hold_wheel", { x = WHEEL_X - 25 })
+	msg.post("/camera", "look", { x = 568, y = 192, zoom = 1.26 })
+	msg.post("main:/screens#hud", "keys", { { "<", ">", "Turn the wheel" }, { "Space", "Release the brake" }, { "H", "Hint" }, { "E", "Let go" } })
+	arrow.show("rig_up") arrow.show("rig_down")
+	haul(self, MIDDLE, "clamped")
+end
+
+local function leave(self)
+	state.at_wheel = nil
+	msg.post("/player", "let_go")
+	msg.post("/camera", "look_away")
+	msg.post("main:/screens#hud", "keys", {})
+	arrow.hide("rig_up") arrow.hide("rig_down")
+	sound.level("hum", 0)
+	haul(self, 0, "parked")
+end
+
+local function once(name, lines)
+	if state.seen[name] then return end
+	state.seen[name] = true
+	msg.post("main:/screens#hud", "bark", { lines = lines })
+end
+
+-- A steady force for a moment is a finished experiment, so chalk it up.
+local function record(self)
+	local m, a = mass(self), lift.acceleration(mass(self), self.force)
+	self.recorded = true
+	for _, r in ipairs(state.experiments) do if r.mass == m and r.force == self.force then return end end
+	table.insert(state.experiments, { mass = m, force = self.force, acceleration = a })
+	state.xp = state.xp + puzzle.xp.new_experiment
+	sound.play("chalk", 0.5)
+	write_board()
+	if a == 0 then
+		state.weighed[m] = true
+		sound.play("chime", 0.35)
+		once("holds", puzzle.say.holds)
+	elseif a == puzzle.safe_acceleration then
+		sound.play("chime", 0.35, 1.25)
+		once("safe", puzzle.say.safe)
+	end
+end
+
+local function turn(self, way)
+	local r = puzzle.rig.force
+	local force = math.max(r.min, math.min(r.max, self.force + way * r.step))
+	if force == self.force then return end
+	self.force, self.steady, self.recorded = force, 0, false
+	self.turn = self.turn - way * 24
+	sound.play("click", 0.4, 0.9 + force / r.max * 0.5)
+	msg.post("/player", "crank")
+end
+
+function on_input(self, action_id, action)
+	if state.at_wheel ~= "rig" or state.busy then return end
+	if action.pressed or action.repeated then
+		if action_id == hash("left") then turn(self, -1) elseif action_id == hash("right") then turn(self, 1) end
+	end
+	if not action.pressed then return end
+	if action_id == hash("jump") then
+		if self.mode == "clamped" then
+			self.mode, self.steady, self.recorded = "free", 0, false
+			sound.play("clunk", 0.7)
+		elseif self.mode == "free" then
+			haul(self, MIDDLE, "clamped")
+			sound.play("clunk", 0.7, 0.8)
+		end
+	elseif action_id == hash("use") or action_id == hash("back") then
+		if self.held_time > 0.25 then leave(self) end      -- not the same press that took the wheel
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") then take(self)
+	elseif message_id == hash("loaded") then self.crates = message.crates end
+end
+
+local function crash(self, speed)
+	local top = self.body.height > MIDDLE
+	local y = FLOOR + self.body.height * PIXELS_PER_METRE + (top and CAGE_TOP or -8)
+	for _, side in ipairs({ -40, 40 }) do
+		msg.post("/effects", "burst", { kind = "sparks", x = X + side, y = y, count = math.min(14, 4 + speed * 2) })
+	end
+	sound.play("crash", math.min(0.8, 0.15 + speed / 9), 1.3)
+	state.shake = math.max(state.shake, math.min(5, speed * 0.8))
+	if speed > 4 then once("crash", puzzle.say.crash) end
+	timer.delay(0.35, false, function() if self.mode == "ended" then haul(self, MIDDLE, "clamped") end end)
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.held_time = state.at_wheel == "rig" and (self.held_time or 0) + dt or 0
+	local body = self.body
+	if self.mode == "hauling" then
+		body.speed, body.acceleration = 0, 0
+		local gap = self.goal - body.height
+		body.height = body.height + math.max(-4.5 * dt, math.min(4.5 * dt, gap))
+		if math.abs(gap) < 0.01 then body.height, self.mode = self.goal, self.next_mode end
+	elseif self.mode == "free" then
+		self.steady = self.steady + dt
+		if self.steady > STEADY and not self.recorded then record(self) end
+		local hit = lift.step(body, mass(self), self.force, dt, puzzle.rig.rail)
+		if hit then
+			if not self.recorded then record(self) end
+			self.mode = "ended"
+			crash(self, hit)
+		end
+	end
+
+	local y = FLOOR + body.height * PIXELS_PER_METRE
+	go.set_position(vmath.vector3(X, y, -0.2), "/rig_cage")
+	local rope = MOTOR_Y - y - CAGE_TOP
+	go.set_position(vmath.vector3(X, y + CAGE_TOP + rope / 2, -0.21), "/rig_rope")
+	go.set_scale(vmath.vector3(0.5, rope / 64, 1), "/rig_rope")
+	go.set_rotation(vmath.quat_rotation_z(math.rad(self.turn)), "/rig_wheel")
+
+	local held = state.at_wheel == "rig"
+	dial.set(self, "motor", "/motor_needle", self.force, puzzle.rig.force.min, puzzle.rig.force.max, dt)
+	dial.set(self, "speedup", "/speedup_needle", body.acceleration, -6, 6, dt)
+	label.set_text("/motor_needle_words#label", kit.number(self.force) .. " N")
+	label.set_text("/speedup_needle_words#label", string.format("%.1f", self.dials.speedup):gsub("%-0%.0", "0.0"):gsub("%-", "−") .. " M/S²")
+	if held then
+		arrow.place("rig_up", X, y + CAGE_TOP, self.force, 1, kit.number(self.force) .. " N")
+		local m = mass(self)
+		arrow.place("rig_down", X, y - 8, lift.weight(m), -1, state.weighed[m] and kit.number(lift.weight(m)) .. " N" or "? N")
+		local working = self.mode == "free" or self.mode == "clamped"
+		sound.level("hum", working and 0.06 + self.force / 3000 * 0.2 or 0.05, 0.6 + self.force / 3000 * 0.9)
+	end
+end

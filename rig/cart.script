@@ -1,0 +1,251 @@
+-- The hover tram. It goes round and round with nothing to slow it down. The
+-- player jumps on, pushes it with the lever, passes the speed test with their
+-- hands off, and stops it at the far doors.
+local arrow = require("rig.arrow")
+local cart = require("physics.cart")
+local lights = require("game.lights")
+local puzzle = require("data.the_runaway_cart")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD, ROOM = "main:/screens#hud", "/story"
+local SCALE, TRACK, TEST, STOP = puzzle.scale, puzzle.track, puzzle.test, puzzle.stop
+local LAP = TRACK.right - TRACK.left
+local MASS = puzzle.mass.cart + puzzle.mass.player
+local SEAT_X, SEAT_Y, SEAT_Z = 12, 66, 0.05      -- where the driver stands on it
+local HOP = 0.32                                 -- seconds to jump on or off
+local DARK_LEFT, DARK_RIGHT = -30, 1530          -- beyond these it is in the tunnel
+local GREEN, ORANGE, DIM = vmath.vector4(0.5, 1, 0.65, 1), vmath.vector4(1, 0.7, 0.35, 1), vmath.vector4(0.45, 0.6, 0.85, 1)
+local WINDS = 9
+
+local function post_x(k) return TEST.first + (k - 1) * TEST.gap end
+local function platform_at(x)
+	for i, p in ipairs(puzzle.platforms) do if x > p.left + 20 and x < p.right - 20 then return i end end
+end
+
+local function door_sign(self)
+	local words, colour = "NO TEST", ORANGE
+	if state.solved.the_runaway_cart or self.open then words, colour = "OPEN", GREEN
+	elseif state.seen.tram_test then words, colour = "STOP HERE", GREEN end
+	label.set_text("/door_sign#label", words)
+	go.set("/door_sign#label", "color", colour)
+end
+
+local function clear_posts()
+	for k = 1, TEST.posts do label.set_text("/sensor" .. k .. "#label", "-") go.set("/sensor" .. k .. "#label", "color", DIM) end
+end
+
+local function open_doors(quick)
+	go.animate("/pdoor1", "position.x", go.PLAYBACK_ONCE_FORWARD, 1310, go.EASING_INOUTQUAD, quick and 0 or 1.1)
+	go.animate("/pdoor2", "position.x", go.PLAYBACK_ONCE_FORWARD, 1390, go.EASING_INOUTQUAD, quick and 0 or 1.1)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.x, self.speed, self.time, self.travelled = 30, puzzle.start, 0, 0
+	self.keys, self.readings, self.notch = {}, {}, 0
+	if state.solved.the_runaway_cart then         -- it waits where the player last came from
+		self.x, self.speed, self.open = state.place.x > 1000 and STOP.x or 330, 0, true
+		open_doors(true)
+	end
+	self.board = use.add({ x = self.x, y = 64, reach = 48, rank = 2, crate = 1, words = function()
+		if not self.riding and platform_at(self.x) then return math.abs(self.speed) > 0.1 and "Jump on" or "Get on" end
+	end })
+	self.light = lights.add({ x = self.x, y = 104, height = 34, radius = 140, r = 0.95, g = 0.72, b = 0.45, steady = true })      -- its lanterns
+	self.winds = {}
+	for i = 1, WINDS do self.winds[i] = { x = math.random() * 640, y = 74 + i * 15 + math.random() * 8 } end
+	arrow.hide("tram_left") arrow.hide("tram_right")
+	clear_posts()
+	door_sign(self)
+end
+
+function final(self)
+	use.remove(self.board)
+	lights.remove(self.light)
+	state.seat, state.at_wheel = nil, nil
+	sound.level("hum", 0)
+end
+
+-- ------------------------------------------------------------ getting on and off
+
+local function show_keys(self)
+	local parked = self.speed == 0 and platform_at(self.x)
+	local may_leave = parked == 1 or parked == 2 and self.open
+	local what = not self.riding and "none" or may_leave and "leave" or "drive"
+	if what == self.keys_shown then return end
+	self.keys_shown, self.may_leave = what, may_leave
+	msg.post(HUD, "keys", what == "none" and {} or what == "leave" and { { "<", ">", "Push" }, { "E", "Step off" } } or { { "<", ">", "Push" } })
+end
+
+local function jump(self, on)
+	self.hop, self.from, self.keys = 0, go.get_position("/player"), {}
+	self.riding = on
+	state.at_wheel = "tram"
+	state.seat = { x = self.from.x, y = self.from.y, z = SEAT_Z, facing = 1, pose = "jump" }
+	sound.play("jump", 0.4)
+	if on then
+		self.ridden = 0
+		room.once("tram_ride", puzzle.say.ride)
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") and not self.riding and not self.hop then jump(self, true) end
+end
+
+function on_input(self, action_id, action)
+	if not self.riding or not action_id then return end
+	if action_id == hash("left") or action_id == hash("right") then
+		self.keys[action_id] = not action.released
+	elseif action_id == hash("use") and action.pressed and self.may_leave and not self.hop and not state.busy then
+		jump(self, false)
+	end
+end
+
+local function carry(self, dt)                   -- keep the driver on the tram, or mid-jump
+	if self.hop then
+		self.hop = self.hop + dt / HOP
+		local t = math.min(1, self.hop)
+		local tx, ty = self.x + SEAT_X, self.riding and SEAT_Y or 64
+		state.seat.x, state.seat.y = self.from.x + (tx - self.from.x) * t, self.from.y + (ty - self.from.y) * t + math.sin(t * math.pi) * 22
+		if t >= 1 then
+			self.hop = nil
+			sound.play("step", 0.6, 0.8)
+			if not self.riding then state.seat, state.at_wheel = nil, nil end
+		end
+	elseif self.riding then
+		state.seat.x, state.seat.y, state.seat.pose = self.x + SEAT_X, SEAT_Y + math.sin(self.time * 2.2) * 0.6, "brace"
+	end
+end
+
+-- ---------------------------------------------------------------- the speed test
+
+local function check_posts(self, before)
+	local last = post_x(TEST.posts)
+	if before >= TEST.first and before <= last and self.push ~= 0 then self.pushed = true end
+	for k = 1, TEST.posts do
+		local x = post_x(k)
+		if before < x and self.x >= x then
+			if k == 1 then clear_posts() self.readings, self.pushed = {}, self.push ~= 0 end
+			self.readings[k] = self.speed
+			local good = math.abs(self.speed - TEST.goal) <= TEST.slack and not self.pushed
+			label.set_text("/sensor" .. k .. "#label", string.format("%.1f", self.speed))
+			go.set("/sensor" .. k .. "#label", "color", good and GREEN or ORANGE)
+			sound.play("click", self.riding and 0.5 or 0.12, good and 1.5 or 0.9)
+			if k == TEST.posts then
+				local ok, why = cart.passed(self.readings, TEST.posts, TEST.goal, TEST.slack, self.pushed)
+				if not self.riding or state.seen.tram_test then return end
+				if #self.readings == TEST.posts and (self.tests or 0) < 5 then
+					self.tests = (self.tests or 0) + 1
+					state.xp = state.xp + puzzle.xp.new_test
+				end
+				if ok then
+					state.seen.tram_test, state.xp = true, state.xp + puzzle.xp.passed
+					sound.play("chime", 0.6)
+					msg.post(HUD, "bark", { lines = puzzle.say.passed })
+				elseif why ~= "short" then
+					msg.post(HUD, "bark", { lines = room.fill(puzzle.say[why], { speed = string.format("%.1f", self.speed) }) })
+				end
+				door_sign(self)
+			end
+		elseif before >= x and self.x < x then    -- going back through it wipes the test
+			self.readings = {}
+			label.set_text("/sensor" .. k .. "#label", "-")
+			go.set("/sensor" .. k .. "#label", "color", DIM)
+		end
+	end
+end
+
+local function stopped(self)
+	local at_doors = math.abs(self.x - STOP.x) < STOP.reach
+	if platform_at(self.x) ~= 2 or self.open then return end
+	if not state.seen.tram_test then
+		if not self.told then self.told = true msg.post(HUD, "bark", { lines = puzzle.say.no_test }) end
+	elseif at_doors then
+		self.open = true
+		state.busy = true
+		door_sign(self)
+		sound.play("chime", 0.6) sound.play("hatch", 0.6, 1.3)
+		open_doors()
+		timer.delay(1.3, false, function() msg.post(ROOM, "solved") end)
+	end
+end
+
+-- ------------------------------------------------------------------ every frame
+
+local function drive(self, dt)
+	local want = 0
+	if self.riding and not self.hop and not state.busy then want = (self.keys[hash("right")] and 1 or 0) - (self.keys[hash("left")] and 1 or 0) end
+	self.notch = math.max(0, self.notch - dt)
+	if want == 0 then self.notch = 0 end
+	self.push = self.notch > 0 and 0 or want
+	local was, moved = self.speed, 0
+	self.speed, moved = cart.step(self.speed, self.push * puzzle.push, MASS, dt)
+	if was * self.speed < 0 or self.push ~= 0 and self.speed == 0 then      -- the lever rests a moment at a standstill
+		self.speed, self.notch, self.push = 0, 0.45, 0
+		sound.play("clunk", 0.4)
+	end
+	local before = self.x
+	self.x = self.x + moved * SCALE
+	check_posts(self, before)
+	if self.speed == 0 and was ~= 0 then stopped(self) end
+	if self.riding and self.speed < -1.2 and was > self.speed then room.once("tram_back", puzzle.say.backwards) end
+	if self.riding and state.seen.tram_test and not self.open and before < STOP.x + 70 and self.x >= STOP.x + 70 then room.once("tram_missed", puzzle.say.missed) end
+
+	-- In the tunnel it is dark, and that is when it goes back to the other end.
+	local dark = self.x > DARK_RIGHT or self.x < DARK_LEFT
+	if self.x > TRACK.right then self.x = self.x - LAP elseif self.x < TRACK.left then self.x = self.x + LAP end
+	if self.riding and dark ~= (self.dark or false) then
+		self.dark = dark
+		if dark then msg.post(HUD, "fade_out") sound.play("whoosh", 0.35)
+		else msg.post("/camera", "snap") msg.post(HUD, "fade_in") end
+	end
+	self.travelled = self.travelled + math.abs(moved)
+	if self.travelled > 2.5 then                 -- joints in the rail: an even beat means a steady speed
+		self.travelled = self.travelled - 2.5
+		if self.riding then sound.play("click", 0.16, 0.5) end
+	end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	drive(self, dt)
+	carry(self, dt)
+	show_keys(self)
+	self.board.x = self.x
+	local bob = math.sin(self.time * 2.2) * 0.6
+	go.set_position(vmath.vector3(self.x, 64 + bob, 0.035), "/tram")
+	self.lean = (self.lean or 0) + (self.push * -0.5 - (self.lean or 0)) * math.min(1, dt * 12)
+	go.set_rotation(vmath.quat_rotation_z(self.lean), "/tram_lever")
+	label.set_text("/tram#speed", (self.riding or self.speed ~= 0) and string.format("%.1f M/S", math.abs(self.speed)) or "")
+	go.set("/tram#speed", "color", self.push ~= 0 and ORANGE or GREEN)
+	for name, way in pairs({ tram_left = -1, tram_right = 1 }) do
+		if self.push == way then arrow.show(name) arrow.across(name, self.x + way * 66, 92, puzzle.push / 2, way, puzzle.push .. " N") else arrow.hide(name) end
+	end
+
+	-- Wind rushes past the driver, faster when the tram is faster.
+	local rush = self.riding and math.min(1, math.abs(self.speed) / 9) or 0
+	for i, w in ipairs(self.winds) do
+		w.x = (w.x - self.speed * SCALE * dt * (1 + i % 3 * 0.35)) % 700
+		go.set_position(vmath.vector3(self.x - 350 + w.x, w.y, 0.3), "/wind" .. i)
+		local k = rush * rush * 0.35 * math.sin(w.x / 700 * math.pi)
+		go.set("/wind" .. i .. "#sprite", "tint", vmath.vector4(k, k, k, 1))
+	end
+	self.light.x = self.x
+	local gap = math.abs(go.get_position("/player").x - self.x)
+	sound.level("hum", self.speed == 0 and 0.02 or 0.16 * math.max(0, 1 - gap / 400), 0.55 + math.abs(self.speed) * 0.07)
+
+	-- The cat sleeps through everything except a change of speed.
+	if self.push ~= 0 and not self.felt then self.awake = 2.5 if math.random() < 0.4 then sound.play("meow", 0.3) end end
+	self.felt = self.push ~= 0
+	self.awake = math.max(0, (self.awake or 0) - dt)
+	local pose = self.awake > 0 and "cat3" or self.time % 2.4 < 1.2 and "cat1" or "cat2"
+	if pose ~= self.pose then self.pose = pose sprite.play_flipbook("/tram#cat", pose) end
+	if self.riding then
+		self.ridden = self.ridden + dt
+		if self.ridden > 17 and not state.busy then room.once("cat", puzzle.say.cat) end
+	end
+end

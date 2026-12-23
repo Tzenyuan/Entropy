@@ -1,0 +1,297 @@
+-- Dr Cole's tubes. The player chooses a weight and a height for each tube,
+-- pumps the air in or out, and pulls the lever. A lamp flashes every half
+-- second and leaves a picture behind, so the speeding up can be seen.
+local drop = require("physics.drop")
+local puzzle = require("data.the_drop")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD, ROOM = "main:/screens#hud", "/story"
+local BOTTOM, SCALE = 80, 7                      -- where 0 metres is, and units for each metre
+local BENCH = 440
+local FLASH, GHOSTS = 0.5, 7                     -- seconds between pictures, and the most in one tube
+local PICTURES = { "w_paper", "w_tin", "w_steel" }
+local SMALL = { "s_paper", "s_tin", "s_steel" }       -- the same three, in chalk
+local HALF = { 9, 10, 11 }                       -- half of each picture's height
+local LAMPS, ROWS = 20, 5
+local AIR, NO_AIR = vmath.vector4(1, 0.8, 0.55, 1), vmath.vector4(0.6, 0.92, 1, 1)
+
+local function weight(tube) return puzzle.weights[tube.weight] end
+local function metres(tube) return puzzle.heights[tube.height] end
+
+local function write_board()
+	local first = math.max(0, #state.drops - ROWS)
+	for row = 1, ROWS do
+		local d = state.drops[first + row]
+		for c = 1, 3 do                          -- left tube, right tube, and was there air
+			local picture = "/board_" .. row .. "_" .. c
+			msg.post(picture, d and "enable" or "disable")
+			if d then sprite.play_flipbook(picture .. "#sprite", c < 3 and SMALL[d[c].weight] or d.air and "air_mark" or "no_air_mark") end
+			if c < 3 then
+				label.set_text("/drop_board#r" .. row .. "c" .. c, d and string.format("%dM %.1fS", puzzle.heights[d[c].height], d[c].time) or "")
+				go.set("/drop_board#r" .. row .. "c" .. c, "color", d and d.air and AIR or NO_AIR)
+			end
+		end
+	end
+end
+
+local function lamp(i, colour, bright)
+	go.set("/clock" .. i .. "#sprite", "tint", vmath.vector4(colour.x * bright, colour.y * bright, colour.z * bright, 1))
+end
+local ORANGE, GREEN, DARK = vmath.vector3(1.1, 0.6, 0.25), vmath.vector3(0.35, 1.2, 0.6), vmath.vector3(0.25, 0.28, 0.45)
+
+local function bolts(out)
+	for i, way in ipairs({ -1, 1 }) do
+		go.animate("/bolt" .. i, "position.x", go.PLAYBACK_ONCE_FORWARD, 760 + way * (out and 92 or 69), go.EASING_OUTQUAD, 0.08)
+	end
+end
+
+local function dress(tube)                       -- hang the chosen weight on the hook
+	sprite.play_flipbook(tube.id .. "#sprite", PICTURES[tube.weight])
+	label.set_text(tube.words, weight(tube).name .. " " .. weight(tube).mass)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.air, self.pump, self.mode, self.time = not state.solved.the_drop, state.solved.the_drop and 0 or 1, "set", 0
+	self.tubes = {}
+	for i, x in ipairs({ 350, 530 }) do
+		local at = puzzle.start[i]
+		local tube = { x = x, id = "/weight" .. i, hook = "/hook" .. i, words = "/tube_words" .. i .. "#label", ghost = "/ghost" .. i .. "_", weight = at.weight, height = at.height }
+		tube.y = metres(tube)                    -- where it hangs now, in metres
+		self.tubes[i] = tube
+		dress(tube)
+	end
+	for i, tube in ipairs(self.tubes) do
+		local wheel = i == 1 and 316 or 564
+		tube.wheel = use.add({ x = i == 1 and 298 or 584, y = 64, reach = 24, rank = 2, winch = i, words = function()
+			if self.mode == "set" then return "Work the winch" end
+		end })
+		tube.wheel.crate, tube.stand, tube.facing = i, i == 1 and wheel - 20 or wheel + 20, i == 1 and 1 or -1
+	end
+	self.valve = use.add({ x = 412, y = 64, reach = 22, rank = 2, crate = 3, words = function()
+		if self.mode == "set" then return self.air and "Pump the air out" or "Let the air in" end
+	end })
+	self.lever = use.add({ x = 466, y = 64, reach = 24, rank = 2, crate = 4, words = function()
+		if self.mode == "set" and state.seen.drop_room then return "Pull the lever" end
+	end })
+	self.motes = {}
+	for i = 1, 16 do self.motes[i] = { tube = i % 2 + 1, x = math.random() * 30 - 15, y = math.random() * 210, speed = 3 + math.random() * 6 } end
+	self.strobe = lights.add({ x = BENCH, y = 210, height = 90, radius = 330, r = 0.8, g = 1, b = 1.3, strength = 0 })
+	write_board()
+	for i = 1, LAMPS do lamp(i, state.solved.the_drop and GREEN or DARK, state.solved.the_drop and 0.8 or 1) end
+	if state.solved.the_drop then
+		bolts(true)
+		go.set_position(vmath.vector3(890, 128, -0.1), "/vault")
+	end
+end
+
+function final(self)
+	use.remove(self.valve) use.remove(self.lever)
+	for _, tube in ipairs(self.tubes) do use.remove(tube.wheel) end
+	lights.remove(self.strobe)
+end
+
+-- ------------------------------------------------------------------ the winches
+
+local function take(self, i)
+	local tube = self.tubes[i]
+	self.winch, state.at_wheel, self.held_time = tube, "winch", 0
+	msg.post("/player", "hold_wheel", { x = tube.stand, facing = tube.facing })
+	msg.post("/camera", "look", { x = 480, y = 180, speed = 3 })
+	msg.post(HUD, "keys", { { "↑", "↓", "Height" }, { "<", ">", "Change the weight" }, { "E", "Let go" } })
+	sound.play("clunk", 0.4)
+end
+
+local function leave(self)
+	self.winch, state.at_wheel = nil, nil
+	msg.post("/player", "let_go")
+	msg.post("/camera", "look_away")
+	msg.post(HUD, "keys", {})
+end
+
+function on_input(self, action_id, action)
+	local tube = self.winch
+	if not tube or state.busy or not action.pressed then return end
+	local up = (action_id == hash("up") and 1) or (action_id == hash("down") and -1)
+	local side = (action_id == hash("right") and 1) or (action_id == hash("left") and -1)
+	if up then
+		local height = math.max(1, math.min(#puzzle.heights, tube.height + up))
+		if height == tube.height then return end
+		tube.height = height
+		sound.play("click", 0.5, 0.8 + height * 0.08)
+		msg.post("/player", "crank")
+	elseif side then
+		tube.weight = (tube.weight - 1 + side) % #puzzle.weights + 1
+		sound.play("clink", 0.4, 1.4 - tube.weight * 0.2)
+		msg.post("/player", "crank")
+		dress(tube)
+	elseif action_id == hash("use") or action_id == hash("back") then
+		if self.held_time > 0.25 then leave(self) end
+	end
+end
+
+-- -------------------------------------------------------------------- the drop
+
+local function release(self)
+	self.mode, self.time, self.flashes = "fall", 0, 0
+	msg.post("/player", "pull")
+	msg.post("/camera", "look", { x = 560, y = 180, speed = 2.6 })
+	go.animate("/drop_handle", "euler.z", go.PLAYBACK_ONCE_PINGPONG, -70, go.EASING_INOUTQUAD, 0.7)
+	sound.play("clunk", 0.8)
+	for _, tube in ipairs(self.tubes) do
+		tube.takes, tube.landed = drop.time(metres(tube), self.air and weight(tube).top or nil), false
+		for n = 1, GHOSTS do msg.post(tube.ghost .. n, "disable") end
+	end
+	for i = 1, LAMPS do lamp(i, DARK, 1) end
+end
+
+local function land(self, tube)
+	tube.landed, tube.y = true, 0
+	local steel, tin = tube.weight == 3, tube.weight == 2
+	sound.play(steel and "thud" or tin and "clink" or "page", steel and 0.9 or 0.6, steel and 0.8 or 1.2)
+	if steel then state.shake = math.max(state.shake, 2.5) end
+	msg.post("/effects", "burst", { kind = steel and "sparks" or "dust", x = tube.x, y = BOTTOM + 2, count = steel and 10 or 3 })
+	go.animate("/plate" .. (tube.x == 350 and 1 or 2), "position.y", go.PLAYBACK_ONCE_PINGPONG, steel and 71 or 73, go.EASING_OUTQUAD, 0.16)
+end
+
+local function flash(self)                       -- one more picture of where they are now
+	self.flashes = self.flashes + 1
+	self.strobe.strength = 0.9
+	sound.play("click", 0.25, 1.8)
+	for _, tube in ipairs(self.tubes) do
+		local id = tube.ghost .. self.flashes
+		if self.flashes <= GHOSTS and not tube.landed then
+			msg.post(id, "enable")
+			sprite.play_flipbook(id .. "#sprite", PICTURES[tube.weight])
+			go.set_position(vmath.vector3(tube.x, BOTTOM + tube.y * SCALE + HALF[tube.weight], -0.23), id)
+		end
+	end
+end
+
+-- Both have landed: chalk it up, and see whether the bolts were struck.
+local function finish(self)
+	self.mode, self.time = "read", 0
+	local a, b = self.tubes[1], self.tubes[2]
+	local new = { air = self.air, { weight = a.weight, height = a.height, time = a.takes }, { weight = b.weight, height = b.height, time = b.takes } }
+	local known = false
+	for _, d in ipairs(state.drops) do
+		if d.air == new.air and d[1].weight == a.weight and d[1].height == a.height and d[2].weight == b.weight and d[2].height == b.height then known = true end
+	end
+	if not known then
+		table.insert(state.drops, new)
+		if #state.drops <= 6 then state.xp = state.xp + puzzle.xp.new_drop end
+		if #state.drops > 12 then table.remove(state.drops, 1) end
+		sound.play("chalk", 0.5)
+		write_board()
+	end
+	local open, why = drop.lock(a.takes, b.takes, puzzle.lock.seconds, puzzle.lock.slack, self.air)
+	if open then
+		self.mode = "open"
+		if state.solved.the_drop then self.mode = "read" return end
+		state.busy = true
+		sound.play("clamp", 0.9)
+		state.shake = 3
+		for i = 1, LAMPS do lamp(i, GREEN, 1) end
+		timer.delay(0.7, false, function()
+			sound.play("hatch", 1) sound.play("chime", 0.5)
+			go.animate("/vault", "position.x", go.PLAYBACK_ONCE_FORWARD, 890, go.EASING_INOUTQUAD, 2)
+			go.animate("/vault", "euler.z", go.PLAYBACK_ONCE_FORWARD, -130, go.EASING_INOUTQUAD, 2, 0, function()
+				self.mode = "read"
+				msg.post(ROOM, "solved")
+			end)
+		end)
+		return
+	end
+	local mixed = (a.weight == 1) ~= (b.weight == 1)
+	if mixed and a.height == b.height and self.air and not state.seen.drop_air then
+		room.once("drop_air", puzzle.say.air)
+	elseif mixed and a.height == b.height and not self.air and not state.seen.drop_no_air then
+		room.once("drop_no_air", puzzle.say.no_air)
+	else
+		local first, second = a, b
+		if b.takes < a.takes then first, second = b, a end
+		local values = { first = weight(first).words, second = weight(second).words, gap = string.format("%.1f", second.takes - first.takes), time = string.format("%.1f", a.takes) }
+		if first.weight == second.weight then values.first, values.second = "lower one", "higher one" end
+		msg.post(HUD, "bark", { lines = room.fill(puzzle.say[why], values) })
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("use") then return end
+	if message.crate == 4 then release(self)
+	elseif message.crate == 3 then
+		self.air = not self.air
+		msg.post("/player", "pull")
+		go.animate("/valve", "euler.z", go.PLAYBACK_ONCE_FORWARD, self.air and 0 or -360, go.EASING_INOUTQUAD, 1.2)
+		sound.play("hiss", 0.6, self.air and 0.8 or 1.1)
+		msg.post("/effects", "burst", { kind = "steam", x = 412, y = 112, count = 10, wide = 16 })
+	else take(self, message.crate) end
+end
+
+-- ------------------------------------------------------------------ every frame
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.held_time = (self.held_time or 0) + dt
+	self.pump = self.pump + ((self.air and 1 or 0) - self.pump) * math.min(1, dt * 2.5)
+	go.set_rotation(vmath.quat_rotation_z(math.rad(130 - 260 * self.pump + (self.air and math.sin(self.held_time * 9) or 0))), "/air_needle")
+	self.strobe.strength = self.strobe.strength * math.exp(-dt * 9)
+
+	if self.mode == "fall" then
+		local before = self.time
+		self.time = before + dt
+		for _, tube in ipairs(self.tubes) do
+			if not tube.landed then
+				tube.y = math.max(0, metres(tube) - drop.depth(self.time, self.air and weight(tube).top or nil))
+				if self.time >= tube.takes then land(self, tube) end
+			end
+		end
+		if self.time >= (self.flashes + 1) * FLASH then flash(self) end
+		for i = 1, LAMPS do
+			if before < i * 0.1 and self.time >= i * 0.1 then lamp(i, ORANGE, 1) end
+		end
+		local goal, slack = puzzle.lock.seconds, puzzle.lock.slack
+		if before < goal - slack and self.time >= goal - slack then     -- the bolts' one free moment
+			bolts(true)
+			sound.play("clunk", 0.5, 1.4)
+			for i = 1, LAMPS do lamp(i, GREEN, 1.2) end
+		elseif before < goal + slack and self.time >= goal + slack then
+			if not (self.tubes[1].landed and self.tubes[2].landed and drop.lock(self.tubes[1].takes, self.tubes[2].takes, goal, slack, self.air)) then
+				bolts(false)
+				sound.play("clunk", 0.5, 0.9)
+				for i = 1, LAMPS do lamp(i, ORANGE, 0.5) end
+			end
+		end
+		if self.tubes[1].landed and self.tubes[2].landed and self.time > goal + slack + 0.25 then finish(self) end
+	elseif self.mode == "read" then              -- a moment to look, then wind them back up
+		self.time = self.time + dt
+		if self.time > 1.6 then
+			self.mode = "set"
+			msg.post("/camera", "look_away")
+			for i = 1, LAMPS do lamp(i, state.solved.the_drop and GREEN or DARK, 1) end
+		end
+	end
+	for i, tube in ipairs(self.tubes) do
+		if self.mode == "set" then
+			local gap = metres(tube) - tube.y
+			tube.y = tube.y + math.max(-26 * dt, math.min(26 * dt, gap))
+		end
+		local y = BOTTOM + tube.y * SCALE
+		go.set_position(vmath.vector3(tube.x, y + HALF[tube.weight], -0.22), tube.id)
+		local hook = self.mode == "set" and y + HALF[tube.weight] * 2 + 7 or BOTTOM + metres(tube) * SCALE + HALF[tube.weight] * 2 + 9
+		go.set_position(vmath.vector3(tube.x, hook, -0.215), tube.hook)
+		local cord = 326 - hook - 6
+		go.set_position(vmath.vector3(tube.x, hook + 6 + cord / 2, -0.216), "/cord" .. i)
+		go.set("/cord" .. i, "scale.y", math.max(0.01, cord / 64))
+	end
+	for i, m in ipairs(self.motes) do            -- dust drifts in the tubes while there is air
+		m.y = (m.y + m.speed * dt) % 210
+		go.set_position(vmath.vector3(self.tubes[m.tube].x + m.x + math.sin(m.y * 0.1 + i) * 3, BOTTOM + 6 + m.y, -0.21), "/mote" .. i)
+		local k = self.pump * 0.5
+		go.set("/mote" .. i .. "#sprite", "tint", vmath.vector4(k * 0.8, k * 0.9, k, 1))
+	end
+end

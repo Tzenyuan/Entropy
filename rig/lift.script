@@ -1,0 +1,231 @@
+-- The real lift. The player sets its motor at the wheel, steps inside, pulls
+-- the lever, and rides on their own prediction. physics/lift.lua decides what
+-- happens; this script moves the cage and shows it.
+local lift = require("physics.lift")
+local puzzle = require("data.dead_lift")
+local state = require("game.state")
+local use = require("game.use")
+local sound = require("game.sound")
+local arrow = require("rig.arrow")
+local dial = require("rig.dial")
+local kit = require("screens.kit")
+
+local PIXELS_PER_METRE = 32
+local X, FLOOR, WHEEL_X = 976, 64, 842
+local CAGE_TOP, PULLEY_Y = 80, 721
+local HUD = "main:/screens#hud"
+local TOP = puzzle.shaft.top
+
+local function mass() return puzzle.mass.cage + puzzle.mass.player + puzzle.mass.crate * state.load end
+
+-- Scissor gates keep the player out of the shaft while the cage is away.
+local function gates(self, moving)
+	local h = state.lift.height
+	self.lower = not moving and math.abs(h) < 0.01
+	self.upper = not moving and math.abs(h - TOP) < 0.01
+	for id, open in pairs({ ["/gate_low"] = self.lower, ["/gate_high"] = self.upper }) do
+		msg.post(id .. "#body", open and "disable" or "enable")
+		go.animate(id .. "#sprite", "scale.x", go.PLAYBACK_ONCE_FORWARD, open and 0.06 or 0.5, go.EASING_OUTQUAD, 0.25)
+	end
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.force, self.turn, self.lever = puzzle.force.start, 0, 0
+	state.riding = false
+	state.lift.height = state.solved.dead_lift and state.lift.height or 0
+	arrow.hide("lift_up") arrow.hide("lift_down")
+	gates(self, false)
+	self.wheel = use.add({ x = WHEEL_X - 18, y = 64, reach = 30, rank = 2, words = function()
+		if not state.at_wheel and self.lower then return "Take the lift's wheel" end
+	end })
+	self.pull = use.add({ x = X + 22, y = 64, reach = 34, rank = 4, hands = true, words = function()
+		if not state.riding and self.lower then return "Pull the lever" end
+		if not state.riding and self.upper then return "Ride down" end
+	end })
+end
+
+function final(self) use.remove(self.wheel) use.remove(self.pull) end
+
+local function take(self)
+	state.at_wheel = "lift"
+	msg.post("/player", "hold_wheel", { x = WHEEL_X - 25 })
+	msg.post("/camera", "look", { x = 884, y = 192, zoom = 1.24 })
+	msg.post(HUD, "keys", { { "<", ">", "Turn the wheel" }, { "H", "Hint" }, { "E", "Let go" } })
+	if not state.seen.plate then
+		state.seen.plate = true
+		msg.post(HUD, "bark", { lines = puzzle.say.plate })
+	end
+end
+
+local function leave(self)
+	state.at_wheel = nil
+	msg.post("/player", "let_go")
+	msg.post("/camera", "look_away")
+	msg.post(HUD, "keys", {})
+	sound.level("hum", 0)
+end
+
+local function start(self, trip)
+	self.trip, self.time = trip, 0
+	state.riding = true
+	gates(self, true)
+	msg.post("/camera", "look", { zoom = 1.12, speed = 6 })
+	arrow.show("lift_up") arrow.show("lift_down")
+end
+
+local function finished(self)
+	state.riding = false
+	gates(self, false)
+	sound.level("hum", 0)
+	arrow.hide("lift_up") arrow.hide("lift_down")
+	msg.post("/camera", "look_away")
+end
+
+-- Bring the cage back to a floor at a calm speed. Not part of the physics test.
+local function go_back(self, height)
+	self.trip, self.back = nil, height
+end
+
+local function fill(lines, values)               -- put this ride's numbers into the words
+	local out = {}
+	for i, line in ipairs(lines) do
+		out[i] = { who = line.who, text = line.text:gsub("{(%w+)}", values) }
+	end
+	return out
+end
+
+local function arrived(self)
+	finished(self)
+	state.busy = true                                -- stand still and look
+	sound.play("clunk", 0.8)
+	sound.play("swell", 0.9)
+	sound.level("music", 0.75)
+	sound.level("wind", 0.5)
+	msg.post("/camera", "look", { x = 1080, y = 628, zoom = 1.22, speed = 1.1 })
+	timer.delay(1.6, false, function()
+		msg.post(HUD, "talk", { lines = puzzle.say.solved, done = msg.url(), low = true })
+	end)
+end
+
+local function ended(self)
+	local trip = self.trip
+	self.trip = nil
+	if trip.outcome == "arrived" and not state.solved.dead_lift then return arrived(self) end
+	if trip.outcome == "arrived" then return finished(self) end
+	local y = go.get_position().y
+	if trip.outcome == "fell" or trip.outcome == "roof" then
+		local high = trip.outcome == "roof"
+		sound.play("crash", 1)
+		sound.level("hum", 0)
+		state.shake = 9
+		msg.post("/story", "blink", { seconds = 1.1 })
+		for _, side in ipairs({ -52, 0, 52 }) do
+			msg.post("/effects", "burst", { kind = "sparks", x = X + side, y = high and y + CAGE_TOP or y - 8, count = 14 })
+			msg.post("/effects", "burst", { kind = "dust", x = X + side, y = high and y + CAGE_TOP or y - 8, count = 8 })
+		end
+	else
+		sound.play("clunk", 0.7, 0.8)
+	end
+	local values = {
+		force = kit.number(trip.force), weight = kit.number(lift.weight(trip.mass)), mass = tostring(trip.mass),
+		gap = string.format("%.1f", TOP - trip.final_height):gsub("%.0$", ""),
+	}
+	local lines = fill(puzzle.say[trip.outcome], values)
+	if state.load > 0 then table.insert(lines, fill(puzzle.say.crate, values)[1]) end
+	timer.delay(1, false, function()
+		msg.post(HUD, "bark", { lines = lines })
+		timer.delay(trip.outcome == "still" and 0.1 or 1.6, false, function() go_back(self, 0) end)
+	end)
+end
+
+local function pull_lever(self)
+	msg.post("/player", "pull")
+	timer.delay(0.18, false, function()
+		sound.play("clunk", 0.9)
+		go.animate("/lift_handle", "euler.z", go.PLAYBACK_ONCE_PINGPONG, -70, go.EASING_INOUTQUAD, 0.7)
+	end)
+	state.riding = true
+	timer.delay(0.55, false, function()
+		if self.upper then
+			gates(self, true)
+			msg.post("/camera", "look", { zoom = 1.06, speed = 6 })
+			go_back(self, 0)
+		else
+			start(self, lift.trip(mass(), self.force, puzzle.shaft))
+		end
+	end)
+end
+
+function on_input(self, action_id, action)
+	if state.at_wheel ~= "lift" or state.busy then return end
+	local way = action_id == hash("right") and 1 or action_id == hash("left") and -1
+	if way and (action.pressed or action.repeated) then
+		local r = puzzle.force
+		local force = math.max(r.min, math.min(r.max, self.force + way * r.step))
+		if force ~= self.force then
+			self.force, self.turn = force, self.turn - way * 24
+			sound.play("click", 0.4, 0.8 + force / r.max * 0.5)
+			msg.post("/player", "crank")
+		end
+	elseif action.pressed and (action_id == hash("use") or action_id == hash("back")) and self.held_time > 0.25 then
+		leave(self)
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") then
+		if message.x == self.pull.x then pull_lever(self) else take(self) end
+	elseif message_id == hash("talked") then                 -- the view from the top is over
+		state.solved.dead_lift, state.xp = true, state.xp + puzzle.xp.solved
+		msg.post("/camera", "look_away")
+		sound.level("music", 0.5)
+		msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+	end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.held_time = state.at_wheel == "lift" and (self.held_time or 0) + dt or 0
+	local now
+	if self.trip then
+		self.time = self.time + dt
+		now = lift.at(self.trip, self.time)
+		state.lift.height = now.height
+		local braking = now.acceleration < 0 and now.speed > 0.5
+		if braking and math.random() < dt * 40 then           -- the brake pads throw sparks
+			local side = math.random() < 0.5 and -58 or 58
+			msg.post("/effects", "burst", { kind = "sparks", x = X + side, y = go.get_position().y + 60, count = 3 })
+		end
+		sound.level("hum", 0.16 + math.abs(now.speed) * 0.05, 0.6 + math.abs(now.speed) * 0.22)
+	elseif self.back then
+		local h = state.lift.height
+		local step = math.max(1.2, math.min(6, math.abs(h - self.back) * 1.6)) * dt
+		state.lift.height = math.abs(h - self.back) <= step and self.back or h + (self.back > h and step or -step)
+		sound.level("hum", 0.12, 0.8)
+		if state.lift.height == self.back then
+			self.back = nil
+			sound.play("clunk", 0.4)
+			finished(self)
+		end
+	elseif state.at_wheel == "lift" then
+		sound.level("hum", 0.05 + self.force / 4000 * 0.18, 0.5 + self.force / 4000 * 0.8)
+	end
+
+	local y = FLOOR + state.lift.height * PIXELS_PER_METRE
+	go.set_position(vmath.vector3(X, y, -0.25))
+	self.pull.y = y                                  -- the lever travels with the cage
+	local rope = PULLEY_Y - y - CAGE_TOP
+	go.set_position(vmath.vector3(X, y + CAGE_TOP + rope / 2, -0.31), "/lift_rope")
+	go.set_scale(vmath.vector3(0.5, rope / 64, 1), "/lift_rope")
+	go.set_rotation(vmath.quat_rotation_z(-state.lift.height * 1.4), "/pulley")
+	go.set_rotation(vmath.quat_rotation_z(math.rad(self.turn)), "/lift_wheel")
+	dial.set(self, "motor", "/lift_needle", self.force, puzzle.force.min, puzzle.force.max, dt)
+	label.set_text("/lift_needle_words#label", kit.number(self.force) .. " N")
+	if self.trip and now then
+		arrow.place("lift_up", X, y + CAGE_TOP + 4, now.force, 1, kit.number(now.force) .. " N")
+		arrow.place("lift_down", X, y - 10, lift.weight(self.trip.mass), -1, kit.number(lift.weight(self.trip.mass)) .. " N")
+	end
+	label.set_text("#speed", state.riding and self.trip and string.format("%.1f M/S", math.abs(now.speed)) or "")
+	if now and now.done then ended(self) end
+end

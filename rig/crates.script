@@ -1,0 +1,143 @@
+-- The 50 kg crates. The Gravity Glove picks one up and holds it in the air.
+-- A dropped crate falls, and lands on the floor, another crate, or the lift.
+local state = require("game.state")
+local use = require("game.use")
+local sound = require("game.sound")
+local puzzle = require("data.dead_lift")
+
+local HALF = 13                                  -- half a crate, in game units
+local GRAVITY = 900
+local RIG_X, LIFT_X = 424, 976
+local SLOTS = { { -17, 0 }, { 17, 0 }, { 0, 26 } }   -- places in the test rig's cage
+
+local function in_lift(x) return math.abs(x - LIFT_X) < 50 end
+local function lift_floor() return go.get_position("/lift").y end
+local function count(self, place)
+	local n = 0
+	for _, c in ipairs(self.crates) do if c.place == place then n = n + 1 end end
+	return n
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.crates = {}
+	state.held, state.load = nil, 0
+	for i = 1, puzzle.rig.crates do
+		local at = go.get_position("/crate" .. i)
+		local c = { id = "/crate" .. i, x = at.x, y = at.y, speed = 0, place = "room" }
+		c.thing = use.add({ x = c.x, y = c.y, reach = 30, crate = i, words = function()
+			if c.place == "room" and not state.riding then return "Pick up the crate" end
+		end })
+		self.crates[i] = c
+	end
+	-- While carrying, "put down" works anywhere, and "load" works at the rig.
+	self.drop = use.add({ x = 0, y = 0, reach = 1e6, rank = 0, hands = true, words = function()
+		if state.held then return "Put it down" end
+	end })
+	self.load = use.add({ x = RIG_X, y = 64, reach = 46, rank = 3, hands = true, words = function()
+		if state.held then return count(self, "rig") < puzzle.rig.crates and "Load the test rig" or "The rig is full" end
+	end })
+	self.unload = use.add({ x = RIG_X, y = 64, reach = 40, words = function()
+		if count(self, "rig") > 0 then return "Take a crate out" end
+	end })
+end
+
+function final(self)
+	for _, c in ipairs(self.crates) do use.remove(c.thing) end
+	use.remove(self.drop) use.remove(self.load) use.remove(self.unload)
+end
+
+local function tell_rig(self) msg.post("/rig", "loaded", { crates = count(self, "rig") }) end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("use") then return end
+	local held = state.held and self.crates[state.held]
+	if message.crate then
+		state.held = message.crate
+		self.crates[message.crate].place = "hand"
+		sound.play("lift_up", 0.6)
+	elseif not held then                                    -- take one out of the rig
+		for i = #self.crates, 1, -1 do
+			local c = self.crates[i]
+			if c.place == "rig" and c.slot == count(self, "rig") then
+				c.place, state.held = "hand", i
+				sound.play("lift_up", 0.6)
+				tell_rig(self)
+				return
+			end
+		end
+	elseif math.abs(go.get_position("/player").x - RIG_X) < 46 then
+		if count(self, "rig") >= puzzle.rig.crates then return end
+		held.slot = count(self, "rig") + 1
+		held.place, state.held = "rig", nil
+		sound.play("thud", 0.5, 1.2)
+		tell_rig(self)
+	else
+		held.place, held.speed, state.held = "room", 0, nil
+	end
+end
+
+-- The highest thing under this crate that it can stand on.
+local function floor_under(self, crate)
+	local floor = in_lift(crate.x) and lift_floor() or (crate.y > 400 and 576 or 64)
+	for _, other in ipairs(self.crates) do
+		if other ~= crate and other.place == "room" and other.resting
+			and math.abs(other.x - crate.x) < 20 and other.y < crate.y - 8 then
+			floor = math.max(floor, other.y + HALF)
+		end
+	end
+	return floor
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = (self.time or 0) + dt
+	local player = go.get_position("/player")
+	local load = 0
+	for i, c in ipairs(self.crates) do
+		local z = -0.05                              -- behind the hero, unless held
+		if c.place == "hand" then
+			local way = state.facing or 1
+			z = 0.05
+			local x, y = player.x + way * 34, player.y + 42 + math.sin(self.time * 3) * 2
+			local ease = math.min(1, dt * 14)
+			c.x, c.y, c.resting = c.x + (x - c.x) * ease, c.y + (y - c.y) * ease, false
+			-- Don't push a crate through the walls of the lift or the room.
+			if in_lift(player.x) then c.x = math.max(LIFT_X - 42, math.min(LIFT_X + 42, c.x)) end
+			c.x = math.max(28, math.min(1254, c.x))
+			if in_lift(player.x) then load = load + 1 end
+		elseif c.place == "rig" then
+			local cage, slot = go.get_position("/rig_cage"), SLOTS[c.slot]
+			local ease = c.settled and 1 or math.min(1, dt * 16)
+			c.x = c.x + (cage.x + slot[1] - c.x) * ease
+			c.y = c.y + (cage.y + slot[2] + HALF - c.y) * ease
+			c.settled = c.settled or math.abs(c.y - cage.y - slot[2] - HALF) < 0.5
+			z = -0.15
+		else
+			local floor = floor_under(self, c) + HALF
+			if c.resting then
+				c.y = floor
+			else
+				c.speed = c.speed + GRAVITY * dt
+				c.y = c.y - c.speed * dt
+				if c.y <= floor then
+					c.y, c.resting = floor, true
+					sound.play("thud", math.min(0.8, c.speed / 400))
+					msg.post("/effects", "burst", { kind = "dust", x = c.x, y = floor - HALF, count = 5 })
+				end
+			end
+			if in_lift(c.x) then load, z = load + 1, -0.1 end
+		end
+		if c.place ~= "rig" then c.settled = false end
+		c.thing.x, c.thing.y = c.x, c.y - 20
+		go.set_position(vmath.vector3(c.x, c.y, z), c.id)
+	end
+	state.load = load
+	self.drop.x, self.drop.y = player.x, player.y
+	local glow = state.held and 0.55 + 0.15 * math.sin(self.time * 6) or 0
+	go.set("/glove_glow#sprite", "tint", vmath.vector4(0.2 * glow, 0.8 * glow, glow, 1))
+	if state.held then
+		local c = self.crates[state.held]
+		go.set_position(vmath.vector3(c.x, c.y, 0.06), "/glove_glow")
+	end
+end

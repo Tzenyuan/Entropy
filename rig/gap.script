@@ -1,0 +1,384 @@
+-- The broken bridge: crates, nets, plates, doors and the rope. One push moves
+-- two things, the crate and the player. physics/push.lua decides how; this
+-- script shows it, and does the same sums in the practice nets as over a gap.
+local push = require("physics.push")
+local puzzle = require("data.the_gap")
+local state = require("game.state")
+local use = require("game.use")
+local sound = require("game.sound")
+local lights = require("game.lights")
+local kit = require("screens.kit")
+local arrow = require("rig.arrow")
+local rope = require("rig.rope")
+
+local PIXELS_PER_METRE = 28                      -- both ends of a gap fit on one screen
+local HUD = "main:/screens#hud"
+local REACH, HALF = 42, 13                       -- from the player to a crate's middle, and half a crate
+local RACK_Y, CRATE_Y = 188, 120
+local LEFT_NET, RIGHT_NET = 254, 532
+local NET_TOP, NET_TALL = 232, 174
+local BULBS = 7
+
+-- A place to push from. mark is where the player stands to push.
+local NETS = { racks = { 292, 332, 372 }, mark = 420, low = 274, high = 508, crate_stop = 292, player_stop = 506 }
+local GAPS = {
+	{ racks = { 630, 672, 714 }, mark = 748, low = 612, high = 748, plate = 609, door = 1112, landing = 1136, flag = "across" },
+	{ racks = { 1345, 1385, 1425 }, mark = 1497, low = 1328, high = 1497, plate = 1274, door = 1861, landing = 1938, flag = "far_side" },
+}
+
+local function pixels(metres) return metres * PIXELS_PER_METRE end
+local function crossed(gap) return state.seen[gap.flag] end
+local function free() return not (state.riding or state.held or state.busy) end
+
+local function write_board()
+	for row, mass in ipairs(puzzle.crates) do
+		local known = state.pushed[tostring(mass)]
+		local function speed(m) return known and string.format("%.1f M/S", push.speed(m, puzzle.push)) or "?" end
+		label.set_text("/board#r" .. row .. "c1", mass .. " KG")
+		label.set_text("/board#r" .. row .. "c2", speed(mass))
+		label.set_text("/board#r" .. row .. "c3", speed(puzzle.player))
+	end
+end
+
+local function set_net(self, name, down)
+	if self.nets[name] == down then return end
+	self.nets[name] = down
+	local size, seconds = down and 0.5 or 0.01, down and 0.35 or 0.5
+	local ease = down and go.EASING_OUTBOUNCE or go.EASING_INQUAD
+	go.animate("/net_" .. name, "position.y", go.PLAYBACK_ONCE_FORWARD, NET_TOP - NET_TALL * size, ease, seconds)
+	go.animate("/net_" .. name .. "#sprite", "scale.y", go.PLAYBACK_ONCE_FORWARD, size, ease, seconds)
+	if down then sound.play("net", 0.3, 1.5) end
+end
+
+function init(self)
+	self.crates, self.nets, self.time = {}, {}, 0
+	state.zone = { left = 190, right = 1934, y = 78, rails = {} }
+	state.held, state.flight = nil, nil
+	for p, place in ipairs({ NETS, GAPS[1], GAPS[2] }) do
+		place.crates = {}
+		for i, mass in ipairs(puzzle.crates) do
+			local c = { id = "/load" .. p .. i, mass = mass, place = place, rack = place.racks[i], x = place.racks[i], y = RACK_Y, mode = "rack" }
+			c.thing = use.add({ x = c.rack, y = 80, reach = 19, hands = true, rank = 2, crate = #self.crates + 1, words = function()
+				if state.held == c then return "Put it back" end
+				if free() and c.mode == "rack" and not crossed(place) then return "Take the " .. mass .. " kg crate" end
+			end })
+			self.crates[#self.crates + 1], place.crates[i] = c, c
+		end
+	end
+	self.things = {}
+	local function add(thing) self.things[#self.things + 1] = use.add(thing) end
+	add({ x = NETS.mark, y = 80, reach = 100, rank = 1, hands = true, words = function()
+		if state.held and state.held.place == NETS then return "Push it away" end
+	end })
+	for i, gap in ipairs(GAPS) do
+		gap.open_until, gap.lift = 0, 0
+		gap.lamp = lights.add({ x = gap.door, y = 176, height = 40, radius = 130, r = 0.2, g = 0.95, b = 0.5, strength = 0, steady = true })
+		add({ x = gap.mark, y = 80, reach = 24, rank = 3, hands = true, words = function()
+			if state.held and state.held.place == gap then return "Push off" end
+			if crossed(gap) and free() then return "Cross along the rope" end
+		end })
+		add({ x = gap.landing, y = 80, reach = 24, rank = 3, go = i, words = function()
+			if crossed(gap) and free() then return "Go back along the rope" end
+		end })
+		rope.hide(i)
+	end
+	for _, name in ipairs({ "left", "right" }) do
+		go.set("/net_" .. name .. "#sprite", "scale.y", 0.01)
+		go.set("/net_" .. name, "position.y", NET_TOP)
+	end
+	sprite.set_hflip("/net_left#sprite", true)
+	go.set("/net_left#sprite", "facing", vmath.vector4(-1, 0, 0, 0))
+	arrow.hide("push_left") arrow.hide("push_right")
+	write_board()
+end
+
+function final(self)
+	for _, c in ipairs(self.crates) do use.remove(c.thing) end
+	for _, thing in ipairs(self.things) do use.remove(thing) end
+	for _, gap in ipairs(GAPS) do lights.remove(gap.lamp) end
+	state.zone, state.flight = nil, nil
+end
+
+-- ------------------------------------------------------------------ pushing
+
+local function once(name, lines)
+	if state.seen[name] then return false end
+	state.seen[name] = true
+	msg.post(HUD, "bark", { lines = lines })
+	return true
+end
+
+local function take(crate)
+	crate.mode, state.held = "hand", crate
+	sound.play("lift_up", 0.6)
+end
+
+local function put_back(crate)
+	crate.mode, state.held = "home", nil
+	sound.play("lift_up", 0.4, 0.8)
+end
+
+-- First drift to the mark, so every push starts from the same place.
+local function get_ready(self, place)
+	self.push = { place = place, crate = state.held, ready = true }
+	state.riding = true
+	state.flight = { x = go.get_position("/player").x, pose = "grip", facing = -1 }
+end
+
+local function start(self)
+	local p = self.push
+	local crate = p.crate
+	p.ready, p.time, p.flying = false, 0, true
+	crate.mode, crate.time, crate.from, state.held = "fly", 0, p.place.mark - REACH, nil
+	state.flight.x, state.flight.pose = p.place.mark, "shove"
+	self.shown = crate
+	sound.play("shove", 0.9)
+	arrow.show("push_left") arrow.show("push_right")
+	for i, gap in ipairs(GAPS) do
+		if gap == p.place then
+			p.gap = i
+			p.try = push.cross(puzzle.crossings[i], puzzle.push, puzzle.player, crate.mass, puzzle.stays_open)
+			msg.post("/camera", "look", { x = (gap.plate + gap.door) / 2, y = 150, speed = 2.2 })
+		end
+	end
+end
+
+local function finish(self)                      -- the player may move again
+	self.push, state.flight, state.riding = nil, nil, false
+	msg.post("/camera", "look_away")
+end
+
+local function caught(self)                      -- in the practice net
+	local key = tostring(self.push.crate.mass)
+	sprite.play_flipbook("/net_right#sprite", "net")
+	sound.play("net", 0.7)
+	if not state.pushed[key] then
+		state.pushed[key], state.xp = true, state.xp + puzzle.xp.new_experiment
+		sound.play("chalk", 0.5)
+		write_board()
+	end
+	local all = true
+	for _, mass in ipairs(puzzle.crates) do all = all and state.pushed[tostring(mass)] end
+	if not once("first_push", puzzle.say.first_push) and all then once("all_pushed", puzzle.say.all_pushed) end
+	self.push.back = 0
+end
+
+local function arrived(self)                     -- at the far door
+	local p, gap = self.push, self.push.place
+	if p.try.outcome == "through" then p.through = true return end
+	p.bumped = 0
+	state.shake = math.max(state.shake, 3)
+	sound.play("thud", 0.9, 0.8)
+	msg.post("/effects", "burst", { kind = "dust", x = gap.door - 10, y = CRATE_Y, count = 8, wide = 14 })
+	local values = { you = string.format("%.1f", p.try.you), crate = string.format("%.1f", p.try.crate) }
+	local line = puzzle.say[p.try.outcome][1]
+	msg.post(HUD, "bark", { lines = { { who = line.who, text = line.text:gsub("{(%w+)}", values) } } })
+end
+
+local function move_player(self, dt)
+	local p, flight, place = self.push, state.flight, self.push.place
+	if p.ready then
+		local gap = place.mark - flight.x
+		flight.x = flight.x + math.max(-150 * dt, math.min(150 * dt, gap))
+		if math.abs(gap) < 0.5 then
+			p.wait = (p.wait or 0) + dt
+			if p.wait > 0.25 then start(self) end
+		end
+	elseif p.rope then                                   -- pulling along the rope, or being pulled
+		p.speed = math.min(p.top, p.speed + 260 * dt)
+		local gap = p.rope - flight.x
+		flight.x = flight.x + math.max(-p.speed * dt, math.min(p.speed * dt, gap))
+		if math.abs(gap) < 0.5 then finish(self) end
+	elseif p.back then                                   -- the net springs back
+		p.back = p.back + dt
+		flight.x = place.player_stop + math.sin(math.min(1, p.back / 0.5) * math.pi) * 9 - math.min(1, p.back / 0.6) * 14
+		if p.back > 0.6 then finish(self) end
+	elseif p.bumped then
+		p.bumped = p.bumped + dt
+		flight.x, flight.pose = p.stopped - 26 * (1 - math.exp(-p.bumped * 2.5)), "fall"
+		if p.bumped > 2.6 then
+			p.rope, p.speed, p.top, flight.pose = place.mark, 0, 250, "drift"
+			sound.play("lift_up", 0.5, 0.7)
+		end
+	else
+		p.time = p.time + dt
+		local far = push.at(puzzle.player, puzzle.push, p.time)
+		flight.x = place.mark + pixels(far)
+		if p.time > puzzle.push.seconds then flight.pose = "drift" end
+		if place == NETS then
+			if flight.x >= place.player_stop then flight.x = place.player_stop caught(self) end
+		elseif p.through then
+			if flight.x >= place.landing then
+				flight.x = place.landing
+				local first = not crossed(place)
+				state.seen[place.flag] = true
+				finish(self)
+				if first then msg.post("/story", "crossed", { gap = p.gap }) end
+			end
+		elseif p.time >= p.try.you then
+			p.stopped = place.mark + pixels(puzzle.crossings[p.gap].door)
+			flight.x = p.stopped
+			arrived(self)
+		end
+	end
+end
+
+-- ------------------------------------------------------------------- crates
+
+local function hit_plate(self, gap)
+	gap.open_until = self.time + puzzle.stays_open
+	sound.play("clunk", 1)
+	sound.play("hatch", 0.7)
+	state.shake = math.max(state.shake, 1.5)
+	msg.post("/effects", "burst", { kind = "sparks", x = gap.plate, y = CRATE_Y, count = 8 })
+	local id = gap == GAPS[1] and "/plunger1" or "/plunger2"
+	go.cancel_animations(id, "position.x")
+	go.set(id, "position.x", gap.plate - 15)
+	go.animate(id, "position.x", go.PLAYBACK_ONCE_PINGPONG, gap.plate - 24, go.EASING_OUTQUAD, 0.5)
+end
+
+local function move_crate(self, c, dt)
+	local place = c.place
+	if c.mode == "hand" then
+		local player = go.get_position("/player")
+		local way = state.flight and -1 or state.facing
+		local reach = state.flight and REACH or 34
+		local ease = math.min(1, dt * 10)
+		c.x = c.x + (player.x + way * reach - c.x) * ease
+		c.y = c.y + (CRATE_Y + math.sin(self.time * 3) * (state.flight and 0 or 2) - c.y) * ease
+	elseif c.mode == "fly" then
+		c.time = c.time + dt
+		local far = pixels((push.at(c.mass, puzzle.push, c.time)))
+		local stop = place.crate_stop or place.plate + HALF
+		c.x, c.y = c.from - far, CRATE_Y
+		if c.x <= stop + 0.001 then
+			c.x, c.mode, c.rest = stop, "rest", 0
+			if self.shown == c then self.shown = nil end
+			if place == NETS then
+				sprite.play_flipbook("/net_left#sprite", "net")
+				sound.play("net", 0.6, 0.8)
+			else
+				hit_plate(self, place)
+			end
+		end
+	elseif c.mode == "rest" then
+		c.rest = c.rest + dt
+		c.x = c.x + 6 * dt
+		if c.rest > 0.8 then c.mode = "home" end
+	elseif c.mode == "home" then                         -- the rack's arm calls it back
+		local dx, dy = c.rack - c.x, RACK_Y - c.y
+		local far = math.sqrt(dx * dx + dy * dy)
+		local step = math.min(far, math.max(20, math.min(170, far * 4)) * dt)
+		if far < 0.5 then
+			c.x, c.y, c.mode = c.rack, RACK_Y, "rack"
+			sound.play("click", 0.4, 0.7)
+		else
+			c.x, c.y = c.x + dx / far * step, c.y + dy / far * step
+		end
+	end
+	go.set_position(vmath.vector3(c.x, c.y, c.mode == "hand" and 0.05 or -0.06), c.id)
+end
+
+-- --------------------------------------------------------------- everything
+
+local function set_rails(self)
+	local held = state.held and state.held.place
+	local out = held == NETS
+	for _, c in ipairs(NETS.crates) do out = out or c.mode ~= "rack" end
+	local testing = held == NETS or self.push and self.push.place == NETS
+	set_net(self, "left", out)
+	set_net(self, "right", testing)
+	local rail = { self.nets.left and NETS.low or state.zone.left, self.nets.right and NETS.high or GAPS[1].high }
+	local middle = { GAPS[1].landing - 8, GAPS[2].high }
+	if held == GAPS[1] then rail[1] = GAPS[1].low elseif held == GAPS[2] then middle[1] = GAPS[2].low end
+	state.zone.rails = { rail, middle, { GAPS[2].landing - 60, state.zone.right } }
+end
+
+local function show_door(self, i, gap, dt)
+	local left = crossed(gap) and puzzle.stays_open or gap.open_until - self.time
+	local open = left > 0
+	if gap.was_open and not open then sound.play("hatch", 0.6, 0.8) end
+	gap.was_open = open
+	gap.lift = gap.lift + math.max(-4 * dt, math.min(6 * dt, (open and 1 or 0) - gap.lift))
+	-- The door slides up behind its frame. Its top is always hidden there.
+	local bottom, top = 64 + 100 * gap.lift, 170 + 64 * gap.lift
+	go.set_position(vmath.vector3(gap.door, (bottom + top) / 2, -0.3), "/hatch" .. i)
+	go.set("/hatch" .. i .. "#sprite", "scale.y", 0.5 * (top - bottom) / 106)
+	gap.lamp.strength = gap.lift
+	-- One lamp goes out for each part of the time that has passed.
+	local lit = math.ceil(math.max(0, left) / puzzle.stays_open * BULBS - 0.001)
+	if lit ~= gap.lit then
+		if gap.lit and lit < gap.lit and lit > 0 then sound.play("click", 0.35, 1.2) end
+		gap.lit = lit
+		for b = 1, BULBS do sprite.play_flipbook("/bulb" .. i .. b .. "#sprite", b <= lit and "bulb_on" or "bulb_off") end
+	end
+end
+
+local function show_speeds(self)
+	local p, crate = self.push, self.shown
+	local pushing = p and p.flying and p.time < puzzle.push.seconds and not p.back
+	if pushing then
+		local words = puzzle.push.force .. " N"
+		arrow.across("push_left", crate.x - HALF - 2, CRATE_Y, puzzle.push.force, -1, words)
+		arrow.across("push_right", state.flight.x + 14, CRATE_Y, puzzle.push.force, 1, words)
+	elseif self.pushing then
+		arrow.hide("push_left") arrow.hide("push_right")
+	end
+	self.pushing = pushing
+	local function speed(id, x, y, mass, time)
+		local _, v = push.at(mass, puzzle.push, time)
+		label.set_text(id .. "#label", string.format("%.1f M/S", v))
+		go.set_position(vmath.vector3(x, y, 0.4), id)
+	end
+	if crate and crate.mode == "fly" then speed("/crate_speed", crate.x, CRATE_Y + 24, crate.mass, crate.time)
+	else label.set_text("/crate_speed#label", "") end
+	if p and p.flying and not (p.back or p.bumped or p.rope) then speed("/my_speed", state.flight.x, p.place == NETS and 68 or 160, puzzle.player, p.time)
+	else label.set_text("/my_speed#label", "") end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	-- Crates first: when both arrive together, the door is open in time.
+	for _, c in ipairs(self.crates) do move_crate(self, c, dt) end
+	if self.push then move_player(self, dt) end
+	set_rails(self)
+	for i, gap in ipairs(GAPS) do
+		show_door(self, i, gap, dt)
+		local flying = self.push and self.push.place == gap and not self.push.ready
+		if flying and not crossed(gap) then
+			rope.draw(i, gap.mark, state.flight.x - 4, self.time)
+		elseif crossed(gap) then
+			rope.draw(i, gap.mark, gap.landing - 6, self.time)
+		elseif gap.roped then
+			rope.hide(i)
+		end
+		gap.roped = flying or crossed(gap)
+	end
+	show_speeds(self)
+	local c = state.held
+	local glow = c and 0.55 + 0.15 * math.sin(self.time * 6) or 0
+	go.set("/glove_glow#sprite", "tint", vmath.vector4(0.2 * glow, 0.8 * glow, glow, 1))
+	if c then go.set_position(vmath.vector3(c.x, c.y, 0.06), "/glove_glow") end
+end
+
+local function along_rope(self, gap, to)
+	self.push = { place = gap, rope = to, speed = 0, top = 170 }
+	state.riding = true
+	local x = go.get_position("/player").x
+	state.flight = { x = x, pose = "glide", facing = to > x and 1 or -1 }
+end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("use") then return end
+	if message.go then
+		along_rope(self, GAPS[message.go], GAPS[message.go].mark)
+	elseif message.crate then
+		local c = self.crates[message.crate]
+		if state.held == c then put_back(c) else take(c) end
+	elseif state.held then
+		get_ready(self, state.held.place)
+	else
+		for _, gap in ipairs(GAPS) do if message.x == gap.mark then along_rope(self, gap, gap.landing) end end
+	end
+end
