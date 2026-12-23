@@ -1,0 +1,17 @@
+script: "/render/entropy.render_script"
+render_resources {
+  name: "bright"
+  path: "/render/bright.material"
+}
+render_resources {
+  name: "blur"
+  path: "/render/blur.material"
+}
+render_resources {
+  name: "finish"
+  path: "/render/finish.material"
+}
+render_resources {
+  name: "screen"
+  path: "/render/screen.material"
+}

@@ -1,0 +1,97 @@
+-- Draws each frame in steps:
+--   1. the room, with every sprite lit by the lights near the camera
+--   2. the bright parts of it, small and blurred, which make the glow
+--   3. both together, with darker corners
+--   4. the words and prompts on top, then all of it fitted to the window
+local lights = require("game.lights")
+local view = require("game.view")
+
+local W, H = 1280, 720
+local COLOUR = graphics.BUFFER_TYPE_COLOR0_BIT
+local BLACK = { [COLOUR] = vmath.vector4(0.02, 0.02, 0.06, 1) }
+local NOTHING = vmath.vector4()
+
+local function canvas(name, w, h)
+	return render.render_target(name, { [COLOUR] = {
+		format = graphics.TEXTURE_FORMAT_RGBA, width = w, height = h,
+		min_filter = graphics.TEXTURE_FILTER_LINEAR, mag_filter = graphics.TEXTURE_FILTER_LINEAR,
+		u_wrap = graphics.TEXTURE_WRAP_CLAMP_TO_EDGE, v_wrap = graphics.TEXTURE_WRAP_CLAMP_TO_EDGE,
+	} })
+end
+
+function init(self)
+	self.world = render.predicate({ "tile" })
+	self.gui = render.predicate({ "gui" })
+	self.post = render.predicate({ "post" })
+	self.scene, self.picture = canvas("scene", W, H), canvas("picture", W, H)
+	self.glow, self.glow2 = canvas("glow", W / 4, H / 4), canvas("glow2", W / 4, H / 4)
+	self.shading, self.settings = render.constant_buffer(), render.constant_buffer()
+	self.flat = vmath.matrix4()
+end
+
+-- Runs one full-picture shader. The result goes to a canvas, or the window.
+local function pass(self, material, target, w, h, first, second)
+	render.set_render_target(target or render.RENDER_TARGET_DEFAULT)
+	render.set_viewport(0, 0, w, h)
+	render.enable_material(material)
+	render.enable_texture("tex0", first, COLOUR)
+	if second then render.enable_texture("tex1", second, COLOUR) end
+	render.draw(self.post, { constants = self.settings })
+	render.disable_texture("tex0")
+	if second then render.disable_texture("tex1") end
+	render.disable_material()
+end
+
+local function send_lights(self)
+	local place, colour, near = {}, {}, lights.near(view.x, view.y)
+	for i = 1, lights.MOST do
+		local l = near[i]
+		if l then
+			local k = l.strength * (l.steady and 1 or lights.power)
+			place[i] = vmath.vector4(l.x, l.y, l.height, l.radius)
+			colour[i] = vmath.vector4(l.r * k, l.g * k, l.b * k, 1)
+		else
+			place[i], colour[i] = NOTHING, NOTHING
+		end
+	end
+	self.shading.light_pos, self.shading.light_col = place, colour
+	self.shading.ambient = lights.ambient
+end
+
+function update(self)
+	local width, height = render.get_window_width(), render.get_window_height()
+	if width == 0 or height == 0 then return end
+	send_lights(self)
+
+	render.set_render_target(self.scene)
+	render.set_viewport(0, 0, W, H)
+	render.clear(BLACK)
+	render.set_view(vmath.matrix4_translation(vmath.vector3(-view.x, -view.y, 0)))
+	render.set_projection(vmath.matrix4_orthographic(-320, 320, -180, 180, -1, 1))
+	render.set_depth_mask(false)
+	render.disable_state(graphics.STATE_DEPTH_TEST)
+	render.disable_state(graphics.STATE_CULL_FACE)
+	render.enable_state(graphics.STATE_BLEND)
+	render.set_blend_func(graphics.BLEND_FACTOR_ONE, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
+	render.draw(self.world, { constants = self.shading })
+
+	render.disable_state(graphics.STATE_BLEND)
+	pass(self, "bright", self.glow, W / 4, H / 4, self.scene)
+	for spread = 1, 2 do
+		self.settings.way = vmath.vector4(spread * 4 / W, 0, 0, 0)
+		pass(self, "blur", self.glow2, W / 4, H / 4, self.glow)
+		self.settings.way = vmath.vector4(0, spread * 4 / H, 0, 0)
+		pass(self, "blur", self.glow, W / 4, H / 4, self.glow2)
+	end
+	self.settings.look = vmath.vector4(view.zoom, 0.55, 0, 0)
+	pass(self, "finish", self.picture, W, H, self.scene, self.glow)
+
+	render.set_view(self.flat)
+	render.set_projection(vmath.matrix4_orthographic(0, width, 0, height, -1, 1))
+	render.enable_state(graphics.STATE_BLEND)
+	render.draw(self.gui)
+	render.disable_state(graphics.STATE_BLEND)
+
+	self.settings.size = vmath.vector4(width / W, 0, 0, 0)
+	pass(self, "screen", nil, width, height, self.picture)
+end
