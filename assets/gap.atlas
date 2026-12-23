@@ -1,0 +1,84 @@
+images { image: "/assets/art/load60.png" }
+images { image: "/assets/art/load120.png" }
+images { image: "/assets/art/load240.png" }
+images { image: "/assets/art/plunger.png" }
+images { image: "/assets/art/hatch.png" }
+images { image: "/assets/art/frame12.png" }
+images { image: "/assets/art/wire.png" }
+images { image: "/assets/art/bulb_on.png" }
+images { image: "/assets/art/bulb_off.png" }
+images { image: "/assets/art/neon.png" }
+images { image: "/assets/art/table.png" }
+images { image: "/assets/art/chair.png" }
+images { image: "/assets/art/parasol.png" }
+images { image: "/assets/art/croissant.png" }
+images { image: "/assets/art/coffee.png" }
+images { image: "/assets/art/glass1.png" }
+images { image: "/assets/art/glass2.png" }
+images { image: "/assets/art/glass3.png" }
+images { image: "/assets/art/potplant.png" }
+images { image: "/assets/art/mug.png" }
+images { image: "/assets/art/book.png" }
+images { image: "/assets/art/paper.png" }
+images { image: "/assets/art/crate.png" }
+animations {
+  id: "net"
+  images { image: "/assets/art/net01.png" }
+  images { image: "/assets/art/net02.png" }
+  images { image: "/assets/art/net03.png" }
+  images { image: "/assets/art/net04.png" }
+  images { image: "/assets/art/net05.png" }
+  images { image: "/assets/art/net06.png" }
+  images { image: "/assets/art/net07.png" }
+  images { image: "/assets/art/net08.png" }
+  playback: PLAYBACK_ONCE_FORWARD
+  fps: 16
+}
+animations {
+  id: "globe"
+  images { image: "/assets/art/globe01.png" }
+  images { image: "/assets/art/globe02.png" }
+  images { image: "/assets/art/globe03.png" }
+  images { image: "/assets/art/globe04.png" }
+  images { image: "/assets/art/globe05.png" }
+  images { image: "/assets/art/globe06.png" }
+  images { image: "/assets/art/globe07.png" }
+  images { image: "/assets/art/globe08.png" }
+  images { image: "/assets/art/globe09.png" }
+  images { image: "/assets/art/globe10.png" }
+  images { image: "/assets/art/globe11.png" }
+  images { image: "/assets/art/globe12.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+animations {
+  id: "bowl"
+  images { image: "/assets/art/bowl01.png" }
+  images { image: "/assets/art/bowl02.png" }
+  images { image: "/assets/art/bowl03.png" }
+  images { image: "/assets/art/bowl04.png" }
+  images { image: "/assets/art/bowl05.png" }
+  images { image: "/assets/art/bowl06.png" }
+  images { image: "/assets/art/bowl07.png" }
+  images { image: "/assets/art/bowl08.png" }
+  images { image: "/assets/art/bowl09.png" }
+  images { image: "/assets/art/bowl10.png" }
+  images { image: "/assets/art/bowl11.png" }
+  images { image: "/assets/art/bowl12.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+animations {
+  id: "drop"
+  images { image: "/assets/art/drop01.png" }
+  images { image: "/assets/art/drop02.png" }
+  images { image: "/assets/art/drop03.png" }
+  images { image: "/assets/art/drop04.png" }
+  images { image: "/assets/art/drop05.png" }
+  images { image: "/assets/art/drop06.png" }
+  images { image: "/assets/art/drop07.png" }
+  images { image: "/assets/art/drop08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+extrude_borders: 2

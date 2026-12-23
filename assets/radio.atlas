@@ -1,0 +1,2 @@
+images { image: "/assets/art/radio.png" }
+extrude_borders: 2

@@ -1,0 +1,13 @@
+images { image: "/assets/art/g_streak.png" }
+images { image: "/assets/art/water.png" }
+images { image: "/assets/art/big_leaf.png" }
+animations {
+  id: "butterfly"
+  images { image: "/assets/art/butterfly01.png" }
+  images { image: "/assets/art/butterfly02.png" }
+  images { image: "/assets/art/butterfly03.png" }
+  images { image: "/assets/art/butterfly04.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+extrude_borders: 2

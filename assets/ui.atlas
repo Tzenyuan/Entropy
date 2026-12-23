@@ -1,0 +1,16 @@
+images { image: "/assets/art/ui_you.png" }
+images { image: "/assets/art/ui_nova.png" }
+images { image: "/assets/art/ui_frame.png" }
+images { image: "/assets/art/ui_key.png" }
+images { image: "/assets/art/ui_page.png" }
+images { image: "/assets/art/ui_liftSketch.png" }
+images { image: "/assets/art/ui_pushSketch.png" }
+images { image: "/assets/art/ui_stopSketch.png" }
+images { image: "/assets/art/ui_dropSketch.png" }
+images { image: "/assets/art/ui_switchSketch.png" }
+images { image: "/assets/art/ui_cartSketch.png" }
+images { image: "/assets/art/ui_cole.png" }
+images { image: "/assets/art/ui_radio.png" }
+images { image: "/assets/art/ui_message.png" }
+images { image: "/assets/art/glow.png" }
+extrude_borders: 2

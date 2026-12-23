@@ -1,0 +1,2 @@
+images { image: "/assets/art/sky_near.png" }
+extrude_borders: 2

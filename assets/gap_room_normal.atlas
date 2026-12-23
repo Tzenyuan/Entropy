@@ -1,0 +1,4 @@
+images { image: "/assets/normal/gap_start.png" }
+images { image: "/assets/normal/gap_middle.png" }
+images { image: "/assets/normal/gap_end.png" }
+extrude_borders: 2

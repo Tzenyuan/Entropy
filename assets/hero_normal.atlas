@@ -1,0 +1,183 @@
+animations {
+  id: "idle"
+  images { image: "/assets/normal/idle01.png" }
+  images { image: "/assets/normal/idle02.png" }
+  images { image: "/assets/normal/idle03.png" }
+  images { image: "/assets/normal/idle04.png" }
+  images { image: "/assets/normal/idle05.png" }
+  images { image: "/assets/normal/idle06.png" }
+  images { image: "/assets/normal/idle07.png" }
+  images { image: "/assets/normal/idle08.png" }
+  images { image: "/assets/normal/idle09.png" }
+  images { image: "/assets/normal/idle10.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+animations {
+  id: "run"
+  images { image: "/assets/normal/run01.png" }
+  images { image: "/assets/normal/run02.png" }
+  images { image: "/assets/normal/run03.png" }
+  images { image: "/assets/normal/run04.png" }
+  images { image: "/assets/normal/run05.png" }
+  images { image: "/assets/normal/run06.png" }
+  images { image: "/assets/normal/run07.png" }
+  images { image: "/assets/normal/run08.png" }
+  images { image: "/assets/normal/run09.png" }
+  images { image: "/assets/normal/run10.png" }
+  images { image: "/assets/normal/run11.png" }
+  images { image: "/assets/normal/run12.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 20
+}
+animations {
+  id: "carry"
+  images { image: "/assets/normal/carry01.png" }
+  images { image: "/assets/normal/carry02.png" }
+  images { image: "/assets/normal/carry03.png" }
+  images { image: "/assets/normal/carry04.png" }
+  images { image: "/assets/normal/carry05.png" }
+  images { image: "/assets/normal/carry06.png" }
+  images { image: "/assets/normal/carry07.png" }
+  images { image: "/assets/normal/carry08.png" }
+  images { image: "/assets/normal/carry09.png" }
+  images { image: "/assets/normal/carry10.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+animations {
+  id: "haul"
+  images { image: "/assets/normal/haul01.png" }
+  images { image: "/assets/normal/haul02.png" }
+  images { image: "/assets/normal/haul03.png" }
+  images { image: "/assets/normal/haul04.png" }
+  images { image: "/assets/normal/haul05.png" }
+  images { image: "/assets/normal/haul06.png" }
+  images { image: "/assets/normal/haul07.png" }
+  images { image: "/assets/normal/haul08.png" }
+  images { image: "/assets/normal/haul09.png" }
+  images { image: "/assets/normal/haul10.png" }
+  images { image: "/assets/normal/haul11.png" }
+  images { image: "/assets/normal/haul12.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 18
+}
+animations {
+  id: "crank"
+  images { image: "/assets/normal/crank01.png" }
+  images { image: "/assets/normal/crank02.png" }
+  images { image: "/assets/normal/crank03.png" }
+  images { image: "/assets/normal/crank04.png" }
+  images { image: "/assets/normal/crank05.png" }
+  images { image: "/assets/normal/crank06.png" }
+  images { image: "/assets/normal/crank07.png" }
+  images { image: "/assets/normal/crank08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 14
+}
+animations {
+  id: "pull"
+  images { image: "/assets/normal/pull01.png" }
+  images { image: "/assets/normal/pull02.png" }
+  images { image: "/assets/normal/pull03.png" }
+  playback: PLAYBACK_ONCE_FORWARD
+  fps: 8
+}
+animations {
+  id: "jump"
+  images { image: "/assets/normal/jump01.png" }
+  images { image: "/assets/normal/jump02.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 6
+}
+animations {
+  id: "fall"
+  images { image: "/assets/normal/fall01.png" }
+  images { image: "/assets/normal/fall02.png" }
+  images { image: "/assets/normal/fall03.png" }
+  images { image: "/assets/normal/fall04.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 10
+}
+animations {
+  id: "land"
+  images { image: "/assets/normal/land01.png" }
+  images { image: "/assets/normal/land02.png" }
+  playback: PLAYBACK_ONCE_FORWARD
+  fps: 16
+}
+animations {
+  id: "kneel"
+  images { image: "/assets/normal/land01.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 1
+}
+animations {
+  id: "float"
+  images { image: "/assets/normal/float01.png" }
+  images { image: "/assets/normal/float02.png" }
+  images { image: "/assets/normal/float03.png" }
+  images { image: "/assets/normal/float04.png" }
+  images { image: "/assets/normal/float05.png" }
+  images { image: "/assets/normal/float06.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+animations {
+  id: "glide"
+  images { image: "/assets/normal/glide01.png" }
+  images { image: "/assets/normal/glide02.png" }
+  images { image: "/assets/normal/glide03.png" }
+  images { image: "/assets/normal/glide04.png" }
+  images { image: "/assets/normal/glide05.png" }
+  images { image: "/assets/normal/glide06.png" }
+  images { image: "/assets/normal/glide07.png" }
+  images { image: "/assets/normal/glide08.png" }
+  images { image: "/assets/normal/glide09.png" }
+  images { image: "/assets/normal/glide10.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+animations {
+  id: "grip"
+  images { image: "/assets/normal/grip01.png" }
+  images { image: "/assets/normal/grip02.png" }
+  images { image: "/assets/normal/grip03.png" }
+  images { image: "/assets/normal/grip04.png" }
+  images { image: "/assets/normal/grip05.png" }
+  images { image: "/assets/normal/grip06.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 7
+}
+animations {
+  id: "shove"
+  images { image: "/assets/normal/shove01.png" }
+  images { image: "/assets/normal/shove02.png" }
+  playback: PLAYBACK_ONCE_FORWARD
+  fps: 7
+}
+animations {
+  id: "drift"
+  images { image: "/assets/normal/drift01.png" }
+  images { image: "/assets/normal/drift02.png" }
+  images { image: "/assets/normal/drift03.png" }
+  images { image: "/assets/normal/drift04.png" }
+  images { image: "/assets/normal/drift05.png" }
+  images { image: "/assets/normal/drift06.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 6
+}
+animations {
+  id: "brace"
+  images { image: "/assets/normal/brace01.png" }
+  images { image: "/assets/normal/brace02.png" }
+  images { image: "/assets/normal/brace03.png" }
+  images { image: "/assets/normal/brace04.png" }
+  images { image: "/assets/normal/brace05.png" }
+  images { image: "/assets/normal/brace06.png" }
+  images { image: "/assets/normal/brace07.png" }
+  images { image: "/assets/normal/brace08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 10
+}
+extrude_borders: 2

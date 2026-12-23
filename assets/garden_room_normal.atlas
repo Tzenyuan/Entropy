@@ -1,0 +1,4 @@
+images { image: "/assets/normal/garden_room.png" }
+images { image: "/assets/normal/gate_wall1.png" }
+images { image: "/assets/normal/gate_wall2.png" }
+extrude_borders: 2

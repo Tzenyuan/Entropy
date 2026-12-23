@@ -1,0 +1,10 @@
+images { image: "/assets/art/glow.png" }
+images { image: "/assets/art/puff.png" }
+images { image: "/assets/art/spark.png" }
+images { image: "/assets/art/shadow.png" }
+images { image: "/assets/art/shaft_light.png" }
+images { image: "/assets/art/arrow_stem.png" }
+images { image: "/assets/art/arrow_tip.png" }
+images { image: "/assets/art/field.png" }
+images { image: "/assets/art/sheen.png" }
+extrude_borders: 2

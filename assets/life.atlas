@@ -1,0 +1,100 @@
+animations {
+  id: "bot_roll"
+  images { image: "/assets/art/bot_roll01.png" }
+  images { image: "/assets/art/bot_roll02.png" }
+  images { image: "/assets/art/bot_roll03.png" }
+  images { image: "/assets/art/bot_roll04.png" }
+  images { image: "/assets/art/bot_roll05.png" }
+  images { image: "/assets/art/bot_roll06.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 10
+}
+animations {
+  id: "bot_think"
+  images { image: "/assets/art/bot_think01.png" }
+  images { image: "/assets/art/bot_think02.png" }
+  images { image: "/assets/art/bot_think03.png" }
+  images { image: "/assets/art/bot_think04.png" }
+  images { image: "/assets/art/bot_think05.png" }
+  images { image: "/assets/art/bot_think06.png" }
+  images { image: "/assets/art/bot_think07.png" }
+  images { image: "/assets/art/bot_think08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 5
+}
+animations {
+  id: "bot_watch"
+  images { image: "/assets/art/bot_watch01.png" }
+  images { image: "/assets/art/bot_watch02.png" }
+  images { image: "/assets/art/bot_watch03.png" }
+  images { image: "/assets/art/bot_watch04.png" }
+  images { image: "/assets/art/bot_watch05.png" }
+  images { image: "/assets/art/bot_watch06.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 4
+}
+animations {
+  id: "bot_shock"
+  images { image: "/assets/art/bot_shock01.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 1
+}
+animations {
+  id: "bird"
+  images { image: "/assets/art/bird01.png" }
+  images { image: "/assets/art/bird02.png" }
+  images { image: "/assets/art/bird03.png" }
+  images { image: "/assets/art/bird04.png" }
+  images { image: "/assets/art/bird05.png" }
+  images { image: "/assets/art/bird06.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 12
+}
+animations {
+  id: "perch"
+  images { image: "/assets/art/perch01.png" }
+  images { image: "/assets/art/perch02.png" }
+  images { image: "/assets/art/perch03.png" }
+  images { image: "/assets/art/perch04.png" }
+  images { image: "/assets/art/perch05.png" }
+  images { image: "/assets/art/perch06.png" }
+  images { image: "/assets/art/perch07.png" }
+  images { image: "/assets/art/perch08.png" }
+  images { image: "/assets/art/perch09.png" }
+  images { image: "/assets/art/perch10.png" }
+  images { image: "/assets/art/perch11.png" }
+  images { image: "/assets/art/perch12.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 4
+}
+animations {
+  id: "drone"
+  images { image: "/assets/art/drone01.png" }
+  images { image: "/assets/art/drone02.png" }
+  images { image: "/assets/art/drone03.png" }
+  images { image: "/assets/art/drone04.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 20
+}
+animations {
+  id: "wave"
+  images { image: "/assets/art/wave01.png" }
+  images { image: "/assets/art/wave02.png" }
+  images { image: "/assets/art/wave03.png" }
+  images { image: "/assets/art/wave04.png" }
+  images { image: "/assets/art/wave05.png" }
+  images { image: "/assets/art/wave06.png" }
+  images { image: "/assets/art/wave07.png" }
+  images { image: "/assets/art/wave08.png" }
+  images { image: "/assets/art/wave09.png" }
+  images { image: "/assets/art/wave10.png" }
+  images { image: "/assets/art/wave11.png" }
+  images { image: "/assets/art/wave12.png" }
+  images { image: "/assets/art/wave13.png" }
+  images { image: "/assets/art/wave14.png" }
+  images { image: "/assets/art/wave15.png" }
+  images { image: "/assets/art/wave16.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 6
+}
+extrude_borders: 2

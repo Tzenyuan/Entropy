@@ -1,0 +1,16 @@
+images { image: "/assets/normal/crate.png" }
+images { image: "/assets/normal/rig_cage.png" }
+images { image: "/assets/normal/chain.png" }
+images { image: "/assets/normal/wheel.png" }
+images { image: "/assets/normal/needle.png" }
+images { image: "/assets/normal/lift_back.png" }
+images { image: "/assets/normal/lift_front.png" }
+images { image: "/assets/normal/gate.png" }
+images { image: "/assets/normal/handle.png" }
+images { image: "/assets/normal/pulley.png" }
+images { image: "/assets/normal/rope.png" }
+images { image: "/assets/normal/mug.png" }
+images { image: "/assets/normal/book.png" }
+images { image: "/assets/normal/paper.png" }
+images { image: "/assets/normal/debris.png" }
+extrude_borders: 2
