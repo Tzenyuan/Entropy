@@ -1,0 +1,15 @@
+-- A message capsule, still flying round the tubes with nobody to send it.
+local sound = require("game.sound")
+go.property("from", 0)
+go.property("to", 0)
+
+local function go_again(self)
+	local at = go.get_position()
+	at.x = self.from
+	go.set_position(at)
+	local player = go.get_position("/player")
+	if math.abs(player.x - self.from) < 700 then sound.play("whoosh", 0.05, 1.4) end
+	go.animate(".", "position.x", go.PLAYBACK_ONCE_FORWARD, self.to, go.EASING_INOUTSINE, 5, 2.5, go_again)
+end
+
+function init(self) go_again(self) end

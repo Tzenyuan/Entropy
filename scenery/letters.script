@@ -1,0 +1,28 @@
+-- Loose letters on the floor. They lift and turn when somebody hurries past.
+local sound = require("game.sound")
+
+function init(self)
+	self.letters, self.x = {}, 0
+	while go.exists("/letter" .. #self.letters + 1) do
+		local id = "/letter" .. #self.letters + 1
+		local at = go.get_position(id)
+		self.letters[#self.letters + 1] = { id = id, x = at.x, y = at.y, wait = 0 }
+	end
+end
+
+function update(self, dt)
+	local player = go.get_position("/player")
+	local speed = (player.x - self.x) / math.max(dt, 0.001)
+	self.x = player.x
+	for i, l in ipairs(self.letters) do
+		l.wait = l.wait - dt
+		if l.wait <= 0 and player.y < 80 and math.abs(speed) > 60 and math.abs(speed) < 400 and math.abs(player.x - l.x) < 12 then
+			local way = speed > 0 and 1 or -1
+			l.wait, l.x = 1.3, l.x + way * (6 + i % 3 * 4)
+			go.animate(l.id, "position.x", go.PLAYBACK_ONCE_FORWARD, l.x, go.EASING_OUTSINE, 1.1)
+			go.animate(l.id, "position.y", go.PLAYBACK_ONCE_PINGPONG, l.y + 12 + i % 4 * 5, go.EASING_OUTQUAD, 1.2)
+			go.animate(l.id, "euler.z", go.PLAYBACK_ONCE_FORWARD, way * (i % 2 == 0 and -190 or 170), go.EASING_INOUTSINE, 1.1, 0, function() go.set(l.id, "euler.z", 0) end)
+			sound.play("whoosh", 0.05, 1.7)
+		end
+	end
+end

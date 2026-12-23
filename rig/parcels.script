@@ -1,0 +1,254 @@
+-- The post office shafts. The player locks the Spring Launcher into a socket,
+-- presses its spring and lets go. A parcel has to rise just as far as its tray:
+-- the tray's jaws can only close under something that has almost stopped.
+local energy = require("physics.energy")
+local spring = require("physics.spring")
+local puzzle = require("data.the_spring_lift")
+local board = require("rig.board")
+local control = require("rig.control")
+local graph = require("rig.graph")
+local launcher = require("rig.launcher")
+local line = require("rig.line")
+local meter = require("rig.meter")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD = "main:/screens#hud"
+local LATCH, SCALE = 112, puzzle.scale
+local REST = -32 / SCALE                         -- with no launcher under it, a parcel sits on the socket
+local SINK, OPEN = 22, 88                        -- how far a full tray drops, and how far it pulls its shutter
+local KEYS = { { "↑", "↓", "Press the spring" }, { "Space", "Let it go" }, { "E", "Step away" } }
+
+local function press(s) return s.steps * puzzle.step end
+local function done(s) return s.shaft and (s.number == 1 and state.seen.post_gate or s.number == 2 and state.solved.the_spring_lift) end
+local function words(s, text) label.set_text("/set" .. s.i .. "#label", text or s.mass .. " KG\n" .. string.format("%.1f M", press(s))) end
+local function put(s, metres) go.set_position(vmath.vector3(s.x, LATCH + metres * SCALE + s.half, -0.15), "/parcel" .. s.i) end
+
+-- The tray and its jaws, the cable, and the shutter on the other end of it.
+-- "shut" runs from 0 to 1 as the jaws close, and "sunk" as the tray drops.
+local function rig(s, shut, sunk)
+	local y = LATCH + s.shaft.goal * SCALE - sunk * SINK
+	go.set_position(vmath.vector3(s.x, y + 11, -0.17), "/tray" .. s.i)
+	for side = 1, 2 do
+		local way = side == 1 and -1 or 1
+		go.set_position(vmath.vector3(s.x + way * 22, y - 2.5, -0.14), "/flap" .. s.i .. side)
+		go.set_rotation(vmath.quat_rotation_z(math.rad((side == 1 and 0 or 180) + way * 84 * (1 - shut))), "/flap" .. s.i .. side)
+	end
+	line.put("/chain" .. s.i, s.x, y + 24, s.x, s.cable, -0.18, 32)
+	local up = 110 + sunk * OPEN
+	go.set_position(vmath.vector3(s.door, up, -0.25), "/shutter" .. s.number)
+	line.put("/lift" .. s.number, s.door, math.min(up + 46, s.cable - 1), s.door, s.cable, -0.26, 32)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.mode, self.time, self.shown, self.lift = "set", 0, 0, 0
+	self.stations = {
+		{ x = 440, mass = puzzle.test.mass, max = puzzle.test.max, side = -1, look = { x = 560, y = 180 }, graph = 545 },
+		{ x = 790, side = 1, look = { x = 640, y = 180 }, graph = 545, door = 880, cable = 306, stop = 0.15 },
+		{ x = 1080, side = -1, look = { x = 1210, y = 190 }, graph = 1190, door = 1420, cable = 352, stop = 0.28 },
+	}
+	for i, s in ipairs(self.stations) do
+		s.i, s.steps, s.shaft, s.number = i, 1, puzzle.shafts[i - 1], i - 1
+		s.mass, s.max = s.mass or s.shaft.mass, s.max or puzzle.max
+		s.half = s.mass == 5 and 10 or 7.5
+		s.low = REST
+		put(s, REST)
+		words(s)
+		s.use = use.add({ x = s.x - 65, y = 64, reach = 24, rank = 2, crate = i, words = function()
+			if self.mode == "set" and state.seen.launcher and not state.at_wheel and not state.busy and not done(s) then return i == 1 and "Lock it into the test socket" or "Lock it into the socket" end
+		end })
+		if s.shaft then
+			local over = done(s)
+			rig(s, over and 1 or 0, over and 1 or 0)
+			if over then
+				put(s, s.shaft.goal - SINK / SCALE)
+				words(s, "")
+				msg.post("/gate_wall" .. s.number, "disable")
+			end
+		end
+	end
+	self.glow = lights.add({ x = 0, y = -900, height = 34, radius = 130, r = 0.8, g = 0.5, b = 1.5, strength = 0 })
+	if state.seen.launcher then go.set_position(vmath.vector3(0, -900, 0), "/found")
+	else
+		self.found = use.add({ x = 178, y = 64, reach = 26, rank = 3, crate = 0, words = function()
+			if state.seen.post_room and not state.busy then return "Take the Spring Launcher" end
+		end })
+	end
+	graph.draw(state.seen.post_gate and 1190 or 545, 214, puzzle.spring, puzzle.step, 0)
+	board.write("post", 3)
+	launcher.hide()
+	meter.hide()
+end
+
+function final(self)
+	for _, s in ipairs(self.stations) do use.remove(s.use) end
+	if self.found then use.remove(self.found) end
+	lights.remove(self.glow)
+end
+
+-- --------------------------------------------------------------- pressing it
+
+local function change(self, s, axis, way)
+	if axis ~= "y" then return end
+	local to = math.max(1, math.min(math.floor(s.max / puzzle.step + 0.5), s.steps + way))
+	if to == s.steps then return end
+	s.steps = to
+	s.turn = (s.turn or 0) - way * 50
+	sound.play("click", 0.5, 1.25 - to * 0.07)                                  -- a stiffer spring makes a deeper click
+	words(s)
+	graph.draw(s.graph, 214, puzzle.spring, puzzle.step, to)
+	if way > 0 and (to >= 4 or s.i == 1 and to >= 3) and state.seen.post_task == nil then room.once("post_harder", puzzle.say.harder) end
+	return true
+end
+
+local function let_go(self, s)
+	self.throw = spring.throw(puzzle.spring, press(s), s.mass)
+	self.mode, self.time, self.run = "rise", 0, s
+	self.how = s.shaft and energy.judge(self.throw.rise, s.shaft.goal, puzzle.slack) or "test"
+	self.stop = self.how == "high" and s.shaft.goal + s.stop or nil
+	words(s, "")
+	msg.post("/player", "crank")
+	msg.post(HUD, "keys", {})
+	sound.play("clamp", 0.7, 1.3) sound.play("whoosh", 0.3 + s.steps * 0.07, 0.7 + s.steps * 0.08)
+	msg.post("/effects", "burst", { kind = "sparks", x = s.x, y = LATCH - 6, count = 3 + s.steps * 2, wide = 18 })
+	state.shake = 0.5 + s.steps * 0.35
+end
+
+local function take(self, s)
+	if not self.at then sound.play("clamp", 0.7, 0.9) end
+	self.at, self.shown, self.lift = s, 0, 0
+	control.take(self, { x = s.x - 65, look = s.look, keys = KEYS, change = function(axis, way) return change(self, s, axis, way) end, go = function() let_go(self, s) end })
+	graph.draw(s.graph, 214, puzzle.spring, puzzle.step, s.steps)
+	msg.post("/effects", "burst", { kind = "sparks", x = s.x, y = 82, count = 8, wide = 20 })
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.mode ~= "set") end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("use") then return end
+	local s = self.stations[message.crate]
+	if not s then                                                               -- the launcher, on the counter
+		use.remove(self.found)
+		self.found = nil
+		go.set_position(vmath.vector3(0, -900, 0), "/found")
+		sound.play("clunk", 0.6, 1.2) sound.play("chime", 0.5)
+		msg.post("/effects", "burst", { kind = "sparks", x = 178, y = 126, count = 12, wide = 20 })
+		msg.post("/story", "found")
+	elseif s.number == 1 and not state.seen.post_task then msg.post("/story", "task")
+	else take(self, s) end
+end
+
+-- ------------------------------------------------------- when it can rise no more
+
+local function result(self, s)
+	local rise = self.throw.rise
+	board.add("post", s.mass .. "_" .. s.steps, { s.mass .. " KG", string.format("%.1f M", press(s)), string.format("%.1f M", rise) }, puzzle.xp.new_test)
+	if self.how == "low" or self.how == "high" then
+		msg.post(HUD, "bark", { lines = room.fill(puzzle.say[self.how], { height = string.format("%.1f", rise), goal = s.shaft.goal }) })
+	end
+end
+
+local function caught(self, s)
+	self.mode, self.time = "caught", 0
+	state.busy = true
+	result(self, s)
+	sound.play("clamp", 0.9, 1.2) sound.play("chime", 0.6)
+	timer.delay(0.6, false, function() sound.play("hatch", 0.9) state.shake = 1.5 msg.post("/gate_wall" .. s.number, "disable") end)
+	timer.delay(2.8, false, function()
+		control.leave(self)
+		self.at, self.mode, self.run = nil, "set", nil
+		meter.hide()
+		msg.post("/story", "gate", { number = s.number })
+	end)
+end
+
+-- ------------------------------------------------------------------ every frame
+
+-- What the energy has become by now. The three always add up to the work.
+local function show(self, s, y, speed)
+	local stored = puzzle.spring * math.max(0, press(s) - y) ^ 2 / 2
+	local high = energy.height(s.mass, y)
+	local moving = math.max(0, spring.work(puzzle.spring, press(s)) - stored - high)
+	meter.show(s.x + s.side * 76, math.min(LATCH + y * SCALE + 12, 300), { { "spring", stored }, { "moving", moving }, { "height", high } }, string.format("%.1f M", y))
+end
+
+local function smooth(t) t = math.max(0, math.min(1, t)) return t * t * (3 - 2 * t) end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	control.update(self, dt, self.mode ~= "set")
+	self.time = self.time + dt
+	if self.at and not self.hold and self.mode == "set" then self.at = nil end                 -- the player took it along
+	local s, t = self.run, self.time
+	if self.mode == "rise" then
+		local y, v = spring.at(self.throw, math.min(t, self.throw.top))
+		self.lift = math.min(y, press(s))
+		if self.stop and y >= self.stop then                                     -- into the roof
+			y = self.stop
+			self.mode, self.time, self.from, self.drop = "fall", 0, y, v * 0.25
+			state.shake = math.min(5, 1 + v * 0.4)
+			sound.play("thud", 0.9) sound.play("clunk", 0.7, 0.7)
+			msg.post("/effects", "burst", { kind = "dust", x = s.x, y = LATCH + y * SCALE + s.half * 2, count = 12, wide = 30 })
+			result(self, s)
+		elseif t >= self.throw.top then
+			if self.how == "good" then caught(self, s) y = s.shaft.goal
+			else
+				self.mode, self.time, self.from, self.drop = "fall", 0, y, 0
+				result(self, s)
+			end
+		end
+		put(s, y)
+		show(self, s, y, v)
+	elseif self.mode == "fall" then
+		local y = self.from - self.drop * t - energy.G * t * t / 2
+		self.lift = press(s) * (1 + 0.25 * math.exp(-t * 7) * math.sin(t * 38))   -- the empty spring shivers
+		if y <= press(s) then
+			y = press(s)
+			self.mode, self.time = "read", 0
+			sound.play("thud", 0.6, 1.2) sound.play("clink", 0.3, 0.8)
+			state.shake = math.max(state.shake, 1)
+			msg.post("/effects", "burst", { kind = "dust", x = s.x, y = LATCH + y * SCALE, count = 6, wide = 20 })
+			meter.hide()
+		end
+		put(s, y)
+	elseif self.mode == "read" then                                              -- then the plate goes back to its catch
+		local back = smooth((t - 0.7) / 0.6)
+		self.lift = press(s) * (1 - back) - 0.12 * math.exp(-t * 6) * math.sin(t * 24)
+		self.lift = math.max(0, self.lift)
+		put(s, self.lift)
+		if t > 1.4 then
+			self.lift = 0
+			put(s, 0)
+			words(s)
+			sound.play("clunk", 0.5, 1.3)
+			self.mode, self.run = "set", nil
+			if self.hold then control.frame(self.hold) end
+		end
+	elseif self.mode == "caught" then
+		self.lift = press(s) * (1 + 0.25 * math.exp(-t * 5) * math.sin(t * 38))
+		local sunk = smooth((t - 0.6) / 1.5)
+		rig(s, math.min(1, t / 0.12), sunk)
+		put(s, s.shaft.goal - sunk * SINK / SCALE)
+	end
+	for _, each in ipairs(self.stations) do                                     -- lifted as the launcher slides in
+		if self.mode == "set" and not done(each) then
+			each.low = each.low + ((self.at == each and 0 or REST) - each.low) * math.min(1, dt * 10)
+			put(each, each.low)
+		end
+	end
+	if self.at then
+		self.shown = self.shown + (press(self.at) - self.shown) * math.min(1, dt * 12)
+		launcher.draw(self.at.x, LATCH, SCALE, puzzle.spring, self.mode == "set" and self.shown or press(self.at), self.lift)
+		self.at.angle = (self.at.angle or 0) + ((self.at.turn or 0) - (self.at.angle or 0)) * math.min(1, dt * 12)
+		go.set_rotation(vmath.quat_rotation_z(math.rad(self.at.angle)), "/wheel" .. self.at.i)
+		self.glow.x, self.glow.y = self.at.x, LATCH - 16
+		self.glow.strength = 0.15 + self.shown * 0.7
+	else
+		launcher.hide()
+		self.glow.strength = self.glow.strength * math.exp(-dt * 6)
+	end
+end

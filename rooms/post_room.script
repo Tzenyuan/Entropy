@@ -1,0 +1,38 @@
+-- The post office: the player finds the Spring Launcher, and learns what work is.
+local puzzle = require("data.the_spring_lift")
+local room = require("rooms.room")
+local state = require("game.state")
+
+local function toast(title, text) msg.post("main:/screens#hud", "toast", { title = title, text = text }) end
+
+function init(self)
+	room.enter(self, {
+		place = "The Post Office", flag = "post_room", solved = "the_spring_lift", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.36, 0.28, 0.46, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to the flywheel yard" end, to = { room = "yard", x = 1585 } },
+		},
+	})
+end
+
+final = room.final
+update = room.update
+on_input = room.on_input
+
+function on_message(self, message_id, message)
+	if message_id == hash("found") then
+		room.say(self, "launcher", puzzle.say.launcher, function()
+			state.xp = state.xp + puzzle.xp.launcher
+			toast("Spring Launcher", "Lock it into any glowing socket.")
+		end)
+	elseif message_id == hash("task") then
+		room.say(self, "post_task", puzzle.say.task, function() msg.post("/parcels", "use", { crate = 2 }) end)
+	elseif message_id == hash("gate") and message.number == 1 then
+		state.xp = state.xp + puzzle.xp.gate
+		room.say(self, "post_gate", puzzle.say.first_gate)
+	elseif message_id == hash("gate") then
+		room.say(self, "post_talk", puzzle.say.solved, function()
+			state.solved.the_spring_lift, state.xp = true, state.xp + puzzle.xp.solved
+			toast(puzzle.journal.title, "Written in your Journal. Press J.")
+		end)
+	else room.on_message(self, message_id, message) end
+end

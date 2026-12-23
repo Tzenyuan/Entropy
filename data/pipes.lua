@@ -15,4 +15,8 @@ return {
 		{ points = { { -40, 31 }, { 1690, 31 } }, every = 84, speed = 62 },
 		{ points = { { -40, 12 }, { 1690, 12 } }, every = 130, speed = 44, size = 0.35 },
 	},
+	post = {
+		{ points = { { -40, 31 }, { 1590, 31 } }, every = 84, speed = 64 },
+		{ points = { { -40, 12 }, { 1590, 12 } }, every = 130, speed = 46, size = 0.35 },
+	},
 }

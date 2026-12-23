@@ -131,6 +131,10 @@ check("the yard: only after Hill Street", back_at("yard", 200, {}, fallen) == fa
 check("the yard: first gate shut", back_at("yard", 1300, {}, over) == 60)
 check("the yard: first gate open", back_at("yard", 1300, { yard_gate = true }, over) == 1300)
 check("the yard: second gate shut", back_at("yard", 1600, { yard_gate = true }, over) == 60)
+over.the_flywheel = true
+check("the post office: first shutter down", back_at("post", 1000, { launcher = true }, over) == 60)
+check("the post office: first shutter up", back_at("post", 1000, { post_gate = true }, over) == 1000)
+check("the post office: second shutter down", back_at("post", 1500, { post_gate = true }, over) == 60)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()
 	s.tries = { hill = { { key = "5_20", "5 M", "20 KG", "10.0 M/S" } } }
