@@ -157,7 +157,10 @@ local function arrive(self, hill)
 			state.shake = 2
 			open_gate(self.gate)
 		end)
-		timer.delay(2.6, false, function() msg.post("/story", "gate", { number = self.gate }) end)
+		timer.delay(2.6, false, function()
+			if self.gate == 2 then control.leave(self) end                         -- the winch is needed again for the second gate
+			msg.post("/story", "gate", { number = self.gate })
+		end)
 	elseif how == "low" then
 		sound.play("clink", 0.7, 0.7)
 		go.animate(paddle, "euler.z", go.PLAYBACK_ONCE_PINGPONG, -12 - speed / gate.goal * 30, go.EASING_OUTQUAD, 0.5)

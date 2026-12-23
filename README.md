@@ -2,7 +2,9 @@
 
 A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosmo Hacks 2026 (College+ division, solo). Players repair a falling city by experimenting with real physics.
 
-**Progress:** Chapter 1 is playable from start to end. Chapters 2 and 3 are still to come. Progress saves by itself in your browser.
+**Progress:** Chapters 1 and 2 are playable from start to end. Chapter 3 is still to come. Progress saves by itself in your browser.
+
+### Chapter 1: The Falling City
 
 | Puzzle | What you do | What you discover |
 |---|---|---|
@@ -12,6 +14,16 @@ A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosm
 | The dead lift | Work out the force for a broken lift, then ride it | Force = mass × acceleration |
 | The gap | Push crates to fly across a bridge with no gravity | Every push has an equal push back |
 | Stop the fall | Bring a falling platform to rest | Balanced forces mean steady speed, not stillness |
+
+### Chapter 2: The City of Silence
+
+| Puzzle | What you do | What you discover |
+|---|---|---|
+| The slope | Roll a cart down a street to hit a switch at the right speed | Height turns into speed, whatever the mass |
+| The flywheel yard | Throw metal balls to turn giant wheels | Twice the speed is four times the energy |
+| The spring lift | Launch parcels to the roof of a post office with a spring | Work is force × distance, and a spring stores it |
+| The rough track | Send a cart along an icy track to fill a receiver | Friction turns movement into heat, and nothing disappears |
+| Restart the Energy Core | Join a hill, a spring and a rough track into one machine | Energy in, less heat, is what arrives |
 
 **Judging, or stuck on a puzzle?** The [Judge's guide](<Judge Guide.md>) has every answer, with steps, pictures and the physics behind it.
 
@@ -44,15 +56,15 @@ To redraw the art or remake the sound, you need [Node](https://nodejs.org/): `no
 |---|---|
 | `main` | The start: loads rooms and holds the screens |
 | `rooms` | Each room and what happens in it |
-| `rig` | The machines of each puzzle: glass tubes, garden switches, tram, test rig and lift, bridge, and the falling platform |
+| `rig` | The machines of each puzzle: glass tubes, garden switches, tram, test rig and lift, bridge, falling platform, hills and winches, ball throwers, Spring Launcher, rough tracks, and the Energy Core |
 | `physics` | The physics rules, with no graphics |
-| `data` | Each puzzle's numbers, words and Journal page, the prologue, the radio recordings, the goals, and remarks about things in the rooms |
+| `data` | Each puzzle's numbers, words and Journal page, the prologue, the radio recordings, Lucia's drawings, the goals, and remarks about things in the rooms |
 | `screens` | The menu's words, the prologue, conversations, key hints, the Journal and the chapter ending |
 | `render` | Lighting, glow and the final picture |
 | `game` | What the rooms share: progress, saving, settings, goals, lights, sound, camera and usable things |
 | `player` | Movement sums for walking and floating, controls and collisions |
 | `camera` | Following the player, and background depth |
-| `scenery` | Floating objects, the Echoes, radios, the cleaning robot, animals, lights, sparks, dust, the shaft and NOVA's eye |
+| `scenery` | Floating objects, the Echoes, radios, chalk drawings, the cleaning robot, animals, lights, sparks, dust, snow, the shaft and NOVA's eye |
 | `tools` | Drawing the art, making the sound, building and testing |
 
 ## Credits
