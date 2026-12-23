@@ -26,6 +26,7 @@ import * as hill from "./hill.mjs";
 import * as yard from "./yard.mjs";
 import * as post from "./post.mjs";
 import * as centre from "./centre.mjs";
+import * as energy from "./energy.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
 
@@ -51,7 +52,7 @@ const JOBS = {
   prologue: () => { const story = prologue.all(); for (const name in story) save("story_" + name, story[name]); },
   hall: () => each(hall.all()),
   core: () => each(core.all()),
-  ending: () => { save("video_figure", ending.figure()); save("video_static", ending.snow()); save("card_far", ending.cardFar()); save("card_near", ending.cardNear()); },
+  ending: () => { save("video_figure", ending.figure()); save("video_static", ending.snow()); save("card_far", ending.cardFar()); save("card_near", ending.cardNear()); save("city_far", ending.cityFar()); save("city_near", ending.cityNear()); },
   city: () => {
     save("sky_near", city.sky(900, 420, 330)); save("sky", city.sky()); save("skyline", city.skyline());
     [[150, 240, 3], [110, 170, 4], [190, 300, 9], [84, 130, 12]].forEach(([w, h, seed], i) => save("tower" + (i + 1), city.building(w, h, seed)));
@@ -72,6 +73,7 @@ const JOBS = {
   yard: () => each(yard.all()),
   post: () => each(post.all()),
   centre: () => each(centre.all()),
+  energy: () => each(energy.all()),
 };
 
 if (isMainThread) {

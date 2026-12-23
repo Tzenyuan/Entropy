@@ -211,7 +211,7 @@ embedded_instances {
 }
 embedded_instances {
   id: "rail_heat"
-  data: "components {\n  id: \"script\"\n  component: \"/rig/heat.script\"\n}\nembedded_components {\n  id: \"hot\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/hot.go\\\"\\n\"\n}\nembedded_components {\n  id: \"ice\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/ice.go\\\"\\n\"\n}\n"
+  data: "components {\n  id: \"script\"\n  component: \"/rig/heat.script\"\n  properties { id: \"room\" value: \"centre\" type: PROPERTY_TYPE_HASH }\n}\nembedded_components {\n  id: \"hot\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/hot.go\\\"\\n\"\n}\nembedded_components {\n  id: \"ice\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/ice.go\\\"\\n\"\n}\n"
   position { x: 0 y: 0 z: 0 }
 }
 embedded_instances {

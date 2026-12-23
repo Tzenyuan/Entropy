@@ -1,0 +1,99 @@
+-- Beside the Energy Core: the last puzzle of Chapter 2, and what is in the drawer.
+local lights = require("game.lights")
+local puzzle = require("data.the_energy_core")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+local HUD, ENDING, CAMERA = "main:/screens#hud", "/ending#gui", "/camera"
+
+local function drawer(open)
+	sprite.play_flipbook("/drawer#sprite", open and "drawer_open" or "drawer_ajar")
+	go.set_position(vmath.vector3(1210, open and 79.7 or 76.2, -0.11), "/drawer")
+end
+
+function init(self)
+	room.enter(self, {
+		place = "The Energy Core", flag = "energy_room", solved = "the_energy_core", say = puzzle.say, hints = puzzle.hints, ambient = lights.ambient,
+		doors = { { x = 47, words = function() return "Go back to the energy centre" end, to = { room = "centre", x = 1465 } } },
+	})
+	self.gloom = 0                                 -- how far the lights have gone down, from 0 to 1
+	self.drawer = use.add({ x = 1210, y = 64, go = "drawer", reach = 22, rank = 3, words = function()
+		if state.solved.the_energy_core and not state.seen.the_file and not state.busy then return "Open the drawer" end
+	end })
+	if state.solved.the_energy_core then drawer(state.seen.the_file) end
+end
+
+function final(self)
+	room.final(self)
+	use.remove(self.drawer)
+	lights.power = 1
+end
+
+on_input = room.on_input
+
+function update(self, dt)
+	room.update(self, dt)
+	self.gloom = math.max(0, math.min(1, self.gloom + (self.dim and dt or -dt) / 1.6))
+	if self.gloom > 0 then lights.power = 1 - 0.8 * self.gloom end
+end
+
+-- The core starts, the camera shows the city, and then something clicks.
+local function restarted(self)
+	state.busy = true
+	msg.post(CAMERA, "look", { x = 1040, y = 185, speed = 2 })
+	msg.post("/heart", "wake")
+	state.shake = 3
+	timer.delay(5.2, false, function()
+		room.say(self, nil, puzzle.say.solved, function()
+			state.busy = true
+			sound.play("click", 0.9, 0.7) sound.play("clunk", 0.4, 1.4)
+			drawer(false)
+			msg.post("/effects", "burst", { kind = "dust", x = 1210, y = 78, count = 5, wide = 24 })
+			timer.delay(1.1, false, function()
+				room.say(self, nil, puzzle.say.drawer, function()
+					state.solved.the_energy_core, state.xp = true, state.xp + puzzle.xp.solved
+					msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+					msg.post(CAMERA, "look_away")
+				end)
+			end)
+		end)
+	end)
+end
+
+-- The last line comes on its own, after the lights and the music go down.
+local function read_file(self)
+	local lines = {}
+	for i = 1, #puzzle.say.file - 1 do lines[i] = puzzle.say.file[i] end
+	state.busy = true
+	drawer(true)
+	sound.play("hatch", 0.5, 1.4) sound.play("page", 0.7)
+	msg.post(CAMERA, "look", { x = 1090, y = 175, speed = 1.5 })
+	timer.delay(1, false, function()
+		room.say(self, nil, lines, function()
+			state.busy, self.dim = true, true
+			msg.post("/heart", "dim", { on = true })
+			sound.play("shutdown", 0.5, 0.8)
+			for _, name in ipairs({ "music", "strings", "harp", "pulse", "ticks", "drums" }) do sound.level(name, 0) end
+			timer.delay(2, false, function()
+				room.say(self, "the_file", { puzzle.say.file[#puzzle.say.file] }, function()
+					state.scene, state.busy = true, true
+					timer.delay(0.7, false, function() msg.post(ENDING, "chapter", { done = msg.url(), chapter = 2 }) end)
+				end)
+			end)
+		end)
+	end)
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("restarted") then
+		restarted(self)
+	elseif message_id == hash("chapter_over") then
+		state.scene, state.busy, self.dim = nil, false, false
+		msg.post("/heart", "dim", { on = false })
+		sound.level("music", 0.5) sound.level("strings", 0.4) sound.level("harp", 0.24)
+		msg.post(CAMERA, "look_away")
+	elseif message_id == hash("use") and message.go == "drawer" then
+		read_file(self)
+	else room.on_message(self, message_id, message) end
+end

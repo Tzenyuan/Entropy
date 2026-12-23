@@ -28,4 +28,6 @@ return {
 	{ text = "Fill the first receiver", done = { "seen", "centre_gate" } },
 	{ text = "Fill the second receiver", done = { "solved", "the_rough_track" } },
 	{ text = "Go on to the Energy Core", done = { "seen", "energy_room" } },
+	{ text = "Restart the Energy Core", done = { "solved", "the_energy_core" } },
+	{ text = "Look in the desk drawer", done = { "seen", "the_file" } },
 }

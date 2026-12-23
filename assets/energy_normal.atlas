@@ -1,0 +1,7 @@
+images { image: "/assets/normal/ecore_ball.png" }
+images { image: "/assets/normal/ecore_ring1.png" }
+images { image: "/assets/normal/ecore_ring2.png" }
+images { image: "/assets/normal/gauge_hand.png" }
+images { image: "/assets/normal/drawer_ajar.png" }
+images { image: "/assets/normal/drawer_open.png" }
+extrude_borders: 2

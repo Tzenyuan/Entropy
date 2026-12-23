@@ -1,0 +1,8 @@
+images { image: "/assets/art/core_city.png" }
+images { image: "/assets/art/core_lit1.png" }
+images { image: "/assets/art/core_lit2.png" }
+images { image: "/assets/art/core_lit3.png" }
+images { image: "/assets/art/core_lit4.png" }
+images { image: "/assets/art/ecore_heart.png" }
+images { image: "/assets/art/ecore_glow.png" }
+extrude_borders: 2

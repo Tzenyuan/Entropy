@@ -139,6 +139,8 @@ over.the_spring_lift = true
 check("the energy centre: gate shut", back_at("centre", 1450, { centre_gate = true }, over) == 60)
 over.the_rough_track = true
 check("the energy centre: gate open", back_at("centre", 1450, { centre_gate = true }, over) == 1450)
+check("the Energy Core: kept once the centre is done", back_at("energy", 1200, {}, over) == 1200)
+check("the Energy Core: not before", back_at("energy", 1200, {}, fallen) == false)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()
 	s.tries = { hill = { { key = "5_20", "5 M", "20 KG", "10.0 M/S" } } }

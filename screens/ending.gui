@@ -4,6 +4,7 @@ fonts { name: "title" font: "/screens/title.font" }
 fonts { name: "chalk" font: "/screens/chalk.font" }
 textures { name: "ui" texture: "/assets/ui.atlas" }
 textures { name: "ending" texture: "/assets/ending.atlas" }
+textures { name: "city_card" texture: "/assets/city_card.atlas" }
 background_color { x: 0.0 y: 0.0 z: 0.0 w: 0.0 }
 material: "/builtins/materials/gui.material"
 adjust_reference: ADJUST_REFERENCE_PARENT

@@ -1,0 +1,221 @@
+-- Beside the Energy Core: everything from Chapter 2 in one machine. The hill
+-- and the spring put energy into the cart, the rough track takes heat out of
+-- it, and the core only keeps a cart that arrives with exactly 250 J.
+local energy = require("physics.energy")
+local ride = require("physics.ride")
+local spring = require("physics.spring")
+local puzzle = require("data.the_energy_core")
+local STIFF = require("data.the_spring_lift").spring     -- it is the launcher from the post office
+local kit = require("screens.kit")
+local board = require("rig.board")
+local control = require("rig.control")
+local graph = require("rig.graph")
+local launcher = require("rig.launcher")
+local line = require("rig.line")
+local meter = require("rig.meter")
+local rail = require("rig.rail")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD, HEART = "main:/screens#hud", "/heart"
+local FOOT, RAIL, WIND, REEL = 440, 80, 9, 40    -- the foot of the hill, the rail's height, and the winch's speeds in m/s
+local NOSE, TAIL, GRIP = 21, 19, 9               -- units from the cart's middle to its front and back, and the launcher's height on the rail
+local STAND, LOOK = 213, { x = 345, y = 180 }
+local PULLEY = { 245, 278 }
+local KEYS = { { "↑", "↓", "Height" }, { "<", ">", "Spring" }, { "Space", "Let it go" }, { "E", "Step away" } }
+local GREEN, AMBER, RED = vmath.vector4(0.5, 1, 0.65, 1), vmath.vector4(1, 0.85, 0.5, 1), vmath.vector4(1, 0.5, 0.35, 1)
+
+local function joules(n) return kit.number(math.floor(n + 0.5)) .. " J" end
+local function press(self) return self.steps * puzzle.press.step end
+
+local function sign(words, colour)
+	label.set_text("/sign0#speed", words)
+	go.set("/sign0#speed", "color", colour or AMBER)
+end
+
+local function dress(self)
+	label.set_text("/cart_words1#label", self.height .. " M\n" .. joules(energy.height(puzzle.cart, self.height)))
+	graph.draw(432, 222, STIFF, puzzle.press.step, self.steps)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.mode, self.time, self.turn, self.lift = "set", 0, 0, 0
+	self.height, self.steps, self.shown = 1, 1, puzzle.press.step
+	if state.solved.the_energy_core then self.height, self.steps, self.shown, self.lift, self.mode = 4, 5, 0.5, 0.5, "done" end
+	self.place = rail.new(FOOT, RAIL, puzzle.scale)
+	self.s = rail.up(self.height)
+	self.base = self.s                             -- where the launcher grips the rail
+	if self.mode == "done" then self.s = puzzle.track end
+	self.use = use.add({ x = STAND, y = 64, reach = 24, rank = 2, words = function()
+		if self.mode == "set" and state.seen.energy_room and not state.at_wheel and not state.busy and not state.solved.the_energy_core then return "Work the winch" end
+	end })
+	self.lamp = lights.add({ x = 0, y = -900, height = 26, radius = 120, r = 1.3, g = 0.5, b = 0.2, strength = 0 })
+	if state.solved.the_energy_core then sign("CITY: ON", GREEN) else sign("NEEDS " .. puzzle.goal .. " J") end
+	dress(self)
+	board.write("energy", 4)
+	meter.hide()
+end
+
+function final(self)
+	use.remove(self.use)
+	lights.remove(self.lamp)
+end
+
+-- ------------------------------------------------------------------- the winch
+
+local function change(self, axis, way)
+	if axis == "y" then
+		local to = math.max(puzzle.hill.min, math.min(puzzle.hill.max, self.height + way))
+		if to == self.height then return end
+		self.height = to
+		sound.play("click", 0.5, 0.75 + to * 0.06)
+	else
+		local to = math.max(0, math.min(math.floor(puzzle.press.max / puzzle.press.step + 0.5), self.steps + way))
+		if to == self.steps then return end
+		self.steps = to
+		sound.play("clink", 0.4, 1.25 - to * 0.07)                               -- a stiffer spring makes a deeper sound
+	end
+	dress(self)
+	return true
+end
+
+local function let_go(self)
+	if math.abs(self.s - rail.up(self.height)) > 0.05 then return end           -- still on its way up
+	self.push = spring.work(STIFF, press(self))
+	self.trip = ride.trip({ mass = puzzle.cart, height = self.height, push = self.push, track = puzzle.track, friction = puzzle.friction })
+	self.mode, self.time, self.rubbed = "ride", 0, FOOT
+	msg.post("/player", "crank")
+	msg.post(HUD, "keys", { { "Space", "Skip ahead" } })
+	sound.play("clamp", 0.7, 1.3) sound.play("whoosh", 0.3 + self.steps * 0.06, 0.7 + self.steps * 0.07)
+	local x, y = self.place(self.s)
+	if self.steps > 0 then msg.post("/effects", "burst", { kind = "sparks", x = x - 14, y = y + 14, count = 2 + self.steps * 2, wide = 12 }) end
+	state.shake = 0.4 + self.steps * 0.3
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.mode ~= "set") end
+
+function on_message(self, message_id)
+	if message_id ~= hash("use") then return end
+	control.take(self, { x = STAND, look = LOOK, keys = KEYS, change = function(axis, way) return change(self, axis, way) end, go = function() let_go(self) end,
+		skip = function() if self.mode == "ride" then self.time = math.max(self.time, self.trip.time - 0.7) end end })
+end
+
+-- ------------------------------------------------------------- when it arrives
+
+local function arrive(self)
+	local t, high = self.trip, energy.height(puzzle.cart, self.height)
+	self.mode, self.time = "read", 0
+	sound.level("hum", 0)
+	board.add("energy", self.height .. "_" .. self.steps, { joules(high), joules(self.push), joules(t.heat), joules(t.arrives) }, puzzle.xp.new_test)
+	local values = { hill = kit.number(high), spring = kit.number(self.push), heat = kit.number(t.heat), energy = kit.number(t.arrives) }
+	if not t.reaches then
+		sound.play("lift_up", 0.3, 0.6)
+		return msg.post(HUD, "bark", { lines = room.fill(puzzle.say.stopped, values) })
+	end
+	local good = energy.judge(t.arrives, puzzle.goal, puzzle.slack) == "good"
+	sound.play("clunk", 0.8, 1.1)
+	state.shake = math.min(4, t.final * 0.25)
+	msg.post("/effects", "burst", { kind = "sparks", x = FOOT + t.track * puzzle.scale + NOSE, y = RAIL + 12, count = 6 + math.floor(t.final), wide = 6 })
+	msg.post(HEART, "take", { share = math.min(1, t.arrives / puzzle.goal), keep = good })
+	sign(joules(t.arrives), good and GREEN or RED)
+	if not good then
+		self.back = 1.3                                                          -- seconds until the core throws it out again
+		return msg.post(HUD, "bark", { lines = room.fill(puzzle.say.wrong, values) })
+	end
+	state.busy = true
+	timer.delay(1.5, false, function()
+		meter.hide()
+		sign("CITY: ON", GREEN)
+		control.leave(self)
+		self.mode = "done"                                                      -- the cart stays where the city needs it
+		state.busy = true
+		msg.post("/story", "restarted")
+	end)
+end
+
+-- ------------------------------------------------------------------ every frame
+
+local function show(self)
+	local x, y, tilt = self.place(self.s)
+	local rough = self.mode == "ride" and self.s > 0 and math.random() * 0.8 or 0
+	go.set_position(vmath.vector3(x, y + 1 + rough, -0.2), "/cart1")
+	go.set_rotation(vmath.quat_rotation_z(tilt), "/cart1")
+	go.set_rotation(vmath.quat_rotation_z(math.rad(self.turn)), "/wheel1")
+	local waiting = self.mode == "set"
+	go.set_position(vmath.vector3(waiting and x + 28 or 0, waiting and y + 34 or -900, 0.1), "/cart_words1")
+	local lx, ly, lean = self.place(self.base - TAIL / puzzle.scale)
+	lx, ly = lx - math.sin(lean) * GRIP, ly + math.cos(lean) * GRIP
+	launcher.aim(lx, ly, lean, puzzle.scale, self.shown, self.lift)
+	launcher.dial(186, 150, STIFF, self.shown, self.lift)
+	line.put("/rope1", PULLEY[1], PULLEY[2], lx - math.cos(lean) * 31, ly - math.sin(lean) * 31, -0.21, 32)
+	return x, y
+end
+
+local function riding(self, dt)
+	self.time = self.time + dt
+	local t, now = self.trip, ride.at(self.trip, self.time)
+	self.s = now.along > 0 and now.along or now.down - t.hill
+	-- The spring opens in the first moment. Until then it still holds some energy.
+	self.lift = math.min(press(self), now.down + now.along)
+	local held = math.min(now.moving, STIFF * (press(self) - self.lift) ^ 2 / 2)
+	local x, y = show(self)
+	local parts = {}
+	for _, part in ipairs({ { "height", now.stored }, { "spring", held }, { "moving", now.moving - held }, { "heat", now.heat } }) do
+		if part[2] > 0.01 and #parts < 3 then parts[#parts + 1] = part end
+	end
+	meter.show(x, y + 48, parts, string.format("%.1f M/S", now.speed))
+	if now.along > 0 then
+		msg.post("/rail_heat", "rub", { from = self.rubbed, to = x })
+		self.rubbed = x
+		self.lamp.x, self.lamp.y, self.lamp.strength = x, RAIL, 0.9
+		if math.random() < dt * (6 + now.speed * 2) then msg.post("/effects", "burst", { kind = "sparks", x = x - 12, y = RAIL + 2, count = 1, wide = 16 }) end
+		sound.level("hum", 0.1 + now.speed * 0.008, 0.35 + now.speed * 0.02)
+	else sound.level("hum", 0.04 + now.speed * 0.008, 0.6 + now.speed * 0.05) end
+	msg.post("/camera", "look", { x = math.max(LOOK.x, x + 60), y = 185, speed = 6 })
+	if now.done then arrive(self) end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	control.update(self, dt, self.mode ~= "set")
+	self.lamp.strength = self.lamp.strength * math.exp(-dt * 1.2)
+	local home = rail.up(self.height)
+	if self.mode == "ride" then return riding(self, dt) end
+	self.time = self.time + dt
+	if self.mode == "done" then return show(self) end
+	if self.mode == "read" then
+		local t = self.time
+		self.lift = math.max(0, press(self) * (1 + 0.2 * math.exp(-t * 6) * math.sin(t * 38)))      -- the empty spring shivers
+		if self.back and t > self.back then
+			self.back = nil
+			sound.play("shove", 0.7) sound.play("whoosh", 0.4, 0.8)
+			state.shake = 2
+			self.speed = 7                                                         -- m/s, thrown out backwards
+		end
+		if self.speed then
+			self.s, self.speed = math.max(0, self.s - self.speed * dt), math.max(0, self.speed - 5 * dt)
+			meter.hide()
+		end
+		if t > 2.6 and not state.busy then
+			self.mode, self.speed = "back", nil
+			meter.hide()
+			if self.hold then control.frame(self.hold) end
+			sound.play("lift_up", 0.3, 1.3)
+			sign("NEEDS " .. puzzle.goal .. " J")
+		end
+	elseif self.mode == "back" then
+		self.s = math.max(home, self.s - REEL * dt)
+		self.lift = math.max(0, self.lift - dt * 1.6)
+		self.turn = self.turn + 700 * dt
+		if self.s <= home + 0.01 and self.lift == 0 then self.mode = "set" sound.play("clunk", 0.5, 1.3) end
+	else
+		local step = math.max(-WIND * dt, math.min(WIND * dt, home - self.s))
+		self.s, self.base, self.turn = self.s + step, self.base + step, self.turn - step * 60
+		self.shown = self.shown + (press(self) - self.shown) * math.min(1, dt * 12)
+	end
+	show(self)
+end
