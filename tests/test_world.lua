@@ -49,11 +49,11 @@ local function spoken(lines)
 		count = count + 1
 	end
 end
-for _, room in ipairs({ "wake", "drop", "garden", "hall", "lift", "gap", "core" }) do
-	for _, look in ipairs(looks[room]) do spoken(look.lines) end
+for _, room in ipairs({ "wake", "drop", "garden", "hall", "lift", "gap", "core", "street" }) do
+	for _, look in ipairs(looks[room]) do spoken(look.lines) spoken(look.later and look.later.lines or {}) end
 	if looks.robots[room] then spoken(looks.robots[room]) end
 end
-check(count .. " remarks " .. notes.result, count == 50)
+check(count .. " remarks " .. notes.result, count == 60)
 
 local parts = 0
 for _, scene in ipairs(require("data.prologue")) do

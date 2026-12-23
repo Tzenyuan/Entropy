@@ -10,6 +10,7 @@ local pages = require("game.pages")
 local TYPE_SPEED = 46                             -- letters each second
 local FACES = { NOVA = { "ui_nova", "blip_nova", kit.CYAN }, You = { "ui_you", "blip_you", kit.PINK },
 	["Dr Cole"] = { "ui_cole", "blip_echo", kit.colour("a5f3ff") }, ["Aether Radio"] = { "ui_radio", "old_voice", kit.GOLD },
+	Wren = { "ui_wren", "blip_wren", kit.colour("ffb27a") }, Tomas = { "ui_tomas", "blip_echo", kit.colour("a5f3ff") }, File = { "ui_file", "static_blip", kit.colour("f8dca0") },
 	Message = { "ui_message", "static_blip", kit.SOFT } }
 local LETTER = "[%z\1-\127\194-\244][\128-\191]*" -- one letter, even a special one like "²"
 

@@ -2,8 +2,8 @@
 -- the player chose.
 local settings = require("game.settings")
 
-local LOOPS = { music = 0.5, wind = 0, hum = 0, water = 0, harp = 0, pulse = 0, drums = 0 }     -- always playing, at these levels
-local MUSIC = { music = true, harp = true, pulse = true, drums = true }     -- the layers of the tune
+local LOOPS = { music = 0.5, wind = 0, hum = 0, water = 0, harp = 0, pulse = 0, drums = 0, strings = 0, ticks = 0 }     -- always playing, at these levels
+local MUSIC = { music = true, harp = true, pulse = true, drums = true, strings = true, ticks = true }     -- the layers of the tune
 
 function init(self)
 	self.now, self.goal, self.heard = {}, {}, {}

@@ -66,7 +66,7 @@ end
 
 function M.on_input(self, action_id, action)
 	local o = self.o
-	if action_id == hash("hint") and action.pressed and not state.busy and not state.solved[o.solved] and state.seen[o.flag] then
+	if o.hints and action_id == hash("hint") and action.pressed and not state.busy and not state.solved[o.solved] and state.seen[o.flag] then
 		state.hints = state.hints % #o.hints + 1
 		msg.post(HUD, "bark", { lines = { o.hints[state.hints] } })
 	end

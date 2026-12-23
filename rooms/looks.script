@@ -1,6 +1,7 @@
 -- Makes the things in data/looks.lua usable. They rank below machines and
 -- doors, so they never get in the way.
 local looks = require("data.looks")
+local state = require("game.state")
 local use = require("game.use")
 
 go.property("room", hash("wake"))
@@ -23,6 +24,9 @@ end
 
 function on_message(self, message_id, message)
 	if message_id == hash("use") then
-		msg.post("main:/screens#hud", "bark", { lines = self.list[message.look].lines })
+		local look = self.list[message.look]
+		-- Some things have changed by the time the player comes back.
+		local lines = look.later and state.seen[look.later.seen] and look.later.lines or look.lines
+		msg.post("main:/screens#hud", "bark", { lines = lines })
 	end
 end

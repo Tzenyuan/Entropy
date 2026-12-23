@@ -68,3 +68,13 @@ save("harp", 32, (t) => { let v = 0; for (let k = 0; k < 5; k++) { const step = 
 save("pulse", 32, ((a) => (t) => { const b = t % 0.5, c = chord(t), n = c[0] + (Math.floor(t * 2) % 4 === 3 ? 7 : 0); return (Math.sign(sin(N(n), t)) * 0.16 + sin(N(n), t) * 0.7) * Math.exp(-b * 6) * Math.min(1, b * 120) + a() * Math.exp(-((t + 0.25) % 0.5) * 60) * 0.35; })(soft(0.85)), 0, 11025);
 save("drums", 32, ((a, b) => (t) => { const m = t % 2, thump = (x) => (x < 0 ? 0 : sin(46 + 40 * Math.exp(-x * 26), x) * Math.exp(-x * 7)); return thump(m) + thump(m - 0.34) * 0.7 + thump(m - 1.5) * 0.35 + b() * 3 * (0.12 + 0.1 * Math.sin(TAU * t / 8)) + sin(N(chord(t)[0]) , t) * (0.5 + 0.5 * sin(6, t)) * 0.14; })(soft(0.5), soft(0.03)), 0, 11025);
 save("sparkle", 0.7, (t) => [86, 90, 93, 98].reduce((v, n, i) => v + bell(N(n), t - i * 0.055) * 0.5, 0) * fade(t, 0.001, 0.25, 0.7));
+// Chapter 2: the same tune, warmer. Slow strings that swell with each chord,
+// and a soft clock under them that never quite keeps going.
+save("strings", 32, (t) => {
+  let v = 0; for (let k = -1; k < 5; k++) { const a = t - k * 8, on = Math.max(0, Math.min(1, (a + 0.8) / 3, (9.4 - a) / 2.6)); if (!on) continue; const c = CHORDS[(k + 4) % 4], swell = 0.55 + 0.45 * Math.sin(Math.PI * clampTo(a / 8)) ** 2;
+    for (const [n, g] of [[c[1], 0.5], [c[2] + 12, 0.34], [c[3] + 12, 0.3], [c[0] + 12, 0.45]]) for (const d of [-0.0035, 0.0005, 0.004]) { const f = N(n) * (1 + d), wob = 0.012 * Math.sin(TAU * 5.1 * t + n); for (let h = 1; h < 7; h++) v += Math.sin(TAU * f * h * t + wob * h * 6) / h ** 1.5 * g * on * swell * 0.4; } }
+  return v;
+}, 0.5);
+save("ticks", 32, ((a) => (t) => { const step = Math.floor(t * 2), b = t % 0.5, skip = step % 16 === 13 || step % 16 === 15, c = chord(t); return (skip ? 0 : (a() * Math.exp(-b * 90) * 0.5 + sin(step % 2 ? 1650 : 1980, b) * 0.35 * Math.exp(-b * 60))) + (step % 4 === 0 ? pluck(N(c[0] + 12), b) : step % 8 === 6 ? pluck(N(c[1]), b) * 0.8 : 0) * 1.3; })(soft(0.8)));
+save("blip_wren", 0.055, ((a) => (t) => (Math.sign(sin(340, t)) * 0.35 + sin(510, t) * 0.3 + a() * 0.35) * fade(t, 0.004, 0.03, 0.055))(soft(0.7)));
+function clampTo(v) { return Math.max(0, Math.min(1, v)); }

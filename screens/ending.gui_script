@@ -1,5 +1,5 @@
 -- Full-screen moments in the Gravity Core: static when the simulator cuts out,
--- the damaged video, and the card that closes Chapter 1.
+-- the damaged video, and the card that closes each chapter.
 local kit = require("screens.kit")
 local sound = require("game.sound")
 local state = require("game.state")
@@ -75,7 +75,13 @@ local function play_video(self, dt)
 	end
 end
 
-local function show_card(self, done)
+local CARDS = {
+	{ "The Falling City", "The city has stopped falling.", "Next: Chapter 2, The City of Silence" },
+	{ "The City of Silence", "The lights are on again.", "Chapter 3, The Last Signal,\nis still being built." },
+}
+
+local function show_card(self, done, chapter)
+	local words = CARDS[chapter]
 	self.done, self.ready = done, false
 	gui.delete_node(self.card)
 	self.card = kit.root()
@@ -91,11 +97,11 @@ local function show_card(self, done)
 	gui.animate(self.near, "position.y", 360, gui.EASING_OUTQUAD, 6)
 	local lines = {
 		{ self.far, 0.8 }, { self.near, 0.8 },
-		{ kit.text(self.card, 96, 590, "CHAPTER 1 COMPLETE", "chalk", kit.GOLD), 2 },
-		{ kit.text(self.card, 96, 552, "The Falling City", "title", kit.WHITE), 2.5 },
-		{ kit.text(self.card, 96, 480, "The city has stopped falling.", "pixel", kit.CYAN), 3.6 },
+		{ kit.text(self.card, 96, 590, "CHAPTER " .. chapter .. " COMPLETE", "chalk", kit.GOLD), 2 },
+		{ kit.text(self.card, 96, 552, words[1], "title", kit.WHITE), 2.5 },
+		{ kit.text(self.card, 96, 480, words[2], "pixel", kit.CYAN), 3.6 },
 		{ kit.text(self.card, 96, 440, "XP  " .. state.xp, "pixel", kit.GOLD), 4.4 },
-		{ kit.text(self.card, 96, 372, "Chapter 2, The City of Silence,\nis still being built.", "pixel", kit.SOFT), 5.2 },
+		{ kit.text(self.card, 96, 372, words[3], "pixel", kit.SOFT), 5.2 },
 	}
 	for _, line in ipairs(lines) do
 		local colour = gui.get_color(line[1])
@@ -142,7 +148,7 @@ function on_message(self, message_id, message)
 		gui.set_enabled(self.cover, true)
 		self.video = { time = 0, letters = letters, typed = -1, done = message.done }
 	elseif message_id == hash("chapter") then
-		show_card(self, message.done)
+		show_card(self, message.done, message.chapter or 1)
 	end
 end
 

@@ -94,7 +94,23 @@ return {
 			nova("It had that sandwich before the Entropy Event."),
 		} },
 	},
+	-- Chapter 2
+	street = {
+		{ x = 645, y = 64, words = "Look at the window", lines = {
+			you("The people in the windows aren't moving."),
+			nova("It is late. They may be tired."),
+		}, later = { seen = "street_left", lines = require("data.city").turned } },
+		{ x = 330, y = 64, words = "Look at the bread", lines = {
+			you("The bread is seven days old, and it isn't even stale."),
+			nova("It was a very good bakery."),
+		} },
+		{ x = 950, y = 64, words = "Look at the clocks", lines = {
+			you("Every clock has stopped at the same minute."),
+			nova("At least they agree."),
+		} },
+	},
 	robots = {
+		street = { you("It's sweeping up newspapers."), nova("They all have the same date. It finds that tidy.") },
 		hall = {
 			you("It's sweeping right up to the edge."),
 			nova("It is very careful. It is the third one to have this job."),

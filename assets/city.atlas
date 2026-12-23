@@ -1,0 +1,11 @@
+images { image: "/assets/art/easel.png" }
+images { image: "/assets/art/city_door.png" }
+images { image: "/assets/art/gangway.png" }
+images { image: "/assets/art/pulse_light.png" }
+images { image: "/assets/art/drawing1.png" }
+images { image: "/assets/art/drawing2.png" }
+images { image: "/assets/art/drawing3.png" }
+images { image: "/assets/art/drawing4.png" }
+images { image: "/assets/art/drawing5.png" }
+images { image: "/assets/art/drawing6.png" }
+extrude_borders: 2

@@ -1,0 +1,59 @@
+-- The street lamps. Each one wakes when the player comes near. When they walk
+-- on, its light runs down the post, into the pipe, and away.
+local city = require("data.city")
+local lights = require("game.lights")
+local sound = require("game.sound")
+local state = require("game.state")
+local room = require("rooms.room")
+
+local TOP, PIPE, NEAR = 218, 31, 54              -- heights of the glass and the pipe, and how close is near
+local FALL = 0.8                                 -- seconds for the light to run down
+
+function init(self)
+	self.lamps = {}
+	while go.exists("/lamp" .. #self.lamps + 1) do
+		local id = "/lamp" .. #self.lamps + 1
+		local x = go.get_position(id).x
+		self.lamps[#self.lamps + 1] = { id = id, x = x, glow = 0, wait = 0,
+			light = lights.add({ x = x, y = TOP, height = 46, radius = 190, r = 1.25, g = 0.72, b = 0.32, strength = 0 }) }
+	end
+end
+
+function final(self) for _, lamp in ipairs(self.lamps) do lights.remove(lamp.light) end end
+
+local function show(lamp, on)
+	if lamp.on == on then return end
+	lamp.on = on
+	sprite.play_flipbook(lamp.id .. "#sprite", on and "lamp_on" or "lamp_off")
+end
+
+function update(self, dt)
+	local x, saved = go.get_position("/player").x, state.solved.the_energy_core
+	for i, lamp in ipairs(self.lamps) do
+		local near = saved or math.abs(x - lamp.x) < NEAR
+		if lamp.falling then                       -- its light is on the way down
+			lamp.falling = lamp.falling + dt / FALL
+			local t = math.min(1, lamp.falling)
+			go.set_position(vmath.vector3(lamp.x, TOP + (PIPE - TOP) * t * t, 0.02), "/drop" .. i)
+			if t == 1 then
+				lamp.falling = nil
+				go.set_position(vmath.vector3(0, -900, 0), "/drop" .. i)
+				msg.post("/pulses", "drip", { x = lamp.x })
+				if state.seen.street_room and not state.busy then room.once("lamp", city.lamp) end
+			end
+		elseif near then
+			if not lamp.on and not saved then sound.play("clink", 0.16, 0.7 + i * 0.06) end
+			show(lamp, true)
+			lamp.wait = 0.9
+		elseif lamp.on then
+			lamp.wait = lamp.wait - dt
+			if lamp.wait <= 0 then
+				show(lamp, false)
+				lamp.falling = 0
+				sound.play("lift_up", 0.14, 0.6)
+			end
+		end
+		lamp.glow = lamp.glow + ((lamp.on and 1 or 0) - lamp.glow) * math.min(1, dt * 7)
+		lamp.light.strength = lamp.glow * (0.95 + math.sin(os.clock() * 9 + i) * 0.05)
+	end
+end

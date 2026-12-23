@@ -8,11 +8,17 @@ local tubes = require("data.the_drop")
 local M = {}
 
 local VERSION = 1                                -- raise this if the saved shape changes
-local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true }
+local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true, street = true }
 local FIRST_GAP, SECOND_GAP = 760, 1500          -- on the bridge
 local FIRST_GATE, SECOND_GATE = 550, 1110        -- in the garden
 local FAR_PLATFORM = 1000                        -- in the tram hall
 local UPSTAIRS = 400                             -- higher than this in the lift room is the top floor
+-- Chapter 2. "after" is what must be solved to be in the room at all. Each gate
+-- is a place nobody can be beyond until that moment has been seen.
+local CITY = {
+	core = { gates = { { x = 660, solved = "stop_the_fall" } } },
+	street = { after = "stop_the_fall", gates = {} },
+}
 
 local function number(value, otherwise) return type(value) == "number" and value or otherwise end
 local function flags(from)                       -- a clean copy of a list of names that are true
@@ -59,6 +65,17 @@ function M.pack(state)
 	}
 end
 
+local function check_city(state)
+	local rules = CITY[state.place.room]
+	if not rules then return end
+	if rules.after and not state.solved[rules.after] then state.place = { room = "core", x = 60, y = 64 } return end
+	for _, gate in ipairs(rules.gates) do
+		if state.place.x > gate.x and not (gate.seen and state.seen[gate.seen] or gate.solved and state.solved[gate.solved]) then
+			state.place.x, state.place.y = 60, 64
+		end
+	end
+end
+
 -- Returns true if there was a game to bring back. Anything missing or damaged
 -- keeps its starting value. What can be worked out is worked out again, so the
 -- saved parts can never disagree with each other.
@@ -102,6 +119,7 @@ function M.unpack(data, state)
 			state.lift.height = puzzle.shaft.top
 			if not state.solved.the_gap then state.place = { room = "gap", x = 60, y = 64 } end
 		end
+		check_city(state)
 	end
 	return true
 end
