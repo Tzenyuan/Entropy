@@ -1,0 +1,46 @@
+-- An Echo: someone's voice and shape, caught in light. It shimmers more when
+-- the player comes near, and repeats the same few lines for ever.
+local echoes = require("data.echoes")
+local lights = require("game.lights")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+go.property("room", hash("drop"))
+go.property("picture", hash("echo_watch"))
+
+function init(self)
+	for name, lines in pairs(echoes) do if hash(name) == self.room then self.name, self.lines = name, lines end end
+	local at = go.get_position()
+	self.at, self.time, self.near = at, math.random() * 9, 0
+	self.thing = use.add({ x = at.x, y = at.y, reach = 24, rank = 1, words = function() return "Listen to the Echo" end })
+	self.light = lights.add({ x = at.x, y = at.y + 45, height = 26, radius = 130, r = 0.3, g = 1, b = 1.3, steady = true })
+	sprite.play_flipbook("#sprite", self.picture)
+end
+
+function final(self) use.remove(self.thing) lights.remove(self.light) end
+
+function update(self, dt)
+	self.time = self.time + dt
+	local close = math.abs(go.get_position("/player").x - self.at.x) < 60 and 1 or 0
+	self.near = self.near + (close - self.near) * math.min(1, dt * 4)
+	local flicker = math.sin(self.time * 23) * math.sin(self.time * 5.1) > 0.82 and 0.35 or 1
+	local k = (0.86 + 0.14 * self.near + 0.06 * math.sin(self.time * 2.3)) * flicker
+	go.set("#sprite", "tint", vmath.vector4(k, k, k, k))
+	self.light.strength = k * 0.4
+	go.set_position(self.at + vmath.vector3(0, math.sin(self.time * 1.3) * 1.5, 0))
+end
+
+function on_message(self, message_id)
+	if message_id == hash("use") then
+		sound.play("shimmer", 0.7)
+		msg.post("main:/screens#hud", "talk", { lines = self.lines, done = msg.url() })
+	elseif message_id == hash("talked") then
+		if state.seen["echo_" .. self.name] then return end
+		state.seen["echo_" .. self.name] = true
+		if not state.seen.echo then
+			state.seen.echo = true
+			msg.post("main:/screens#hud", "talk", { lines = echoes.first })
+		end
+	end
+end

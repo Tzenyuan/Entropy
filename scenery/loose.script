@@ -1,0 +1,45 @@
+-- Something floating free where there is no gravity. It drifts, and it is
+-- nudged away when the player goes past, then finds its way back. A shudder
+-- of the city jolts it too.
+local state = require("game.state")
+
+go.property("image", hash("table"))
+go.property("height", 5)       -- how far it drifts by itself, in pixels
+go.property("seconds", 8)
+go.property("turn", 8)         -- gentle tilt, in degrees
+go.property("lean", 0)         -- the angle it hangs at, in degrees
+go.property("size", 22)        -- how close the player must come to bump it
+
+function init(self)
+	sprite.play_flipbook("#sprite", self.image)
+	self.home = go.get_position()
+	self.time, self.x, self.y, self.angle = self.home.x * 0.7, 0, 0, 0
+	self.vx, self.vy, self.spin = 0, 0, 0
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	local wave = self.time * 2 * math.pi / self.seconds
+	local at = self.home + vmath.vector3(self.x + math.sin(wave * 0.6) * self.height * 0.6, self.y + math.sin(wave) * self.height, 0)
+	local player = go.get_position("/player")
+	local dx, dy = at.x - player.x, at.y - (player.y + 34)
+	local far = math.sqrt(dx * dx + dy * dy * 0.5)
+	local near = self.size + 14
+	if far < near and state.zone then
+		local push = (1 - far / near) * 170 * dt
+		self.vx = self.vx + dx / math.max(6, far) * push
+		self.vy = self.vy + (dy / math.max(6, far) + 0.3) * push
+		self.spin = self.spin - (dx > 0 and 1 or -1) * push * 1.6
+	end
+	if state.shake > 2 then
+		self.vx, self.vy = self.vx + (math.random() - 0.5) * 160 * dt, self.vy + (math.random() - 0.4) * 160 * dt
+		self.spin = self.spin + (math.random() - 0.5) * 200 * dt
+	end
+	-- A soft pull home, and enough drag to settle.
+	self.vx, self.vy = self.vx - (self.x * 0.9 + self.vx * 0.7) * dt, self.vy - (self.y * 0.9 + self.vy * 0.7) * dt
+	self.spin = self.spin - (self.angle * 0.4 + self.spin * 0.5) * dt
+	self.x, self.y, self.angle = self.x + self.vx * dt, self.y + self.vy * dt, self.angle + self.spin * dt
+	go.set_position(at)
+	go.set_rotation(vmath.quat_rotation_z(math.rad(self.lean + self.angle + self.turn * math.sin(wave * 0.7))))
+end

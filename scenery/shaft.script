@@ -1,0 +1,142 @@
+-- Everything that rushes past the falling platform. The platform stays still on
+-- the screen, so this moves the whole shaft the other way: walls, docking rings,
+-- pipes in front, wreckage, and streaks of air. It only reads state.fall.
+-- The lamps turn from orange to green as the fall slows down.
+local fall = require("physics.fall")
+local lights = require("game.lights")
+local puzzle = require("data.stop_the_fall")
+local state = require("game.state")
+
+local PIXELS_PER_METRE, DECK = 24, 64
+local WALL_TALL, WALLS = 288, 3                  -- one piece of wall is 12 metres
+local PIECES = { 1, 3, 2, 1, 2, 3 }              -- the order the pieces come in
+local LAMPS = { { 184, 12 }, { 382, 25 }, { 638, 23 }, { 800, 7 } }     -- across the wall, and how far the curve lowers each
+local STREAKS, WRECKS = 14, 5
+local ORANGE, YELLOW, GREEN = vmath.vector3(1.15, 0.5, 0.2), vmath.vector3(1.1, 0.95, 0.35), vmath.vector3(0.3, 1.1, 0.55)
+
+local function wrap(v, low, size) return low + (v - low) % size end
+
+function init(self)
+	self.time, self.colour = 0, vmath.vector3(ORANGE)
+	self.lights, self.wrecks, self.streaks = {}, {}, {}
+	for i = 1, WALLS do
+		for side = 1, 2 do
+			self.lights[#self.lights + 1] = lights.add({ x = side == 1 and 250 or 730, y = 0, height = 46, radius = 210, r = 1, g = 1, b = 1, wall = i })
+		end
+	end
+	self.ring_light = lights.add({ x = 480, y = 0, height = 60, radius = 300, r = 1, g = 1, b = 1, strength = 0.8, steady = true })
+	for i = 1, WRECKS do
+		sprite.play_flipbook("/wreck" .. i .. "#sprite", "wreck" .. i)
+		self.wrecks[i] = { x = i % 2 == 0 and 720 or 235, y = -200 - i * 110, share = 0.25 + i * 0.11, angle = i * 70, spin = (i % 2 * 2 - 1) * (14 + i * 7) }
+	end
+	for i = 1, STREAKS do self.streaks[i] = { x = 170 + math.random() * 620, y = math.random() * 500, share = 1.1 + math.random() * 0.9 } end
+	self.pipes = 0
+end
+
+function final(self)
+	for _, light in ipairs(self.lights) do lights.remove(light) end
+	lights.remove(self.ring_light)
+end
+
+local function lamp_colour(f)                    -- fast is orange, still is green
+	if f.safe then return GREEN end
+	local slow = 1 - math.min(1, math.abs(f.speed) / 6)
+	if f.depth == 0 then slow = 0 end
+	if slow < 0.5 then return vmath.lerp(slow * 2, ORANGE, YELLOW) end
+	return vmath.lerp(slow * 2 - 1, YELLOW, GREEN)
+end
+
+local function place_walls(self, up)
+	local first = math.ceil((up - 338) / WALL_TALL)          -- the highest piece that can still be seen
+	for i = 1, WALLS do
+		local n = first + (i - 1 - first) % WALLS                -- each piece keeps its own turn, so none of them jumps on screen
+		local y = DECK + up - n * WALL_TALL
+		local kind = PIECES[n % #PIECES + 1]
+		local id = "/wall" .. i
+		go.set_position(vmath.vector3(410, y, -0.6), id)
+		if self["kind" .. i] ~= kind then
+			self["kind" .. i] = kind
+			sprite.play_flipbook(id .. "#sprite", "shaft" .. kind)
+		end
+		for k, lamp in ipairs(LAMPS) do
+			for half = 0, 1 do
+				-- A pulse of brightness runs up the shaft, so the lamps look alive.
+				local pulse = 0.62 + 0.38 * math.max(0, math.sin((y + half * 144) / 90 - self.time * 5))
+				if state.fall.safe then pulse = 0.85 + 0.15 * math.sin(self.time * 1.4) end
+				if kind == 2 and (k == 2 or k == 3) then pulse = 0 end           -- torn away with the wall
+				go.set("/lamp" .. i .. "_" .. k .. half .. "#sprite", "tint", vmath.vector4(self.colour.x * pulse, self.colour.y * pulse, self.colour.z * pulse, pulse == 0 and 0 or 1))
+			end
+		end
+		self.lights[i * 2 - 1].y, self.lights[i * 2].y = y, y
+	end
+	for _, light in ipairs(self.lights) do
+		light.r, light.g, light.b, light.strength = self.colour.x, self.colour.y, self.colour.z, 0.85
+	end
+end
+
+local function place_ring(self, f, up)
+	local depth = 0
+	if f.rings then
+		for _, ring in ipairs(f.rings) do
+			if math.abs(ring - f.depth) < math.abs(depth - f.depth) then depth = ring end
+		end
+	end
+	local y = DECK + up - depth * PIXELS_PER_METRE
+	go.set_position(vmath.vector3(480, y, 0), "/ring")
+	msg.post("/pointer", depth > 0 and math.abs(depth - f.depth) < 16 and "enable" or "disable")
+	if depth ~= self.ring_depth then
+		self.ring_depth = depth
+		msg.post("/ruler", depth == 0 and "disable" or "enable")
+		if depth > 0 then msg.post("/jaws", "break") end          -- waiting, wide open
+	end
+	local near = f.steady and f.steady > 0
+	local c, bright = self.colour, near and 1.2 or 0.75 + 0.35 * math.sin(self.time * 9)
+	if f.safe then bright = 1.1 end
+	for i = 1, 6 do go.set("/ring_lamp" .. i .. "#sprite", "tint", vmath.vector4(c.x * bright, c.y * bright, c.z * bright, 1)) end
+	self.ring_light.y, self.ring_light.r, self.ring_light.g, self.ring_light.b = y - 10, c.x * bright, c.y * bright, c.z * bright
+	local last = f.rings and f.rings[#f.rings] + puzzle.shaft.below or 9999
+	go.set_position(vmath.vector3(410, DECK + up - last * PIXELS_PER_METRE - 190, -0.4), "/shaft_end")
+end
+
+function update(self, dt)
+	local f = state.fall
+	if not f then return end
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	local up = f.depth * PIXELS_PER_METRE         -- how far the shaft has slid up
+	self.colour = self.colour + (lamp_colour(f) - self.colour) * math.min(1, dt * 4)
+	place_walls(self, up)
+	place_ring(self, f, up)
+	go.set_position(vmath.vector3(160, 100 + up, -0.3), "/gallery")
+	go.set_position(vmath.vector3(188, 64 + up, -0.07), "/radio")        -- it stands on the gallery
+	go.set_position(vmath.vector3(0, math.min(300, f.depth * 1.4), 0), "/city")
+
+	local rush = f.speed * PIXELS_PER_METRE * dt
+	self.pipes = self.pipes + rush * 1.7
+	local shown = math.min(1, f.depth / 6)        -- they come in from the sides once it falls
+	for i = 0, 3 do
+		local right = i >= 2
+		local x = right and 806 - 22 * shown + (1 - shown) * 60 or 154 + 22 * shown - (1 - shown) * 260
+		go.set_position(vmath.vector3(x, wrap(self.pipes + i % 2 * 380, -400, 760), 0.6), "/near_pipe" .. i + 1)
+	end
+	for i, w in ipairs(self.wrecks) do
+		w.y = w.y + rush * w.share + math.sin(self.time * 0.7 + i) * 3 * dt
+		if f.depth == 0 then w.y = -200 - i * 110 end                     -- out of sight until the fall begins
+		if w.y > 300 or (rush < 0 and w.y < -260) then
+			w.y = w.y > 300 and -255 or 295
+			w.x = math.random() < 0.5 and 190 + math.random() * 90 or 690 + math.random() * 80
+		end
+		w.angle = w.angle + w.spin * dt * math.min(1, math.abs(f.speed) / 6 + 0.12)
+		go.set_position(vmath.vector3(w.x + math.sin(self.time * 0.5 + i * 2) * 8, w.y, -0.35), "/wreck" .. i)
+		go.set_rotation(vmath.quat_rotation_z(math.rad(w.angle)), "/wreck" .. i)
+	end
+	local fast = math.min(1.6, math.abs(f.speed) / 6)
+	for i, s in ipairs(self.streaks) do
+		s.y = s.y + rush * s.share * 1.6
+		if s.y > 260 or s.y < -240 then s.x, s.y = 165 + math.random() * 630, wrap(s.y, -240, 500) end
+		go.set_position(vmath.vector3(s.x, s.y, 0.37), "/streak" .. i)
+		go.set("/streak" .. i, "scale.y", 0.1 + fast * 0.7)
+		local k = math.max(0, fast - 0.25) * 0.3
+		go.set("/streak" .. i .. "#sprite", "tint", vmath.vector4(k, k, k, 1))
+	end
+end

@@ -1,0 +1,30 @@
+-- A light in the room. It joins the list in game/lights.lua, and the renderer
+-- does the rest. A flickering light dips now and then, like a loose wire.
+local lights = require("game.lights")
+
+go.property("colour", vmath.vector3(1, 0.8, 0.6))   -- may go above 1
+go.property("strength", 1)
+go.property("height", 40)      -- how far in front of the wall
+go.property("radius", 150)
+go.property("flicker", 0)      -- 0 is steady, 1 is badly broken
+go.property("pulse", 0)        -- slow breathing, from 0 to 1
+go.property("steady", false)   -- true: stays on when the city's power dips
+
+function init(self)
+	local at, c = go.get_world_position(), self.colour
+	self.light = lights.add({ x = at.x, y = at.y, height = self.height, radius = self.radius,
+		r = c.x, g = c.y, b = c.z, steady = self.steady })
+	self.time, self.wait, self.dip = at.x, 0, 1
+end
+
+function final(self) lights.remove(self.light) end
+
+function update(self, dt)
+	self.time, self.wait = self.time + dt, self.wait - dt
+	if self.flicker > 0 and self.wait <= 0 then
+		local broken = math.random() < 0.3
+		self.dip = broken and 1 - self.flicker * math.random() or 1
+		self.wait = broken and 0.05 or 0.3 + math.random() * 2.5
+	end
+	self.light.strength = self.strength * self.dip * (1 - self.pulse * (0.5 + 0.5 * math.sin(self.time * 1.6)))
+end

@@ -1,0 +1,54 @@
+-- The cleaning robot: rolls about sweeping, stops to look at the player, and
+-- jumps when the city shakes. Its decisions are in game/robot.lua.
+local looks = require("data.looks")
+local robot = require("game.robot")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+local view = require("game.view")
+
+go.property("left", 0)
+go.property("right", 100)
+go.property("room", hash("wake"))
+
+local PICTURES = { roll = hash("bot_roll"), think = hash("bot_think"), watch = hash("bot_watch"), shock = hash("bot_shock") }
+
+function init(self)
+	self.home, self.dust = go.get_position(), 0
+	self.bot = robot.new(self.left, self.right, self.home.x)
+	self.thing = use.add({ x = self.home.x, y = self.home.y, rank = 0, words = function() return "Watch the robot" end })
+end
+
+function final(self) use.remove(self.thing) end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	local bot, player = self.bot, go.get_position("/player")
+	local was = bot.mood
+	local noticed = robot.step(bot, dt, player.x, player.y - self.home.y, state.shake > 1.5)
+	if math.abs(bot.x - view.x) < 330 then
+		if noticed then sound.play("chirp", 0.3, 0.95 + math.random() * 0.15) end
+		if bot.mood == "shock" and was ~= "shock" then sound.play("chirp", 0.35, 1.5) end
+	end
+	if bot.mood ~= self.shown then
+		self.shown = bot.mood
+		sprite.play_flipbook("#sprite", PICTURES[bot.mood])
+	end
+	sprite.set_hflip("#sprite", bot.way < 0)
+	go.set("#sprite", "facing", vmath.vector4(bot.way, 0, 0, 0))
+	local hop = bot.mood == "shock" and math.abs(math.sin(bot.time * 14)) * 5 * math.max(0, bot.time) or 0
+	go.set_position(vmath.vector3(bot.x, self.home.y + hop, self.home.z))
+	self.thing.x = bot.x
+	self.dust = self.dust + (bot.mood == "roll" and dt or 0)
+	if self.dust > 0.7 then
+		self.dust = 0
+		msg.post("/effects", "burst", { kind = "dust", x = bot.x + bot.way * 13, y = self.home.y + 2, count = 1 })
+	end
+end
+
+function on_message(self, message_id)
+	if message_id ~= hash("use") then return end
+	for name, lines in pairs(looks.robots) do
+		if hash(name) == self.room then msg.post("main:/screens#hud", "bark", { lines = lines }) end
+	end
+end

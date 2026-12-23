@@ -1,0 +1,53 @@
+-- A bird that sits and pecks. It flies off when someone comes close or the
+-- city shakes, and comes back once it is quiet.
+local sound = require("game.sound")
+local state = require("game.state")
+
+local SHY, FAR = 58, 260                         -- how close is too close, and how far is safe
+
+function init(self)
+	self.home, self.wait = go.get_position(), 0
+	self.way = math.random() < 0.5 and 1 or -1
+	sprite.set_hflip("#sprite", self.way < 0)
+	go.set("#sprite", "facing", vmath.vector4(self.way, 0, 0, 0))
+	sprite.play_flipbook("#sprite", hash("perch"), nil, { offset = math.random(), playback_rate = 0.8 + math.random() * 0.4 })
+end
+
+local function fly(self, away)
+	self.flying, self.way = 0, away
+	self.vx, self.vy = away * (60 + math.random() * 40), 40 + math.random() * 30
+	sprite.set_hflip("#sprite", away < 0)
+	go.set("#sprite", "facing", vmath.vector4(away, 0, 0, 0))
+	sprite.play_flipbook("#sprite", hash("bird"))
+	sound.play("flutter", 0.22, 0.9 + math.random() * 0.3)
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	local player = go.get_position("/player")
+	local gap = vmath.length(vmath.vector3(player.x - self.home.x, player.y - self.home.y, 0))
+	if self.flying then
+		self.flying = self.flying + dt
+		local at = go.get_position()
+		at.x, at.y = at.x + self.vx * dt, at.y + (self.vy + math.sin(self.flying * 9) * 14) * dt
+		go.set_position(at)
+		if self.flying > 6 then
+			self.flying, self.gone = nil, 12 + math.random() * 10
+			msg.post("#sprite", "disable")
+		end
+	elseif self.gone then
+		self.gone = self.gone - dt
+		if self.gone <= 0 and gap > FAR then
+			self.gone = nil
+			go.set_position(self.home)
+			msg.post("#sprite", "enable")
+			sprite.play_flipbook("#sprite", hash("perch"))
+		end
+	elseif gap < SHY or state.shake > 1.5 then
+		self.wait = self.wait + dt                   -- not all at the same instant
+		if self.wait > math.abs(self.home.x % 7) * 0.03 then
+			self.wait = 0
+			fly(self, player.x > self.home.x and -1 or 1)
+		end
+	end
+end

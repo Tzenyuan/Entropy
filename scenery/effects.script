@@ -1,0 +1,74 @@
+-- Sparks, dust and falling rubble. Send "burst" to throw some, and it also
+-- keeps a few specks of dust drifting up through the room's light.
+local view = require("game.view")
+
+local KINDS = {
+	sparks = { image = "spark", size = 0.5, life = 0.7, speed = 150, up = 60, gravity = 420, colours = { { 1, 0.85, 0.5 }, { 1, 0.55, 0.2 } } },
+	dust = { image = "puff", size = 0.6, grow = 1.4, life = 1.1, speed = 30, up = 16, gravity = -8, colours = { { 0.35, 0.33, 0.5 }, { 0.25, 0.25, 0.42 } } },
+	scuff = { image = "puff", size = 0.28, grow = 1.6, life = 0.5, speed = 20, up = 12, gravity = 0, colours = { { 0.26, 0.24, 0.4 } } },
+	gold = { image = "spark", size = 0.6, life = 1.5, speed = 90, up = 90, gravity = 60, colours = { { 1, 0.85, 0.45 }, { 0.5, 1, 0.9 } } },
+	steam = { image = "puff", size = 0.5, grow = 2, life = 1.8, speed = 10, up = 42, gravity = -10, colours = { { 0.3, 0.33, 0.5 } } },
+	rubble = { image = "debris", size = 0.4, life = 2, speed = 24, up = 0, gravity = 500, spin = 6, solid = true, colours = { { 0.55, 0.55, 0.75 } } },
+}
+local SPECKS, MOST = 46, 150
+
+local function make(self, solid)
+	return factory.create(solid and "#rubble" or "#bit", vmath.vector3(0, -500, 0))
+end
+
+function init(self)
+	view.effects = msg.url()                      -- so the HUD, which lives outside the room, can find us
+	self.bits, self.count, self.specks, self.time = {}, 0, {}, 0
+	for i = 1, SPECKS do
+		local id = make(self)
+		sprite.play_flipbook(msg.url(nil, id, "sprite"), "spark")
+		local k = 0.12 + math.random() * 0.4
+		go.set(msg.url(nil, id, "sprite"), "tint", vmath.vector4(0.8 * k, 0.75 * k, k, 1))
+		local size = math.random() < 0.75 and 0.25 or 0.5
+		go.set_scale(size, id)
+		self.specks[i] = { id = id, x = math.random() * 700, y = math.random() * 400, speed = 4 + math.random() * 14 }
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("burst") then return end
+	local kind = KINDS[message.kind]
+	for _ = 1, message.count or 6 do
+		if self.count >= MOST then return end
+		local id = make(self, kind.solid)
+		local c = kind.colours[math.random(#kind.colours)]
+		if not kind.solid then sprite.play_flipbook(msg.url(nil, id, "sprite"), kind.image) end
+		local angle, speed = math.random() * 2 * math.pi, kind.speed * (0.3 + math.random() * 0.7)
+		self.bits[id] = { kind = kind, colour = c, time = 0, life = kind.life * (0.6 + math.random() * 0.6),
+			x = message.x + (math.random() - 0.5) * (message.wide or 8), y = message.y,
+			vx = math.cos(angle) * speed, vy = math.sin(angle) * speed * 0.6 + kind.up * (0.5 + math.random()),
+			angle = math.random() * 6, spin = (math.random() - 0.5) * (kind.spin or 0) }
+		self.count = self.count + 1
+	end
+end
+
+function late_update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	for id, b in pairs(self.bits) do
+		b.time = b.time + dt
+		if b.time > b.life then
+			go.delete(id)
+			self.bits[id], self.count = nil, self.count - 1
+		else
+			local kind, left = b.kind, 1 - b.time / b.life
+			b.vy = b.vy - kind.gravity * dt
+			b.x, b.y, b.angle = b.x + b.vx * dt, b.y + b.vy * dt, b.angle + b.spin * dt
+			go.set_position(vmath.vector3(b.x, b.y, 0.35), id)
+			go.set_scale(kind.size * (1 + (kind.grow or 0) * (1 - left)), id)
+			if b.spin ~= 0 then go.set_rotation(vmath.quat_rotation_z(b.angle), id) end
+			local k = kind.solid and 1 or left
+			if not kind.solid then go.set(msg.url(nil, id, "sprite"), "tint", vmath.vector4(b.colour[1] * k, b.colour[2] * k, b.colour[3] * k, 1)) end
+		end
+	end
+	-- Specks wrap round the view, so there is always dust near the player.
+	local left, low = view.x - 350, view.y - 200
+	for _, s in ipairs(self.specks) do
+		s.y = s.y + s.speed * dt
+		go.set_position(vmath.vector3(left + (s.x + math.sin(s.y / 26) * 5 - left) % 700, low + (s.y - low) % 400, 0.36), s.id)
+	end
+end

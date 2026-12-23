@@ -1,0 +1,11 @@
+-- NOVA's eye follows the player, and widens when they come near.
+function init(self) self.home = go.get_position() end
+
+function update(self, dt)
+	local to_player = go.get_position("/player") + vmath.vector3(0, 36, 0) - self.home
+	to_player.z = 0
+	local distance = vmath.length(to_player)
+	local look = distance > 1 and to_player * (math.min(distance / 25, 11) / distance) or to_player
+	local here = go.get_position()
+	go.set_position(here + (self.home + look - here) * math.min(1, dt * 5))
+end

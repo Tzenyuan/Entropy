@@ -1,0 +1,21 @@
+-- Makes an object hang in the air and drift gently, as if gravity forgot it.
+go.property("image", hash("crate"))
+go.property("height", 4)       -- how far it drifts up and down, in pixels
+go.property("seconds", 5)      -- time for one full drift
+go.property("sway", 0)         -- sideways drift, in pixels
+go.property("turn", 0)         -- gentle tilt, in degrees
+
+function init(self)
+	sprite.play_flipbook("#sprite", self.image)
+	self.home = go.get_position()
+	self.time = self.home.x * 0.7  -- different places start at different moments
+end
+
+function update(self, dt)
+	self.time = self.time + dt
+	local angle = self.time * 2 * math.pi / self.seconds
+	local x = self.home.x + math.sin(angle * 0.6) * self.sway
+	local y = self.home.y + math.sin(angle) * self.height
+	go.set_position(vmath.vector3(x, y, self.home.z))
+	if self.turn > 0 then go.set_rotation(vmath.quat_rotation_z(math.rad(self.turn) * math.sin(angle * 0.7))) end
+end
