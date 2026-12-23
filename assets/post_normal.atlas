@@ -1,0 +1,11 @@
+images { image: "/assets/normal/parcel2.png" }
+images { image: "/assets/normal/parcel5.png" }
+images { image: "/assets/normal/tray.png" }
+images { image: "/assets/normal/tray_flap.png" }
+images { image: "/assets/normal/roll_shutter.png" }
+images { image: "/assets/normal/shutter_box.png" }
+images { image: "/assets/normal/capsule.png" }
+images { image: "/assets/normal/letter1.png" }
+images { image: "/assets/normal/letter2.png" }
+images { image: "/assets/normal/letter3.png" }
+extrude_borders: 2

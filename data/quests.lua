@@ -21,4 +21,8 @@ return {
 	{ text = "Turn the first flywheel", done = { "seen", "yard_gate" } },
 	{ text = "Turn the second flywheel", done = { "solved", "the_flywheel" } },
 	{ text = "Go on to the post office", done = { "seen", "post_room" } },
+	{ text = "Find something that can throw a parcel", done = { "seen", "launcher" } },
+	{ text = "Send the first parcel up", done = { "seen", "post_gate" } },
+	{ text = "Send the second parcel up", done = { "solved", "the_spring_lift" } },
+	{ text = "Go on to the energy centre", done = { "seen", "centre_room" } },
 }

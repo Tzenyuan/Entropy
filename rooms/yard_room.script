@@ -9,6 +9,7 @@ function init(self)
 		place = "The Flywheel Yard", flag = "yard_room", solved = "the_flywheel", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.36, 0.27, 0.42, 1),
 		doors = {
 			{ x = 47, words = function() return "Go back to Hill Street" end, to = { room = "hill", x = 1720 } },
+			{ x = 1600, words = function() return "Go to the post office" end, to = { room = "post", x = 60 } },
 		},
 	})
 	if not state.seen.yard_room then timer.delay(0.8, false, function() sound.play("static", 0.5) end) end

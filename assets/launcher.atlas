@@ -1,0 +1,9 @@
+images { image: "/assets/art/launcher.png" }
+images { image: "/assets/art/launcher_found.png" }
+images { image: "/assets/art/socket.png" }
+images { image: "/assets/art/spring_coil.png" }
+images { image: "/assets/art/spring_foot.png" }
+images { image: "/assets/art/spring_plate.png" }
+images { image: "/assets/art/force_dial.png" }
+images { image: "/assets/art/force_hand.png" }
+extrude_borders: 2

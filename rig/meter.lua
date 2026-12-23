@@ -17,8 +17,8 @@ end
 function M.show(x, y, parts, words)
 	local total, at = 0, x - LONG / 2
 	for _, part in ipairs(parts) do total = total + part[2] end
-	box("/meter_back", x - LONG / 2 - 1.5, y, LONG + 3, THICK + 3, 0.29)
-	go.set("/meter_back#sprite", "tint", vmath.vector4(0.07, 0.05, 0.16, 1))
+	box("/meter_back", x - LONG / 2 - 5, y + 7, LONG + 10, 48, 0.29)            -- a dark card, so the words are easy to read
+	go.set("/meter_back#sprite", "tint", vmath.vector4(0.05, 0.035, 0.12, 0.8))
 	for i = 1, 3 do
 		local part = parts[i]
 		local w = part and total > 0 and LONG * part[2] / total or 0
@@ -26,7 +26,7 @@ function M.show(x, y, parts, words)
 		if part then go.set("/meter" .. i .. "#sprite", "tint", KINDS[part[1]][2]) end
 		label.set_text("/meter_kind" .. i .. "#label", part and w > 17 and KINDS[part[1]][1] or "")
 		if part then go.set("/meter_kind" .. i .. "#label", "color", KINDS[part[1]][2]) end
-		go.set_position(vmath.vector3(at + w / 2, y + 10, 0.31), "/meter_kind" .. i)
+		go.set_position(vmath.vector3(math.max(x - LONG / 2 + 17, math.min(x + LONG / 2 - 17, at + w / 2)), y + 10, 0.31), "/meter_kind" .. i)
 		at = at + w
 	end
 	go.set_position(vmath.vector3(x, y, 0.31), "/meter_words")

@@ -129,7 +129,18 @@ return {
 			nova("I have listed it as essential equipment."),
 		} },
 	},
+	post = {
+		{ x = 262, y = 64, words = "Look at the letters", lines = {
+			you("Hundreds of letters, and nobody to read them."),
+			nova("I have read them. Most people were asking about the weather."),
+		} },
+		{ x = 960, y = 64, words = "Look at the postcards", lines = {
+			you("\"Wish you were here.\" It's a picture of here."),
+			nova("The shop did not sell any others."),
+		} },
+	},
 	robots = {
+		post = { you("It's sorting the dust by size."), nova("Standards must be kept.") },
 		yard = { you("It's polishing the bolts."), nova("There are nine thousand. It has favourites.") },
 		hill = { you("It's sweeping uphill."), nova("The dust always comes back down. It calls this job security.") },
 		street = { you("It's sweeping up newspapers."), nova("They all have the same date. It finds that tidy.") },
