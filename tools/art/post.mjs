@@ -10,7 +10,7 @@ const LATCH = 112, METRE = 24;                                                 /
 const WOOD = R.wood;
 
 // An opening onto the sky, with thin old glass in it.
-function hole(c, x, y, w, h, inside = () => true) {
+export function hole(c, x, y, w, h, inside = () => true) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (inside(i, j)) { const k = (y + j) * c.w + x + i; c.a[k] = c.z[k] = c.glow[k] = 0; const s = (i + j * 0.6) % 70; c.dot(x + i, y + j, hex("ffcf9a"), 2, 0, s < 12 ? 0.26 : s > 20 && s < 24 ? 0.2 : 0.1); }
 }
 function bigWindow(c, x, y, w, h) {                                            // round-topped, in an iron frame

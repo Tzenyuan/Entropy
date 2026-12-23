@@ -25,4 +25,7 @@ return {
 	{ text = "Send the first parcel up", done = { "seen", "post_gate" } },
 	{ text = "Send the second parcel up", done = { "solved", "the_spring_lift" } },
 	{ text = "Go on to the energy centre", done = { "seen", "centre_room" } },
+	{ text = "Fill the first receiver", done = { "seen", "centre_gate" } },
+	{ text = "Fill the second receiver", done = { "solved", "the_rough_track" } },
+	{ text = "Go on to the Energy Core", done = { "seen", "energy_room" } },
 }

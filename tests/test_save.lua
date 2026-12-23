@@ -135,6 +135,10 @@ over.the_flywheel = true
 check("the post office: first shutter down", back_at("post", 1000, { launcher = true }, over) == 60)
 check("the post office: first shutter up", back_at("post", 1000, { post_gate = true }, over) == 1000)
 check("the post office: second shutter down", back_at("post", 1500, { post_gate = true }, over) == 60)
+over.the_spring_lift = true
+check("the energy centre: gate shut", back_at("centre", 1450, { centre_gate = true }, over) == 60)
+over.the_rough_track = true
+check("the energy centre: gate open", back_at("centre", 1450, { centre_gate = true }, over) == 1450)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()
 	s.tries = { hill = { { key = "5_20", "5 M", "20 KG", "10.0 M/S" } } }

@@ -1,0 +1,54 @@
+-- The rough rails, a metre at a time. Where a cart has rubbed, the rail glows
+-- with the heat it kept, and the frost on it melts. Both fade back slowly.
+-- Send "rub" with where the cart is.
+local state = require("game.state")
+local puzzle = require("data.the_rough_track")
+local HOT, FREEZE = 5, 45                        -- seconds for the glow to fade, and for the frost to come back
+local RAIL = 80
+
+function init(self)
+	self.parts = {}
+	for _, track in ipairs({ { x = 264, metres = 15 }, { x = 814, metres = 30, big = true } }) do
+		for m = 1, track.metres do
+			local x = track.x + (m - 0.5) * puzzle.scale + (m == 1 and 8 or 0)
+			local part = { x = x, hot = 0, melt = 0, bare = m == 1, warm = track.big and state.solved.the_rough_track and m >= 5 and m <= 10 and 0.45 or 0 }
+			part.glow = factory.create("#hot", vmath.vector3(x, RAIL + 1, -0.23))
+			if not part.bare then
+				part.ice = factory.create("#ice", vmath.vector3(x, RAIL, -0.24))
+				sprite.play_flipbook(msg.url(nil, part.ice, "sprite"), "rail_ice" .. m % 3 + 1)
+			end
+			self.parts[#self.parts + 1] = part
+		end
+	end
+	self.time = 0
+end
+
+function update(self, dt)
+	self.time = self.time + dt
+	for i, p in ipairs(self.parts) do
+		p.hot, p.melt = p.hot * math.exp(-dt / HOT), p.melt * math.exp(-dt / FREEZE)
+		local glow = math.max(p.hot, p.warm) * (0.92 + 0.08 * math.sin(self.time * 6 + i))
+		local ice = 1 - math.min(1, math.max(p.melt * 1.3, p.warm * 3))
+		if math.abs(glow - (p.shown or -1)) > 0.004 then
+			p.shown = glow
+			go.set(msg.url(nil, p.glow, "sprite"), "tint", vmath.vector4(glow, glow, glow, 1))
+		end
+		if p.ice and math.abs(ice - (p.iced or -1)) > 0.004 then
+			p.iced = ice
+			go.set(msg.url(nil, p.ice, "sprite"), "tint", vmath.vector4(ice, ice, ice, ice))
+		end
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("rub") then
+		for _, p in ipairs(self.parts) do
+			if p.x > message.from - 8 and p.x <= message.to + 2 then
+				if p.melt < 0.3 and not p.bare then msg.post("/effects", "burst", { kind = "steam", x = p.x, y = RAIL + 4, count = 1, wide = 12 }) end
+				p.hot, p.melt = 1, 1
+			end
+		end
+	elseif message_id == hash("stay_warm") then     -- somebody has found the warm part
+		for _, p in ipairs(self.parts) do if math.abs(p.x - message.x) < 46 then p.warm = 0.45 end end
+	end
+end

@@ -1,0 +1,11 @@
+images { image: "/assets/art/trolley.png" }
+images { image: "/assets/art/rail_ice1.png" }
+images { image: "/assets/art/rail_ice2.png" }
+images { image: "/assets/art/rail_ice3.png" }
+images { image: "/assets/art/jar.png" }
+images { image: "/assets/art/catcher.png" }
+images { image: "/assets/art/stopper.png" }
+images { image: "/assets/art/cat1.png" }
+images { image: "/assets/art/cat2.png" }
+images { image: "/assets/art/cat3.png" }
+extrude_borders: 2
