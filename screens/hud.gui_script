@@ -1,0 +1,328 @@
+-- Everything shown over the game world: who is talking, which key to press,
+-- and short announcements. It stays out of the way when nothing is happening.
+local kit = require("screens.kit")
+local sound = require("game.sound")
+local state = require("game.state")
+local view = require("game.view")
+local quest = require("game.quest")
+local pages = require("game.pages")
+
+local TYPE_SPEED = 46                             -- letters each second
+local FACES = { NOVA = { "ui_nova", "blip_nova", kit.CYAN }, You = { "ui_you", "blip_you", kit.PINK },
+	["Dr Cole"] = { "ui_cole", "blip_echo", kit.colour("a5f3ff") }, ["Aether Radio"] = { "ui_radio", "old_voice", kit.GOLD },
+	Message = { "ui_message", "static_blip", kit.SOFT } }
+local LETTER = "[%z\1-\127\194-\244][\128-\191]*" -- one letter, even a special one like "²"
+
+local function fade(node, to, seconds, delay, done)
+	gui.animate(node, "color.w", to, gui.EASING_INOUTQUAD, seconds, delay or 0, done)
+end
+
+-- The big box is for conversations, and waits for the player. The small one
+-- is for remarks while playing, and goes away by itself.
+local function speech_box(x, y, w, h, face, text_y)
+	local b = { root = kit.root(), width = w - face - 64, x = x + face + 34, y = y + text_y }
+	gui.set_position(b.root, vmath.vector3(0, 0, 0))
+	kit.frame(b.root, x, y, w, h)
+	b.face = kit.image(b.root, x + 14, y + 10, "ui_nova", face, face)
+	b.name = kit.text(b.root, b.x, b.y, "", "pixel")
+	b.words = kit.text(b.root, b.x, b.y - 30, "", "pixel")
+	gui.set_leading(b.words, 1.3)
+	gui.set_enabled(b.root, false)
+	return b
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	gui.set_render_order(5)
+	self.big = speech_box(190, 34, 900, 172, 148, 140)
+	kit.key(self.big.root, 996, 46, "Space")
+	self.short, self.tall = speech_box(588, 584, 660, 104, 84, 84), speech_box(588, 556, 660, 132, 100, 112)
+	self.small = self.short                          -- a remark of three lines uses the taller one
+
+	self.prompt = kit.root()
+	self.prompt_words = ""
+	self.keys = kit.root()
+	self.toast = kit.root()
+	kit.frame(self.toast, 420, 560, 440, 92)
+	self.toast_title = kit.text(self.toast, 446, 632, "", "pixel", kit.GOLD)
+	self.toast_words = kit.text(self.toast, 446, 600, "", "pixel")
+	gui.set_color(self.toast, vmath.vector4(1, 1, 1, 0))
+	self.place = kit.text(kit.root(), 48, 104, "", "title")
+	gui.set_color(self.place, vmath.vector4(1, 1, 1, 0))
+
+	self.cover = kit.box(kit.root(), -640, -360, 2560, 1440, vmath.vector4(0.02, 0.02, 0.05, 1))
+	self.queue, self.barks, self.free = {}, {}, 0
+
+	self.goal = kit.root()
+	self.goal_back = kit.box(self.goal, 36, 660, 100, 38, vmath.vector4(0.02, 0.03, 0.09, 0.55))      -- readable over anything
+	local point = kit.box(self.goal, 54, 675, 9, 9, kit.WHITE)
+	gui.set_pivot(point, gui.PIVOT_CENTER)
+	gui.set_rotation(point, vmath.vector3(0, 0, 45))
+	self.goal_words = kit.text(self.goal, 74, 682, "")
+	gui.set_color(self.goal, vmath.vector4(1, 1, 1, 0))
+end
+
+-- ---------------------------------------------------------------- talking
+
+local function show_line(self, box, line)
+	local face = FACES[line.who]
+	box.line = { typed = 0, voice = face[2], letters = {}, wait = 0 }
+	if not box.shown then                                -- it slides in, but not between two lines
+		gui.set_position(box.root, vmath.vector3(0, gui.get_position(box.root).y + 14, 0))
+		gui.animate(box.root, "position.y", gui.get_position(box.root).y - 14, gui.EASING_OUTCUBIC, 0.22)
+	end
+	box.shown = true
+	for letter in kit.wrap(line.text, box.width):gmatch(LETTER) do table.insert(box.line.letters, letter) end
+	gui.play_flipbook(box.face, face[1])
+	gui.set_text(box.name, line.who)
+	gui.set_color(box.name, face[3])
+	gui.set_text(box.words, "")
+	gui.set_enabled(box.root, true)
+end
+
+local function hide(box)
+	box.line, box.shown = nil, false
+	gui.cancel_animations(box.root, "position.y")
+	gui.set_position(box.root, vmath.vector3(0, box.rest or 0, 0))
+	gui.set_enabled(box.root, false)
+end
+
+local function type_letters(box, dt)
+	local line = box.line
+	local before = math.floor(line.typed)
+	line.typed = math.min(#line.letters, line.typed + TYPE_SPEED * dt)
+	local now = math.floor(line.typed)
+	if now ~= before then
+		gui.set_text(box.words, table.concat(line.letters, "", 1, now))
+		if math.floor(now / 3) ~= math.floor(before / 3) then sound.play(line.voice, 0.12, 0.92 + math.random() * 0.16) end
+	end
+	return now >= #line.letters
+end
+
+local function next_big(self)
+	local line = table.remove(self.queue, 1)
+	if line then
+		state.busy = true
+		return show_line(self, self.big, line)
+	end
+	hide(self.big)
+	timer.delay(0.05, false, function() state.busy = state.scene or false end)    -- so this key press isn't also a jump
+	if self.done then msg.post(self.done, "talked") end
+	self.done = nil
+end
+
+local function next_small(self)
+	local line = table.remove(self.barks, 1)
+	local was, box = self.small, self.small
+	if line then
+		local _, breaks = kit.wrap(line.text, self.short.width):gsub("\n", "")
+		box = breaks > 1 and self.tall or self.short
+	end
+	if box ~= was or not line then hide(was) end
+	self.small = box
+	if line then show_line(self, box, line) end
+end
+
+-- A black screen and one strange message, before anything else.
+local function begin_opening(self)
+	self.message = { typed = 0, words = "The laws were never yours to control." }
+	self.message_node = kit.text(kit.root(), 640 - kit.width(self.message.words) / 2, 374, "", "pixel", kit.SOFT)
+	sound.play("rumble", 0.5, 0.7)
+end
+
+local function end_opening(self)
+	self.message = nil
+	local node = self.message_node
+	fade(node, 0, 0.8, 0, function() gui.delete_node(node) end)
+	fade(self.cover, 0, 1.6, 0.6)
+	self.started, state.opening = true, false
+end
+
+-- The current goal, at the top left. It appears when it changes, or with Tab,
+-- and fades so it doesn't sit on the view.
+local function show_goal(self)
+	if not self.goal_now then return end
+	gui.set_text(self.goal_words, self.goal_now)
+	gui.set_size(self.goal_back, vmath.vector3(56 + kit.width(self.goal_now), 38, 0))
+	gui.cancel_animations(self.goal, "color.w")
+	gui.cancel_animations(self.goal, "position.x")
+	gui.set_position(self.goal, vmath.vector3(-24, 0, 0))
+	gui.animate(self.goal, "position.x", 0, gui.EASING_OUTCUBIC, 0.4)
+	fade(self.goal, 1, 0.3, 0, function() fade(self.goal, 0, 1, 5) end)
+end
+
+local function watch_goal(self)
+	local now = quest.current(state)
+	if now == self.goal_now then return end
+	self.goal_now = now
+	if not now then return end
+	show_goal(self)
+	sound.play("chime", 0.16, 0.8)
+end
+
+-- Nothing from the last game may still be on screen in the menu.
+local function clear(self)
+	self.queue, self.barks, self.done, self.teaching, self.goal_now = {}, {}, nil, nil, nil
+	for _, box in ipairs({ self.big, self.short, self.tall }) do hide(box) end
+	for _, node in ipairs({ self.goal, self.toast, self.place }) do
+		gui.cancel_animations(node, "color.w")
+		gui.set_color(node, vmath.vector4(1, 1, 1, 0))
+	end
+end
+
+-- ---------------------------------------------------------------- prompts
+
+local function show_prompt(self, words)
+	if words == self.prompt_words then return end
+	self.prompt_words = words
+	gui.delete_node(self.prompt)
+	self.prompt = kit.root()
+	if words == "" then return end
+	local w = 46 + kit.width(words)
+	kit.box(self.prompt, -w / 2 - 8, -6, w + 18, 42, vmath.vector4(0.02, 0.03, 0.09, 0.62))   -- readable over anything
+	kit.key(self.prompt, -w / 2, 0, "E")
+	kit.text(self.prompt, -w / 2 + 38, 22, words)
+	gui.set_scale(self.prompt, vmath.vector3(0.7, 0.7, 1))
+	gui.animate(self.prompt, "scale", vmath.vector3(1, 1, 1), gui.EASING_OUTBACK, 0.18)
+end
+
+-- A row of keys along the bottom, for while the player holds a wheel.
+local function show_keys(self, rows)
+	gui.delete_node(self.keys)
+	self.keys = kit.root()
+	local x = 0
+	for _, row in ipairs(rows) do
+		for i, name in ipairs(row) do
+			if i < #row then x = x + kit.key(self.keys, x, 28, name) + 6
+			else
+				kit.text(self.keys, x + 4, 50, name)
+				x = x + kit.width(name) + 38
+			end
+		end
+	end
+	gui.set_position(self.keys, vmath.vector3(640 - (x - 38) / 2, 0, 0))
+end
+
+-- Points float up from the player as they are earned. Solving a puzzle earns
+-- the most, and gets a shower of gold.
+local function show_reward(self, points)
+	local x, y = (state.place.x - view.x) * 2 * view.zoom + 640, (state.place.y + 70 - view.y) * 2 * view.zoom + 360
+	if state.seat then x, y = (state.seat.x - view.x) * 2 * view.zoom + 640, (state.seat.y + 70 - view.y) * 2 * view.zoom + 360 end
+	x, y = math.max(120, math.min(1160, x)), math.max(120, math.min(470, y))
+	local words = "+" .. points .. " XP"
+	local node = kit.root()
+	kit.text(node, -kit.width(words, points >= 50 and "title" or "pixel") / 2, 0, words, points >= 50 and "title" or "pixel", kit.GOLD)
+	gui.set_position(node, vmath.vector3(x, y, 0))
+	gui.set_scale(node, vmath.vector3(0.5, 0.5, 1))
+	gui.animate(node, "scale", vmath.vector3(1, 1, 1), gui.EASING_OUTBACK, 0.3)
+	gui.animate(node, "position.y", y + 58, gui.EASING_OUTCUBIC, 1.8)
+	fade(node, 0, 0.6, 1.2, function() gui.delete_node(node) end)
+	sound.play("sparkle", points >= 50 and 0.6 or 0.25, points >= 50 and 1 or 1.2)
+	if points >= 50 and view.effects then msg.post(view.effects, "burst", { kind = "gold", x = (x - 640) / 2 / view.zoom + view.x, y = (y - 500) / 2 / view.zoom + view.y, count = 26, wide = 46 }) end
+end
+
+function update(self, dt)
+	if state.menu or not self.xp or state.xp < self.xp then self.xp = state.xp end
+	if state.xp > self.xp and not self.big.line then show_reward(self, state.xp - self.xp) self.xp = state.xp end
+	if self.message then
+		local m = self.message
+		local before = math.floor(m.typed)
+		m.typed = m.typed + dt * 15
+		gui.set_text(self.message_node, m.words:sub(1, math.floor(m.typed)))
+		if math.floor(m.typed) > before and m.typed < #m.words then sound.play("click", 0.12, 0.7) end
+		if m.typed > #m.words + 24 then end_opening(self) end
+	end
+	if self.big.line and type_letters(self.big, dt) and self.cut and #self.queue == 0 then
+		self.cut = nil
+		next_big(self)                              -- someone is cut off in the middle of a word
+	end
+	if self.small.line and not self.big.line and type_letters(self.small, dt) then
+		self.small.line.wait = self.small.line.wait + dt
+		if self.small.line.wait > 1.4 + #self.small.line.letters * 0.035 then next_small(self) end
+	end
+	if not state.seen.controls and self.started and not state.busy and not state.asleep then
+		state.seen.controls = true
+		self.teaching = 5
+		show_keys(self, { { "A", "D", "Move" }, { "Space", "Jump" }, { "Tab", "Goal" } })
+	elseif self.teaching then
+		self.teaching = self.teaching - dt
+		if self.teaching <= 0 then
+			self.teaching = nil
+			if not state.at_wheel then show_keys(self, {}) end
+		end
+	end
+	gui.set_enabled(self.keys, not state.busy)
+	-- "free" is how long the player has been able to walk about.
+	local free = not (state.busy or state.at_wheel or state.riding or state.asleep or state.opening)
+	self.free = free and self.free + dt or 0
+	if self.free > 0.5 then watch_goal(self) end
+	if self.prompt_words ~= "" then
+		local x = (self.prompt_x - view.x) * 2 * view.zoom + 640
+		local y = (self.prompt_y - view.y) * 2 * view.zoom + 360
+		gui.set_position(self.prompt, vmath.vector3(math.max(150, math.min(1130, x)), math.min(660, y), 0))
+	end
+end
+
+function on_input(self, action_id, action)
+	if not action.pressed then return end
+	if self.message then return end_opening(self) end          -- any key skips it
+	if self.big.line then
+		if action_id == hash("jump") or action_id == hash("use") or action_id == hash("touch") then
+			local line = self.big.line
+			if line.typed < #line.letters then line.typed = #line.letters - 0.01 else next_big(self) end
+		end
+	elseif action_id == hash("journal") and pages.any(state) and not state.busy and not state.at_wheel and not state.riding then
+		msg.post("#journal", "open")
+	elseif action_id == hash("goal") and self.free > 0 then
+		show_goal(self)
+	elseif action_id == hash("back") and self.free > 0.2 then      -- not the press that closed something
+		msg.post("main:/rooms", "to_menu")
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("prompt") then
+		self.prompt_x, self.prompt_y = message.x, message.y
+		show_prompt(self, message.text)
+	elseif message_id == hash("talk") then
+		for _, line in ipairs(message.lines) do table.insert(self.queue, line) end
+		self.done, self.barks, self.cut = message.done, {}, message.cut
+		-- At the top it never covers the hero. "low" keeps a view of the sky clear.
+		self.big.rest = message.low and 0 or 480
+		gui.set_position(self.big.root, vmath.vector3(0, self.big.rest, 0))
+		gui.cancel_animations(self.goal, "color.w")
+		fade(self.goal, 0, 0.2)                          -- nothing behind the words
+		next_small(self)
+		if not self.big.line then next_big(self) end
+	elseif message_id == hash("bark") then
+		self.barks = message.lines
+		next_small(self)
+	elseif message_id == hash("keys") then
+		self.teaching = nil
+		show_keys(self, message)
+	elseif message_id == hash("place") then
+		gui.set_text(self.place, message.text)
+		fade(self.place, 1, 1, 0.6, function() fade(self.place, 0, 1.4, 2.2) end)
+	elseif message_id == hash("toast") then
+		sound.play("page", 0.5)
+		gui.set_text(self.toast_title, message.title)
+		gui.set_text(self.toast_words, (kit.wrap(message.text, 392)))
+		gui.set_position(self.toast, vmath.vector3(0, 40, 0))
+		gui.animate(self.toast, "position.y", 0, gui.EASING_OUTCUBIC, 0.4)
+		fade(self.toast, 1, 0.3, 0, function() fade(self.toast, 0, 0.8, 4.5) end)
+	elseif message_id == hash("fade_out") then
+		fade(self.cover, 1, 0.35)
+	elseif message_id == hash("fade_in") then
+		if state.menu then
+			clear(self)
+			show_prompt(self, "")
+			show_keys(self, {})
+		elseif state.opening and not state.prologue then
+			return begin_opening(self)
+		end
+		gui.cancel_animations(self.cover, "color.w")
+		gui.set_color(self.cover, vmath.vector4(0.02, 0.02, 0.05, 1))
+		fade(self.cover, 0, self.started and 0.6 or 1.6)
+		self.started = true
+	end
+end
