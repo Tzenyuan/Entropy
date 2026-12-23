@@ -6,8 +6,12 @@ M.ROWS = 5
 
 function M.write(room, columns)
 	local rows = state.tries[room] or {}
-	for r = 1, M.ROWS do
-		for c = 1, columns do label.set_text("/slate#r" .. r .. "c" .. c, rows[r] and rows[r][c] or "") end
+	for _, id in ipairs({ "/slate", "/slate2", "/slate3" }) do      -- a long room has copies, so one is always in view
+		if go.exists(id) then
+			for r = 1, M.ROWS do
+				for c = 1, columns do label.set_text(id .. "#r" .. r .. "c" .. c, rows[r] and rows[r][c] or "") end
+			end
+		end
 	end
 end
 

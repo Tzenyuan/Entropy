@@ -122,5 +122,23 @@ check("the city: only after the fall is stopped", back_at("street", 700, {}, { t
 check("the city: open once the fall is stopped", back_at("street", 700, {}, { the_gap = true, stop_the_fall = true }) == 700)
 check("the gangway: nobody stands on it before it is there", back_at("core", 735, {}, { the_gap = true }) == 60)
 check("the gangway: kept once it is", back_at("core", 735, {}, { the_gap = true, stop_the_fall = true }) == 735)
+local fallen = { the_gap = true, stop_the_fall = true }
+check("Hill Street: first gate shut", back_at("hill", 1300, {}, fallen) == 60)
+check("Hill Street: first gate open", back_at("hill", 1300, { hill_gate = true }, fallen) == 1300)
+check("Hill Street: second gate shut", back_at("hill", 1720, { hill_gate = true }, fallen) == 60)
+local over = { the_gap = true, stop_the_fall = true, the_slope = true }
+check("the yard: only after Hill Street", back_at("yard", 200, {}, fallen) == false)
+check("the yard: first gate shut", back_at("yard", 1300, {}, over) == 60)
+check("the yard: first gate open", back_at("yard", 1300, { yard_gate = true }, over) == 1300)
+check("the yard: second gate shut", back_at("yard", 1600, { yard_gate = true }, over) == 60)
+do                                               -- the chalkboards keep their rows, and damaged rows are dropped
+	local s = fresh()
+	s.tries = { hill = { { key = "5_20", "5 M", "20 KG", "10.0 M/S" } } }
+	local kept = fresh()
+	save.unpack(save.pack(s), kept)
+	check("a room's chalkboard comes back", kept.tries.hill[1].key == "5_20" and kept.tries.hill[1][3] == "10.0 M/S")
+	kept = fresh()
+	check("a damaged chalkboard still opens", save.unpack({ version = 1, tries = { hill = { "?", {} }, yard = 7 } }, kept) and #kept.tries.hill == 0)
+end
 check("the glove is remembered", (function() local s = fresh() save.unpack({ version = 1, seen = { waking = true, glove = true } }, s) return s.glove == true end)())
 print(passed .. " tests passed")

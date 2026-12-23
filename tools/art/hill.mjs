@@ -26,7 +26,7 @@ function stall(c, x) {                                                         /
   for (const [i, k] of [[40, 1], [108, 1.15], [172, 1]]) { const bx = x + i, by = F - 134; for (const [j, r, base] of [[0, R.brass, 3.4], [-5, R.green, 3.4], [-8, R.red, 3], [-12, R.brass, 4]]) c.tube(bx - 14 * k, by + j, bx + 14 * k, by + j, 4, 4, r, base, { z: 24 }); c.line(bx, by - 26, bx, by - 14, R.wood[5], 2, { z: 28 }); c.ball(bx, by - 26, 2.6, R.green, 4, { z: 28 }); }
   awning(c, x - 4, F - 254, 222, R.brass, R.paper); sign(c, x + 107, F - 284, "SANDWICHES", { w: 176 }); c.block(x + 30, F - 100, 154, 62, R.board, 3, { z: 20, edge: 4 }); [["TOMAS REYES", 1], ["EATS FREE", 1], ["ON FRIDAYS", 1]].forEach(([w, k], i) => write(c, x + 107, F - 90 + i * 16, w, hex("fff3cf"), k, { centre: true, z: 22 }));
 }
-function tower(c, x, w, seed) {                                                // a gate tower. The gate itself hangs in it, and moves
+export function tower(c, x, w, seed) {                                                // a gate tower. The gate itself hangs in it, and moves
   wall(c, x - w / 2, F - 420, w, 420, { seed, bw: 44, bh: 24, base: 2.7 }); for (const s of [x - w / 2, x + w / 2 - 22]) c.block(s, F - 430, 22, 430, STONE, 3.4, { z: 14, edge: 4 });
   c.rect(x - 34, F - 268, 68, 268, (i, j) => tone(STONE, 0.4 + (i < 8 ? 0.8 : 0) + dither(i, j) * 0.4), { z: 1 }); for (const s of [x - 42, x + 33]) c.block(s, F - 270, 10, 270, IRON, 3.4, { z: 18, edge: 2 }); c.block(x - 46, F - 282, 92, 16, IRON, 4, { z: 20, edge: 3 });
   ledge(c, x - w / 2 - 10, F - 300, w + 20, 12); ledge(c, x - w / 2 - 10, F - 432, w + 20, 14); for (let i = x - w / 2; i < x + w / 2 - 10; i += 38) c.block(i, F - 460, 24, 30, STONE, 3.4, { z: 14, edge: 3 });

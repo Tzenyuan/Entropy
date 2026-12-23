@@ -1,0 +1,9 @@
+images { image: "/assets/art/wheel_small.png" }
+images { image: "/assets/art/wheel_mid.png" }
+images { image: "/assets/art/wheel_big.png" }
+images { image: "/assets/art/ball1.png" }
+images { image: "/assets/art/ball2.png" }
+images { image: "/assets/art/ball4.png" }
+images { image: "/assets/art/thrower.png" }
+images { image: "/assets/art/brake.png" }
+extrude_borders: 2

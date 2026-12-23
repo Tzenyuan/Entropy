@@ -23,6 +23,7 @@ import * as faces from "./faces.mjs";
 import * as street from "./street.mjs";
 import * as machines from "./machines.mjs";
 import * as hill from "./hill.mjs";
+import * as yard from "./yard.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
 
@@ -66,6 +67,7 @@ const JOBS = {
   street: () => each(street.all()),
   machines: () => each(machines.all()),
   hill: () => each(hill.all()),
+  yard: () => each(yard.all()),
 };
 
 if (isMainThread) {
