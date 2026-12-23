@@ -1,9 +1,11 @@
 // The damaged video at the end of Chapter 1: someone in front of the Engine,
 // with the light behind them, so their face can't be seen.
-import { sky, skyline, building } from "./city.mjs";
+import { sky, skyline, building, SUNSET } from "./city.mjs";
+import { STONE, IRON, GOLD } from "./aether.mjs";
+import { lamp } from "./street.mjs";
 import { draw as hero, HERO_H } from "./hero.mjs";
 import { R, INK, floor } from "./parts.mjs";
-import { Canvas, hex, mix, noise, smooth, clamp, dither, random } from "./canvas.mjs";
+import { Canvas, hex, mix, tone, noise, smooth, clamp, dither, random } from "./canvas.mjs";
 const N = ["03060d", "07111c", "0c2030", "143650", "1f5a78", "3a8fae", "79cfe4", "d8fbff"].map(hex);
 const at = (v) => { const k = clamp(v, 0, 6.999), i = Math.floor(k); return mix(N[i], N[i + 1], Math.round((k - i) * 3) / 3); };
 
@@ -43,6 +45,30 @@ export function cardFar() {
   c.shade(0, 0, 700, 788, (x) => 0.42 + 0.58 * clamp(x / 700) ** 1.5);         // darker on the left, where the words go
   for (const [w, h, s, x, y] of [[104, 190, 3, 1180, 250], [84, 130, 8, 640, 420]]) c.paste(building(w, h, s), x, y);
   c.shade(0, 560, 1400, 228, (x, y) => 1 - (y - 560) / 228 * 0.55); return c;
+}
+// Chapter 2 closes on the same city from a rooftop at sunset, with its lights back.
+export function cityFar() {
+  const c = new Canvas(1400, 788); c.paste(sky(900, 300, 236, SUNSET), -40, -30); c.paste(skyline(SUNSET), -300, 400);
+  for (const [w, h, s, x, y] of [[104, 190, 3, 1180, 250], [84, 130, 8, 640, 420]]) c.paste(building(w, h, s, SUNSET), x, y);
+  for (let row = 0; row < 3; row++) {                                          // the streets below, with somebody home behind every window
+    const base = 560 + row * 74, body = [hex("6a3064"), hex("4c2458"), hex("321a48")][row]; let x = -20 - row * 21, n = 0;
+    while (x < 1400) {
+      const w = 62 + noise(n, row, 1) * 60 + row * 10, h = 60 + noise(n, row, 2) * 90 + row * 12, top = base + 60 - h;
+      c.rect(x, top, w - 4, 788 - top, (i, j) => mix(body, hex("ff9c60"), i < 3 ? 0.4 : j < 3 ? 0.35 : 0.02)); if (noise(n, row, 3) > 0.5) c.poly([[x, top], [x + w - 4, top], [x + w / 2, top - 22]], body); else c.rect(x + w * 0.3, top - 14, 10, 14, body);
+      for (let wy = top + 12; wy < 780; wy += 20) for (let wx = x + 9; wx < x + w - 16; wx += 17) { const q = noise(Math.round(wx), Math.round(wy), row + 9); c.rect(wx, wy, 7, 9, q > 0.42 ? (q > 0.93 ? hex("8ff0ff") : q > 0.7 ? hex("ffe9a8") : hex("ffbe58")) : mix(body, hex("140a28"), 0.5), { glow: q > 0.42 ? 0.8 : 0 }); }
+      x += w; n++;
+    }
+  }
+  c.shade(0, 0, 760, 788, (x) => 0.36 + 0.64 * clamp(x / 760) ** 1.5); return c;   // darker on the left, where the words go
+}
+export function cityNear() {
+  const c = new Canvas(1280, 720), top = 560, x0 = 760;
+  c.block(x0, top, 520, 24, STONE, 4, { z: 20, edge: 4 }); c.rect(x0 + 14, top + 24, 506, 136, (i, j) => tone(STONE, 2 - j / 90 + (Math.floor(j / 24) % 2 === 0 ? 0.3 : 0) + (j % 24 < 2 || (i + (Math.floor(j / 24) % 2) * 30) % 60 < 2 ? -0.9 : 0)), { z: 6 });
+  c.tube(x0, top + 66, 1280, top + 66, 9, 9, GOLD, 2.6, { z: 16 }); for (let k = 0; k < 5; k++) c.rect(x0 + 60 + k * 104, top + 61, 44, 10, hex("fff0b8"), { z: 24, glow: 1 });
+  for (const x of [1010, 1100, 1190, 1276]) c.tube(x, top - 74, x, top - 2, 3.2, 3.8, IRON, 3, { z: 9 }); c.tube(1004, top - 74, 1290, top - 74, 4.4, 4.4, GOLD, 3.4, { z: 14 }); c.tube(1010, top - 40, 1290, top - 40, 2.6, 2.6, IRON, 3, { z: 9 });
+  c.paste(lamp(true), 1120, top - 372);
+  c.paste(hero({ legs: [[0.12, 0.05], [-0.14, 0.04]], arms: [[0.05, 0.12], [-0.1, 0.1]], lean: 0, breathe: 0.4, flow: 0.4, rise: 0.4, sway: 1.2, nod: -2 }), 850, top - HERO_H + 6, { flip: true });
+  c.shade(0, 0, 1280, 720, () => 0.8); return c;
 }
 export function cardNear() {
   const c = new Canvas(1280, 720), top = 560, x0 = 760;

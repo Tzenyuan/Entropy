@@ -9,6 +9,7 @@ function init(self)
 		place = "The Energy Centre", flag = "centre_room", solved = "the_rough_track", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.3, 0.29, 0.5, 1),
 		doors = {
 			{ x = 47, words = function() return "Go back to the post office" end, to = { room = "post", x = 1485 } },
+			{ x = 1480, words = function() return "Go to the Energy Core" end, to = { room = "energy", x = 60 } },
 		},
 	})
 end

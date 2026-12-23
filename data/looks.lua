@@ -153,7 +153,18 @@ return {
 			nova("It has found the missing energy. It has not reported it."),
 		} },
 	},
+	energy = {
+		{ x = 1172, y = 64, words = "Look out of the window", lines = {
+			you("I can see the whole city from here."),
+			nova("That is why the desk faces it."),
+		} },
+		{ x = 1128, y = 64, words = "Look at the chair", lines = {
+			you("This chair is already set to my height."),
+			nova("It is an average height."),
+		} },
+	},
 	robots = {
+		energy = { you("It's going round the wires very carefully."), nova("It saw what happened to Unit 11.") },
 		centre = { you("It's sweeping snow. Indoors."), nova("It has waited its whole life for this.") },
 		post = { you("It's sorting the dust by size."), nova("Standards must be kept.") },
 		yard = { you("It's polishing the bolts."), nova("There are nine thousand. It has favourites.") },

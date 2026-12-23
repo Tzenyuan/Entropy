@@ -11,7 +11,7 @@ export const ROOM_W = 3060;
 const SMALL = { foot: 264, y: 80, scale: 16, height: 4, track: 17.4, gap: 1.9 }, BIG = { foot: 814, y: 80, scale: 16, height: 14, track: 30.8, gap: 3.3 };
 
 // Frost grows from an edge: thick there, then feathering out into crystals.
-function frost(c, x, y, w, h, from, amount = 1, seed = 3) {
+export function frost(c, x, y, w, h, from, amount = 1, seed = 3) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const k = (Math.round(y) + j) * c.w + Math.round(x) + i; if (!c.a[k] || c.glow[k] > 0.5) continue;
     const e = Math.min(...from.map((f) => (f === "top" ? j / h : f === "bottom" ? 1 - j / h : f === "left" ? i / w : 1 - i / w)));
@@ -20,7 +20,7 @@ function frost(c, x, y, w, h, from, amount = 1, seed = 3) {
     if (v > 0.72) c.dot(x + i, y + j, tone(FROST, 0.4 + (v - 0.72) * 7 + dither(x + i, y + j) * 0.8), c.z[k] + 2, 0.04, clamp((v - 0.66) * 3.2, 0.2, 0.92));
   }
 }
-function icicles(c, x0, x1, y, seed, most = 46) { for (let x = x0; x < x1; x += 7 + noise(x, seed) * 9) { const l = 8 + noise(x, seed, 2) ** 2 * most, w = 2 + l / 14; for (let j = 0; j < l; j++) { const q = w * (1 - j / l); c.rect(x - q, y + j, q * 2 + 1, 1, (i) => tone(FROST, 3 - i / (q + 0.6)), { z: 18, glow: 0.05 }); } } }
+export function icicles(c, x0, x1, y, seed, most = 46) { for (let x = x0; x < x1; x += 7 + noise(x, seed) * 9) { const l = 8 + noise(x, seed, 2) ** 2 * most, w = 2 + l / 14; for (let j = 0; j < l; j++) { const q = w * (1 - j / l); c.rect(x - q, y + j, q * 2 + 1, 1, (i) => tone(FROST, 3 - i / (q + 0.6)), { z: 18, glow: 0.05 }); } } }
 function drift(c, x, w, h, seed) { for (let i = 0; i < w; i++) { const t = i / w, k = h * Math.sin(t * 3.1416) ** 0.7 * (0.75 + smooth(x + i, 0, 26, seed) * 0.5); for (let j = 0; j < k; j++) c.dot(x + i, F + 6 - j, tone(FROST, 2 + (j / k) * 2.2 - t * 0.8 + dither(i, j) * 0.7), 16 + j / 3); } }
 function coil(c, x, top, w) {                                                  // a transformer as tall as a house
   const h = F - top; c.block(x - w / 2 - 14, F - 30, w + 28, 30, IRON, 2.4, { z: 12, edge: 4 }); c.tube(x, top - 30, x, F - 30, w * 0.24, w * 0.24, IRON, 2, { z: 4 });
@@ -40,7 +40,7 @@ function gallery(c, x, y, w, h) {                                              /
   windowAt(c, x, y, w, h, { lit: 0.75, across: 4, down: 1, behind: (a, b, d, e) => { peek(c, a, b, d, e, (s) => { person(s, d * 0.55, e * 1.6, 2.3, "stand", { hat: true }); }); for (let i = 0; i < 5; i++) c.rect(a + 10 + i * 13, b + e - 20 - (i % 3) * 5, 9, 20 + (i % 3) * 5, tone(IRON, 1 + i % 2), { z: 4 }); } });
   sign(c, x + w / 2, y - 42, "NIGHT SHIFT", { w: 158 }); frost(c, x, y, w, h, ["bottom", "right"], 0.75, 8);
 }
-function rough(c, o) {                                                         // the level part has lost its shine, and grips whatever crosses it
+export function rough(c, o) {                                                         // the level part has lost its shine, and grips whatever crosses it
   const y = Y(o.y), x0 = (o.foot + 1.6 * o.scale) * 2, x1 = (o.foot + (o.track - 0.2) * o.scale) * 2;
   for (let x = Math.round(x0); x < x1; x++) { const up = noise(x >> 1, 4) * 3.4; for (let j = -Math.round(up); j < 5; j++) c.dot(x, y + j, tone(R.rust, 3.4 - j * 0.5 + (noise(x, j, 9) - 0.5) * 2.6), 17 + up); }
   for (let m = 5; m <= o.track - 0.5; m += 5) { const x = (o.foot + m * o.scale) * 2; c.tube(x, y + 6, x, y + 18, 2, 2, IRON, 4, { z: 18 }); c.block(x - 19, y + 16, 38, 20, IRON, 2, { z: 22, edge: 2, round: 3 }); write(c, x, y + 19, String(m), GOLD[5], 2, { centre: true, z: 24, glow: 0.4 }); }

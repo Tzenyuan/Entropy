@@ -11,7 +11,7 @@ return {
 	press = { min = 0, max = 0.8, step = 0.1 },  -- m
 	track = 20, friction = 10,                   -- m, N
 	goal = 250, slack = 2,                       -- J
-	xp = { solved = 100 },
+	xp = { new_test = 5, solved = 100 },
 
 	say = {
 		enter = {

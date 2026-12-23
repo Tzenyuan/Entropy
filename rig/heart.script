@@ -1,0 +1,77 @@
+-- The Energy Core and the city behind the window. It sleeps with a slow beat.
+-- "take" is a cart giving up its energy, and "wake" starts it for good: the
+-- rings spin up, the frost melts, and the city lights up street by street.
+local lights = require("game.lights")
+local sound = require("game.sound")
+local state = require("game.state")
+local COLD, LIT = vmath.vector4(0.28, 0.26, 0.48, 1), vmath.vector4(0.33, 0.27, 0.4, 1)
+local STREETS, FIRST, EACH = 4, 1.3, 0.75        -- how many parts the city has, and when each lights up
+
+local function tint(id, k) go.set(id .. "#sprite", "tint", vmath.vector4(k, k, k, 1)) end
+
+function init(self)
+	self.awake = state.solved.the_energy_core or false
+	self.time, self.angle, self.flash = 0, 0, 0
+	self.power = self.awake and 1 or 0             -- how awake it is, from 0 to 1
+	self.streets = self.awake and STREETS or 0
+	self.lit = {}
+	for i = 1, STREETS do self.lit[i] = self.awake and 1 or 0 end
+	self.light = lights.add({ x = 1000, y = 188, height = 60, radius = 300, r = 1.3, g = 0.82, b = 0.42, strength = 0 })
+	self.window = lights.add({ x = 1178, y = 190, height = 40, radius = 190, r = 1.2, g = 0.72, b = 0.4, strength = 0 })
+end
+
+function final(self) lights.remove(self.light) lights.remove(self.window) end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	if self.awake then
+		self.power = math.min(1, self.power + dt / 2.2)
+		self.since = (self.since or 100) + dt
+		if self.streets < STREETS and self.since > FIRST + self.streets * EACH then
+			self.streets = self.streets + 1
+			sound.play("chime", 0.45, 0.7 + self.streets * 0.13) sound.play("clunk", 0.35, 0.8)
+		end
+	end
+	self.flash = self.flash * math.exp(-dt * (self.keep and 0.5 or 1.6))
+	local beat = math.max(0, math.sin(self.time * 1.7)) ^ 6 * 0.14                  -- asleep, but not dead
+	local wild = self.flash > 0.05 and not self.keep and self.sour and math.random() * 0.5 or 0
+	local k = math.min(1, 0.1 + beat + self.flash * (0.9 - wild) + self.power * (0.86 + 0.06 * math.sin(self.time * 3)))
+	self.gloom = math.max(0, math.min(1, (self.gloom or 0) + (self.dim and dt or -dt) / 1.6))      -- the lights go down for the last line
+	k = k * (1 - 0.75 * self.gloom)
+	tint("/core_heart", k * 0.62)
+	tint("/core_glow", math.max(0, k - 0.12) * 0.42)
+	self.light.strength = 0.12 + k * 0.62
+	for i = 1, 3 do                                 -- the supply dials: nearly empty, until the city is fed
+		local share = math.min(1, 0.04 + self.power * (0.72 + 0.06 * i) + self.flash * 0.3 + 0.012 * math.sin(self.time * (3 + i)))
+		go.set_rotation(vmath.quat_rotation_z(math.rad(220 - share * 260)), "/gauge" .. i)
+	end
+	self.angle = self.angle + dt * (14 + 90 * self.power + 220 * self.flash)
+	go.set_rotation(vmath.quat_rotation_z(math.rad(self.angle)), "/core_ring1")
+	-- The second ring tips over and back, so it looks solid.
+	local tip = math.sin(math.rad(self.angle * 0.7))
+	go.set_scale(vmath.vector3(0.86, 0.86 * math.max(0.06, math.abs(tip)), 1), "/core_ring2")
+	go.set_rotation(vmath.quat_rotation_z(math.rad(-self.angle * 0.25 + 30)), "/core_ring2")
+	local all = 0
+	for i = 1, STREETS do
+		if i <= self.streets then self.lit[i] = math.min(1, self.lit[i] + dt * 2.2) end
+		local flicker = self.lit[i] < 1 and self.lit[i] > 0 and math.random() * 0.5 or 0
+		tint("/lit" .. i, self.lit[i] * (1 - flicker) * (0.6 + 0.02 * math.sin(self.time * 2 + i * 2)) * (1 - 0.6 * self.gloom))
+		all = all + self.lit[i] / STREETS
+	end
+	self.window.strength = all * 0.4
+	lights.ambient = (COLD + (LIT - COLD) * self.power) * (1 - 0.6 * self.gloom)
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("take") then
+		self.flash, self.keep, self.sour = 0.35 + message.share * 0.65, message.keep, not message.keep
+		sound.play("swell", 0.5, 0.8 + message.share * 0.4)
+	elseif message_id == hash("dim") then
+		self.dim = message.on
+	elseif message_id == hash("wake") then
+		self.awake, self.since = true, 0
+		sound.play("gravity", 0.5, 0.8) sound.play("swell", 0.8)
+		msg.post("/rail_heat", "stay_warm", { x = 680, reach = 400 })
+	end
+end

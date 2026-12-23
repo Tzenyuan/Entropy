@@ -7,7 +7,7 @@ local state = require("game.state")
 local BLACK = vmath.vector4(0.01, 0.015, 0.03, 1)
 local LETTER = "[%z\1-\127\194-\244][\128-\191]*"
 
-local function picture(parent, name, w, h) return kit.picture(parent, "ending", name, w, h) end
+local function picture(parent, name, w, h, atlas) return kit.picture(parent, atlas or "ending", name, w, h) end
 local function see(node, amount) gui.set_color(node, vmath.vector4(1, 1, 1, amount)) end
 
 function init(self)
@@ -76,8 +76,8 @@ local function play_video(self, dt)
 end
 
 local CARDS = {
-	{ "The Falling City", "The city has stopped falling.", "Next: Chapter 2, The City of Silence" },
-	{ "The City of Silence", "The lights are on again.", "Chapter 3, The Last Signal,\nis still being built." },
+	{ "The Falling City", "The city has stopped falling.", "Next: Chapter 2, The City of Silence", "ending", "card_far", "card_near" },
+	{ "The City of Silence", "The lights are on again.", "Chapter 3, The Last Signal,\nis still being built.", "city_card", "city_far", "city_near" },
 }
 
 local function show_card(self, done, chapter)
@@ -90,7 +90,7 @@ local function show_card(self, done, chapter)
 	gui.animate(self.cover, "color.w", 1, gui.EASING_INOUTQUAD, 1.6)
 	sound.play("swell", 0.9)
 	-- The city, holding still. The two pictures drift apart slowly, for depth.
-	self.far, self.near = picture(self.card, "card_far", 1400, 788), picture(self.card, "card_near", 1280, 720)
+	self.far, self.near = picture(self.card, words[5], 1400, 788, words[4]), picture(self.card, words[6], 1280, 720, words[4])
 	gui.set_position(self.far, vmath.vector3(610, 360, 0))
 	gui.animate(self.far, "position.x", 660, gui.EASING_LINEAR, 60)
 	gui.set_position(self.near, vmath.vector3(640, 330, 0))

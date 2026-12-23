@@ -1,17 +1,27 @@
--- The rough rails, a metre at a time. Where a cart has rubbed, the rail glows
+-- The rough rails, a short piece at a time. Where a cart has rubbed, the rail glows
 -- with the heat it kept, and the frost on it melts. Both fade back slowly.
 -- Send "rub" with where the cart is.
 local state = require("game.state")
-local puzzle = require("data.the_rough_track")
 local HOT, FREEZE = 5, 45                        -- seconds for the glow to fade, and for the frost to come back
-local RAIL = 80
+local RAIL, PIECE = 80, 16                       -- the rail's height, and how long a piece is, in units
+local TRACKS = {
+	centre = { { x = 264, pieces = 15 }, { x = 814, pieces = 30, cat = true } },
+	energy = { { x = 440, pieces = 30, core = true } },
+}
+
+go.property("room", hash("centre"))
+
+local function kept_warm(track, i)               -- what stays warm after a puzzle is solved
+	if track.cat and state.solved.the_rough_track and i >= 5 and i <= 10 then return 0.45 end
+	return track.core and state.solved.the_energy_core and 0.35 or 0
+end
 
 function init(self)
 	self.parts = {}
-	for _, track in ipairs({ { x = 264, metres = 15 }, { x = 814, metres = 30, big = true } }) do
-		for m = 1, track.metres do
-			local x = track.x + (m - 0.5) * puzzle.scale + (m == 1 and 8 or 0)
-			local part = { x = x, hot = 0, melt = 0, bare = m == 1, warm = track.big and state.solved.the_rough_track and m >= 5 and m <= 10 and 0.45 or 0 }
+	for _, track in ipairs(self.room == hash("energy") and TRACKS.energy or TRACKS.centre) do
+		for m = 1, track.pieces do
+			local x = track.x + (m - 0.5) * PIECE + (m == 1 and 8 or 0)
+			local part = { x = x, hot = 0, melt = 0, bare = m == 1, warm = kept_warm(track, m) }
 			part.glow = factory.create("#hot", vmath.vector3(x, RAIL + 1, -0.23))
 			if not part.bare then
 				part.ice = factory.create("#ice", vmath.vector3(x, RAIL, -0.24))
@@ -48,7 +58,7 @@ function on_message(self, message_id, message)
 				p.hot, p.melt = 1, 1
 			end
 		end
-	elseif message_id == hash("stay_warm") then     -- somebody has found the warm part
-		for _, p in ipairs(self.parts) do if math.abs(p.x - message.x) < 46 then p.warm = 0.45 end end
+	elseif message_id == hash("stay_warm") then     -- the cat, or the whole core
+		for _, p in ipairs(self.parts) do if math.abs(p.x - message.x) < (message.reach or 46) then p.warm = 0.45 end end
 	end
 end

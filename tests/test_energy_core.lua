@@ -26,6 +26,7 @@ end
 check("only 1 of " .. tried .. " settings works: 4 m and 0.5 m", #good == 1 and good[1][1] == 4 and near(good[1][2], 0.5))
 check("the hill alone is never enough", go(puzzle.hill.max, 0).arrives < puzzle.goal)
 check("the spring alone can't be set exactly right", (function() for _, p in ipairs(T.range(0, 0.8, 0.1)) do if energy.judge(go(0, p).arrives, puzzle.goal, puzzle.slack) == "good" then return false end end return true end)())
+check("a new test and the answer both earn XP", puzzle.xp.new_test > 0 and puzzle.xp.solved > 0)
 T.spoken(22, puzzle.say, puzzle.hints)
 T.spoken(17, city)
 T.spoken(12, drawings)
