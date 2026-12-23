@@ -1,0 +1,65 @@
+# ENTROPY: The Falling City
+
+A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosmo Hacks 2026 (College+ division, solo). Players repair a falling city by experimenting with real physics.
+
+**Progress:** Chapter 1 is playable from start to end. Chapters 2 and 3 are still to come. Progress saves by itself in your browser.
+
+| Puzzle | What you do | What you discover |
+|---|---|---|
+| The drop | Strike two bolts at the same instant with falling weights | Without air, everything falls together |
+| The heavy switch | Change gravity in a garden until a crate presses hard enough | Weight changes with gravity, mass doesn't |
+| The runaway cart | Ride and stop a tram that has rolled all night | Things keep moving until something pushes back |
+| The dead lift | Work out the force for a broken lift, then ride it | Force = mass × acceleration |
+| The gap | Push crates to fly across a bridge with no gravity | Every push has an equal push back |
+| Stop the fall | Bring a falling platform to rest | Balanced forces mean steady speed, not stillness |
+
+**Judging, or stuck on a puzzle?** The [Judge's guide](<Judge Guide.md>) has every answer, with steps, pictures and the physics behind it.
+
+## Controls
+- **Arrow keys or A and D:** move
+- **Space, Up or W:** jump (hold for a higher jump)
+- **E:** use what you are standing beside
+- **Tab:** show your current goal
+- **Esc:** return to the main menu
+- **J:** open the Research Journal, once you have a page
+- **At machines and with the Gravity Glove:** the keys to use appear on screen
+- **In the prologue:** Space goes on, Esc skips
+- **In the Journal:** left and right turn the page
+- **H:** ask for a hint
+
+## Run it on Windows
+You need [Defold](https://defold.com/) and Python. If Defold isn't in `Downloads\Defold-x86_64-win32\Defold`, set `DEFOLD_HOME` to the folder that contains `Defold.exe`.
+
+1. Build: `powershell -ExecutionPolicy Bypass -File tools/build_web.ps1`
+2. Start: `python -m http.server 5180 --directory bundle/ENTROPYTheFallingCity`
+3. Open `http://localhost:5180`.
+
+You can also open `game.project` in the Defold editor. To run the tests, use `powershell -ExecutionPolicy Bypass -File tools/test.ps1`. The tests also compare the spoken lines with the writer's script. That script gives away the whole story, so it isn't here and the tests skip that part.
+
+To redraw the art or remake the sound, you need [Node](https://nodejs.org/): `node tools/art/make.mjs` and `node tools/make_sound.mjs`.
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `main` | The start: loads rooms and holds the screens |
+| `rooms` | Each room and what happens in it |
+| `rig` | The machines of each puzzle: glass tubes, garden switches, tram, test rig and lift, bridge, and the falling platform |
+| `physics` | The physics rules, with no graphics |
+| `data` | Each puzzle's numbers, words and Journal page, the prologue, the radio recordings, the goals, and remarks about things in the rooms |
+| `screens` | The menu's words, the prologue, conversations, key hints, the Journal and the chapter ending |
+| `render` | Lighting, glow and the final picture |
+| `game` | What the rooms share: progress, saving, settings, goals, lights, sound, camera and usable things |
+| `player` | Movement sums for walking and floating, controls and collisions |
+| `camera` | Following the player, and background depth |
+| `scenery` | Floating objects, the Echoes, radios, the cleaning robot, animals, lights, sparks, dust, the shaft and NOVA's eye |
+| `tools` | Drawing the art, making the sound, building and testing |
+
+## Credits
+- **Engine:** Defold.
+- **Inspiration:** Hyper Light Drifter, INSIDE and Eastward. No art or other content from them is used.
+- **Art and lettering:** original, drawn by the code in `tools/art`.
+- **Sound and music:** original, made by `tools/make_sound.mjs`.
+
+## Use of AI
+Claude Code, an AI assistant by Anthropic, helped with planning, the story and dialogue, the game code, and the code that makes the art and sound. The game itself contains no AI.
