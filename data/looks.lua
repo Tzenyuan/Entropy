@@ -1,0 +1,123 @@
+-- Things worth a closer look. Each has a place, words for the key hint, and a
+-- short remark that doesn't stop play. The lines come from Dialogue.md.
+local function you(text) return { who = "You", text = text } end
+local function nova(text) return { who = "NOVA", text = text } end
+
+return {
+	wake = {
+		{ x = 152, y = 64, words = "Look at the marks", lines = {
+			you("Someone counted the days on this wall. They stopped at six."),
+			nova("Perhaps they ran out of wall."),
+		} },
+		{ x = 252, y = 64, words = "Look at the screen", lines = {
+			you("This line is the city's height. It only goes down."),
+			nova("I find it helps not to look."),
+		} },
+		{ x = 474, y = 64, words = "Look outside", lines = {
+			you("That drone is still trying to deliver a parcel."),
+			nova("The address has drifted eleven kilometres. It will not give up."),
+		} },
+		{ x = 1470, y = 64, words = "Look at the eye", lines = {
+			you("Is that your eye?"),
+			nova("One of them. Please stand up straight."),
+		} },
+	},
+	lift = {
+		{ x = 128, y = 64, words = "Look at the mug", lines = {
+			you("This tea is still warm."),
+			nova("The facility is very well insulated."),
+		} },
+		{ x = 236, y = 64, words = "Look outside", lines = {
+			you("Whole houses are floating away."),
+			nova("It has not been good for house prices."),
+		} },
+	},
+	gap = {
+		{ x = 556, y = 80, words = "Look at the robot", lines = {
+			you("It's sweeping, but there's no floor."),
+			nova("Please don't tell it."),
+		} },
+		{ x = 1206, y = 80, words = "Look at the table", lines = {
+			you("Someone left in the middle of breakfast."),
+			nova("The coffee is still in the cup. It is also beside the cup, and above it."),
+		} },
+		{ x = 1290, y = 80, words = "Look at the fish", lines = {
+			you("Those fish are swimming in the air."),
+			nova("Their tank broke. I do not think they have noticed."),
+		} },
+		{ x = 2000, y = 64, words = "Look outside", lines = {
+			you("Is that the Genesis Engine?"),
+			nova("Most of it."),
+		} },
+	},
+	core = {
+		{ x = 110, y = 64, words = "Read the plate", lines = {
+			you("Someone has scratched the designer's name off this plate."),
+			nova("People can be careless with sharp objects."),
+		} },
+		{ x = 276, y = 64, words = "Look down", lines = {
+			you("I can't see the bottom."),
+			nova("That is the best thing about it."),
+		} },
+		{ x = 560, y = 64, words = "Look at the core", lines = {
+			you("It's humming. I think I know the tune."),
+			nova("You do not."),
+		} },
+	},
+	drop = {
+		{ x = 88, y = 64, words = "Look at the desk", lines = {
+			you("She wrote down every single drop."),
+			nova("Four thousand and twelve. She said the first eleven were luck."),
+		} },
+		{ x = 890, y = 64, words = "Look at the poster", lines = {
+			you("Aether looks peaceful from above."),
+			nova("It was painted from below. The artist could not afford the lift."),
+		} },
+	},
+	garden = {
+		{ x = 640, y = 64, words = "Watch the frog", lines = {
+			you("That frog just flew."),
+			nova("It jumped. Gravity did the rest."),
+		} },
+		{ x = 950, y = 64, words = "Look up at the tree", lines = {
+			you("How old is this tree?"),
+			nova("Older than the city. They built the floor around it."),
+		} },
+	},
+	hall = {
+		{ x = 150, y = 64, words = "Read the timetable", lines = {
+			you("The next tram was due seven days ago."),
+			nova("It is running a little late."),
+		} },
+		{ x = 420, y = 64, words = "Look at the snack machine", lines = {
+			you("It still has one sandwich."),
+			nova("It had that sandwich before the Entropy Event."),
+		} },
+	},
+	robots = {
+		hall = {
+			you("It's sweeping right up to the edge."),
+			nova("It is very careful. It is the third one to have this job."),
+		},
+		drop = {
+			you("It's polishing the vault door."),
+			nova("It cannot open it. It can make it shine."),
+		},
+		garden = {
+			you("It's sweeping up the leaves, one at a time."),
+			nova("There are more leaves than minutes. I have not told it."),
+		},
+		core = {
+			you("Does it know this thing might fall?"),
+			nova("I told it. It asked to finish the corner first."),
+		},
+		wake = {
+			you("At least someone is still working."),
+			nova("Unit 12 sweeps this floor every day. Nobody has told it to stop."),
+		},
+		lift = {
+			you("It's sweeping up bits of the ceiling."),
+			nova("The ceiling provides more each day. It is a secure job."),
+		},
+	},
+}
