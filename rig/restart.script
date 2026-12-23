@@ -146,7 +146,8 @@ local function show(self)
 	go.set_rotation(vmath.quat_rotation_z(tilt), "/cart1")
 	go.set_rotation(vmath.quat_rotation_z(math.rad(self.turn)), "/wheel1")
 	local waiting = self.mode == "set"
-	go.set_position(vmath.vector3(waiting and x + 28 or 0, waiting and y + 34 or -900, 0.1), "/cart_words1")
+	local under = math.max(0, math.min(1, (y - 118) / 20)) * 43                  -- high up, the words sit lower, clear of the graph
+	go.set_position(vmath.vector3(waiting and x + 28 or 0, waiting and y + 34 - under or -900, 0.1), "/cart_words1")
 	local lx, ly, lean = self.place(self.base - TAIL / puzzle.scale)
 	lx, ly = lx - math.sin(lean) * GRIP, ly + math.cos(lean) * GRIP
 	launcher.aim(lx, ly, lean, puzzle.scale, self.shown, self.lift)

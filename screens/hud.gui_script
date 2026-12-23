@@ -180,6 +180,7 @@ local function show_prompt(self, words)
 	self.prompt = kit.root()
 	if words == "" then return end
 	local w = 46 + kit.width(words)
+	self.prompt_half = w / 2 + 16                  -- how close its middle may come to the edge of the screen
 	kit.box(self.prompt, -w / 2 - 8, -6, w + 18, 42, vmath.vector4(0.02, 0.03, 0.09, 0.62))   -- readable over anything
 	kit.key(self.prompt, -w / 2, 0, "E")
 	kit.text(self.prompt, -w / 2 + 38, 22, words)
@@ -260,7 +261,7 @@ function update(self, dt)
 	if self.prompt_words ~= "" then
 		local x = (self.prompt_x - view.x) * 2 * view.zoom + 640
 		local y = (self.prompt_y - view.y) * 2 * view.zoom + 360
-		gui.set_position(self.prompt, vmath.vector3(math.max(150, math.min(1130, x)), math.min(660, y), 0))
+		gui.set_position(self.prompt, vmath.vector3(math.max(self.prompt_half, math.min(1280 - self.prompt_half, x)), math.min(660, y), 0))
 	end
 end
 
@@ -308,8 +309,9 @@ function on_message(self, message_id, message)
 		sound.play("page", 0.5)
 		gui.set_text(self.toast_title, message.title)
 		gui.set_text(self.toast_words, (kit.wrap(message.text, 392)))
-		gui.set_position(self.toast, vmath.vector3(0, 40, 0))
-		gui.animate(self.toast, "position.y", 0, gui.EASING_OUTCUBIC, 0.4)
+		local y = self.small and self.small.line and -112 or 0         -- below a remark, so both can be read
+		gui.set_position(self.toast, vmath.vector3(0, y + 40, 0))
+		gui.animate(self.toast, "position.y", y, gui.EASING_OUTCUBIC, 0.4)
 		fade(self.toast, 1, 0.3, 0, function() fade(self.toast, 0, 0.8, 4.5) end)
 	elseif message_id == hash("fade_out") then
 		fade(self.cover, 1, 0.35)

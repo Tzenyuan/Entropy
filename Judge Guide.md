@@ -1,6 +1,6 @@
 # Judge's guide to ENTROPY
 
-This guide takes you through Chapter 1 from start to end. For each puzzle it gives the answer, the steps and the physics behind it. **It contains every solution**, so try a puzzle first if you'd like the surprise.
+This guide takes you through Chapters 1 and 2 from start to end. For each puzzle it gives the answer, the steps and the physics behind it. **It contains every solution**, so try a puzzle first if you'd like the surprise.
 
 To install and start the game, see the [README](README.md#run-it-on-windows).
 
@@ -14,6 +14,11 @@ To install and start the game, see the [README](README.md#run-it-on-windows).
 | 4 | [The dead lift](#4-the-dead-lift) | **2,400 N**, carrying nothing |
 | 5 | [The gap](#5-the-gap) | **240 kg** crate at the first gap, **120 kg** at the second |
 | 6 | [Stop the fall](#6-stop-the-fall) | **60,000 N** when the next ring is 9 m away, then **50,000 N** once it stops |
+| 7 | [The slope](#7-the-slope) | Start the cart at **5 m**, then at **20 m** |
+| 8 | [The flywheel yard](#8-the-flywheel-yard) | **2 kg at 20 m/s**, then **4 kg at 20 m/s** |
+| 9 | [The spring lift](#9-the-spring-lift) | Press the spring **0.5 m**, then **0.4 m** |
+| 10 | [The rough track](#10-the-rough-track) | Start the cart at **10 m**, then at **12 m** |
+| 11 | [Restart the Energy Core](#11-restart-the-energy-core) | Hill at **4 m** and spring pressed **0.5 m** |
 
 ## Before you start
 
@@ -31,6 +36,8 @@ To install and start the game, see the [README](README.md#run-it-on-windows).
 - **Progress saves by itself.** Choose Continue on the main menu to carry on.
 - **Weight is easy to work out here.** Gravity pulls with 10 newtons (N) on each kilogram, except where changing gravity is the puzzle.
 - **To skip the opening pictures,** press Esc.
+
+# Chapter 1: The Falling City
 
 **The first room** has no puzzle. Jump across the floating platforms to the door on the right. If you fall, you go back to the last safe spot.
 
@@ -234,7 +241,7 @@ A wrong crate means a closed door and a soft bump. A rope pulls you back to try 
 2. Watch **NEXT RING** on the screen behind you. Leave the lever alone until it reads **9 M**.
 3. Press **Up** once, for 60,000 N. The platform slows down for about 3 seconds.
 4. When **SPEED** is almost **0.0 M/S**, press **Down** once, for 50,000 N.
-5. Do nothing for a moment. The clamps catch the platform, and the chapter ending plays.
+5. Do nothing for a moment. The clamps catch the platform, and the chapter ending plays. Chapter 2 starts through the door on the right.
 
 ### Why it works
 This puzzle uses all three laws, and corrects a common mistake. **Balanced forces don't mean standing still. They mean the speed doesn't change.** The platform weighs 50,000 N and the engine pulls up with 50,000 N, so it keeps falling at a steady 6 m/s.
@@ -255,11 +262,187 @@ Once it stops, the forces must balance again, or it starts to rise.
 
 ---
 
+# Chapter 2: The City of Silence
+
+The door on the core platform leads out into the city. **Lantern Street** has no puzzle, so take a look around and go through the door on the right. Every machine from here on works the same way: press **E** to hold its wheel, use the arrow keys to set it, press **Space** to let it go, and press **E** to step away.
+
+The bar that appears during a run shows where the energy is: yellow for height, blue for movement, purple for the spring and red-orange for heat. The total underneath never changes on its own.
+
+---
+
+## 7. The slope
+
+**Goal:** open two gates on Hill Street. Each has a switch that wants a cart moving at an exact speed: 10 m/s, then 20 m/s.
+
+**Answer:** start the cart at 5 m, then at 20 m. The load makes no difference.
+
+![The cart halfway down a 20 metre hill, with the energy bar half yellow and half blue](docs/judge-guide/slope.jpg)
+
+*Halfway down. Half the energy is still height, half is movement, and the total is the same 4,000 J.*
+
+### Steps
+1. *Optional practice:* the small hill on the left goes up to 5 m. Try the same height with different loads.
+2. Take the wheel of the **big winch** with **E**. Press **Up** until the cart's label reads **5 M**.
+3. Press **Space**. The first gate opens.
+4. You are still holding the winch. Press **Up** until the label reads **20 M**, then press **Space**. The second gate opens.
+5. Go through the door marked YARD.
+
+### Why it works
+Lifting the cart stores energy in it. On the way down that energy turns into movement. A heavier cart stores more, but it also needs more to get moving, so the mass cancels out.
+
+```text
+mass × 10 × height = ½ × mass × speed × speed
+speed × speed = 20 × height
+From 5 m:  20 × 5  = 100, so 10 m/s
+From 20 m: 20 × 20 = 400, so 20 m/s
+```
+
+### If you get stuck
+**Twice the height doesn't give twice the speed.** From 10 m the cart reaches 14.1 m/s. Twice the speed needs *four* times the height.
+
+---
+
+## 8. The flywheel yard
+
+**Goal:** turn two big wheels by throwing a ball at each. The first needs exactly 400 J, the second 800 J.
+
+**Answer:** 2 kg at 20 m/s, then 4 kg at 20 m/s.
+
+![A 2 kg ball at 20 metres per second giving a flywheel 400 joules](docs/judge-guide/flywheel.jpg)
+
+*The ball hands over all its energy, and the wheel glows as it starts to run.*
+
+### Steps
+1. *Optional practice:* the small thrower on the left fires at 5 or 10 m/s. The board records every new try.
+2. Hold the wheel of the **second thrower** with **E**. Press **Right** once for the **2 kg** ball, and **Up** until the label reads **20 M/S**. Press **Space**.
+3. At the **third thrower**, press **Right** twice for the **4 kg** ball, and **Up** until it reads **20 M/S**. Press **Space**.
+4. Go through the door on the right.
+
+### Why it works
+Movement energy counts the mass once and the speed twice.
+
+```text
+movement energy = ½ × mass × speed × speed
+½ × 2 × 20 × 20 = 400 J
+½ × 4 × 20 × 20 = 800 J
+```
+
+| Ball | 5 m/s | 10 m/s | 15 m/s | 20 m/s | 25 m/s | 30 m/s |
+|---|---|---|---|---|---|---|
+| 1 kg | 12.5 J | 50 J | 112.5 J | 200 J | 312.5 J | 450 J |
+| 2 kg | 25 J | 100 J | 225 J | **400 J** | 625 J | 900 J |
+| 4 kg | 50 J | 200 J | 450 J | **800 J** | 1,250 J | 1,800 J |
+
+### If you get stuck
+- **Too little:** the wheel turns a little and stops.
+- **Too much:** its brake shuts.
+- **The second wheel needs twice the energy.** Doubling the speed gives four times as much, so double the mass instead.
+
+---
+
+## 9. The spring lift
+
+**Goal:** open two shutters in the post office. Each opens when a parcel lands in the tray at the top of its shaft.
+
+**Answer:** press the spring 0.5 m for the 5 kg parcel, then 0.4 m for the 2 kg parcel.
+
+![A 5 kg parcel in its tray 5 metres up, with a graph of the work done on the spring](docs/judge-guide/spring.jpg)
+
+*The purple area on the left board is the work done on the spring. It becomes 250 J of height.*
+
+### Steps
+1. Take the **Spring Launcher** from the counter with **E**.
+2. *Optional practice:* the first socket throws a 2 kg parcel. Press the spring twice as far, and compare the heights.
+3. At the **first shaft**, hold the wheel with **E**. Press **Up** until the label reads **0.5 M**, then press **Space**. The shutter opens.
+4. At the **second shaft**, press **Up** until the label reads **0.4 M**, then press **Space**.
+5. Go through the door on the right.
+
+### Why it works
+Pushing something along does work, and work moves energy. The spring pushes back harder the further it goes: 2,000 N for each metre. So the sum uses the *average* force, which is half of the last one.
+
+```text
+work = average force × distance        energy needed = mass × 10 × height
+500 N × 0.5 m = 250 J                  5 × 10 × 5 = 250 J
+400 N × 0.4 m = 160 J                  2 × 10 × 8 = 160 J
+```
+
+The second parcel goes higher with a *smaller* press, because it is much lighter.
+
+### If you get stuck
+- **The parcel stops below the tray:** press further.
+- **The parcel hits the roof:** press less.
+- A press of twice the distance stores four times the energy.
+
+---
+
+## 10. The rough track
+
+**Goal:** fill two receivers in the energy centre. Each takes exactly 300 J, at the end of an icy, rough track.
+
+**Answer:** start the cart at 10 m for the first receiver, and at 12 m for the second.
+
+![The cart arriving with 300 joules of movement left and 200 joules of heat in the glowing rail](docs/judge-guide/track.jpg)
+
+*The cart started with 500 J. The rail glows with 200 J of heat, and the receiver gets the other 300 J.*
+
+### Steps
+1. *Optional practice:* on the left track, the stop can stand at 5, 10 or 15 m. Three times the distance makes three times the heat.
+2. Hold the wheel of the **big winch** with **E**. Press **Up** until the label reads **10 M**, then press **Space**. The first receiver fills and swings out of the way.
+3. You are still holding the winch. Press **Up** until the label reads **12 M**, then press **Space**. The gate opens.
+4. Go through the door marked CORE.
+
+### Why it works
+Energy never disappears. Friction pushes back with 10 N, so each metre of track turns 10 J of movement into heat.
+
+```text
+The cart is 5 kg, so each metre of hill gives 5 × 10 = 50 J.
+First receiver:  10 m × 50 = 500 J,  20 m × 10 N = 200 J of heat,  500 − 200 = 300 J
+Second receiver: 12 m × 50 = 600 J,  30 m × 10 N = 300 J of heat,  600 − 300 = 300 J
+```
+
+### If you get stuck
+- **The cart stops on the way:** the track has all its energy as heat. Start higher.
+- **The receiver throws it back:** NOVA says how much arrived. Each metre of hill changes it by 50 J.
+
+---
+
+## 11. Restart the Energy Core
+
+**Goal:** deliver exactly 250 J to the core. This machine joins everything together: a hill, the Spring Launcher and a rough track.
+
+**Answer:** start at 4 m, with the spring pressed 0.5 m.
+
+![The Energy Core running, with the lights of the whole city on outside the window](docs/judge-guide/core.jpg)
+
+*The core is running, and the city has its lights back.*
+
+### Steps
+1. Hold the winch with **E**. Press **Up** until the cart's label reads **4 M**.
+2. Press **Right** until the FORCE × DISTANCE board reads **500 N × 0.5 M = 250 J**.
+3. Press **Space**, and watch the window.
+4. Something opens by itself. Look in the **desk drawer** on the right with **E**. The chapter ending follows.
+
+### Why it works
+Add the energy going in, then take away what turns to heat on the way.
+
+```text
+Hill:   5 × 10 × 4   = 200 J
+Spring: 500 N × 0.5 m = 250 J
+Heat:   20 m × 10 N   = 200 J
+200 + 250 − 200 = 250 J
+```
+
+The track takes 200 J every time, so 450 J must go in. This is the only setting that gives it exactly.
+
+---
+
 ## Things worth finding
 
-- **Seven old radios,** one in each room. Each tells one day of the disaster, and together they fill a Journal page called "The seven days".
-- **Dr Cole,** a glowing figure in three of the rooms.
+- **Seven old radios,** one in each room of Chapter 1. Each tells one day of the disaster, and together they fill a Journal page called "The seven days".
+- **Six chalk drawings,** one in each room of Chapter 2, by a girl called Lucia. They have their own Journal page too.
+- **Echoes:** Dr Cole, a glowing figure in three rooms of Chapter 1, and Tomas Reyes, in three rooms of Chapter 2.
+- **The energy centre's cat.** It turns up where the track is warm.
 - **The Journal (J).** Each solved puzzle adds a page with the idea, the formula and an example.
 - **Things to look at.** Press **E** beside signs, animals and odd objects.
 
-Chapters 2 and 3 are planned but not built yet, so the game ends after Chapter 1.
+Chapter 3 is planned but not built yet, so the game ends after Chapter 2.
