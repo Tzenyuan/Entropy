@@ -1,0 +1,37 @@
+-- The flywheel yard: speed counts twice, and mass counts once.
+local puzzle = require("data.the_flywheel")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+
+function init(self)
+	room.enter(self, {
+		place = "The Flywheel Yard", flag = "yard_room", solved = "the_flywheel", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.36, 0.27, 0.42, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to Hill Street" end, to = { room = "hill", x = 1720 } },
+		},
+	})
+	if not state.seen.yard_room then timer.delay(0.8, false, function() sound.play("static", 0.5) end) end
+end
+
+final = room.final
+on_input = room.on_input
+
+function update(self, dt)
+	room.update(self, dt)
+	-- Wren's call comes first. Then NOVA changes the subject.
+	if state.seen.yard_room and not state.seen.yard_task and not state.busy and not self.talking then room.say(self, "yard_task", puzzle.say.task) end
+end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("gate") then return room.on_message(self, message_id, message) end
+	if message.number == 1 then
+		state.xp = state.xp + puzzle.xp.gate
+		room.say(self, "yard_gate", puzzle.say.first_gate)
+	else
+		room.say(self, "yard_talk", puzzle.say.solved, function()
+			state.solved.the_flywheel, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post("main:/screens#hud", "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		end)
+	end
+end

@@ -18,4 +18,7 @@ return {
 	{ text = "Open the first gate on Hill Street", done = { "seen", "hill_gate" } },
 	{ text = "Open the second gate", done = { "solved", "the_slope" } },
 	{ text = "Go on to the flywheel yard", done = { "seen", "yard_room" } },
+	{ text = "Turn the first flywheel", done = { "seen", "yard_gate" } },
+	{ text = "Turn the second flywheel", done = { "solved", "the_flywheel" } },
+	{ text = "Go on to the post office", done = { "seen", "post_room" } },
 }

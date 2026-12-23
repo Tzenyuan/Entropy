@@ -119,7 +119,18 @@ return {
 			nova("It was a large bet."),
 		} },
 	},
+	yard = {
+		{ x = 1245, y = 64, words = "Look at the generator", lines = {
+			you("This could light half the city."),
+			nova("It does light half the city. The half has moved."),
+		} },
+		{ x = 615, y = 64, words = "Look at the spare wheel", lines = {
+			you("There's a nest in this wheel."),
+			nova("I have listed it as essential equipment."),
+		} },
+	},
 	robots = {
+		yard = { you("It's polishing the bolts."), nova("There are nine thousand. It has favourites.") },
 		hill = { you("It's sweeping uphill."), nova("The dust always comes back down. It calls this job security.") },
 		street = { you("It's sweeping up newspapers."), nova("They all have the same date. It finds that tidy.") },
 		hall = {

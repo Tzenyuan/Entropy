@@ -8,6 +8,7 @@ function init(self)
 		place = "Hill Street", flag = "hill_room", solved = "the_slope", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.36, 0.26, 0.44, 1),
 		doors = {
 			{ x = 47, words = function() return "Go back to Lantern Street" end, to = { room = "street", x = 1326 } },
+			{ x = 1735, words = function() return "Go to the flywheel yard" end, to = { room = "yard", x = 60 } },
 		},
 	})
 end

@@ -11,4 +11,8 @@ return {
 		{ points = { { -40, 31 }, { 1816, 31 } }, every = 84, speed = 62 },
 		{ points = { { -40, 12 }, { 1816, 12 } }, every = 130, speed = 44, size = 0.35 },
 	},
+	yard = {
+		{ points = { { -40, 31 }, { 1690, 31 } }, every = 84, speed = 62 },
+		{ points = { { -40, 12 }, { 1690, 12 } }, every = 130, speed = 44, size = 0.35 },
+	},
 }

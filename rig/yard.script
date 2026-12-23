@@ -1,0 +1,211 @@
+-- The flywheel yard. Three throwers fire a steel ball along a glass tube into
+-- a wheel's cup. The first is for tests. The other two wheels each need an
+-- exact amount of energy: too little stops, too much trips the brake.
+local energy = require("physics.energy")
+local puzzle = require("data.the_flywheel")
+local board = require("rig.board")
+local control = require("rig.control")
+local meter = require("rig.meter")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+local kit = require("screens.kit")
+
+local HUD = "main:/screens#hud"
+local LINE, SCALE = 108, 16                      -- how high the balls fly, and units for each metre
+local BARREL = 60                                -- units a ball is pushed along before it flies free
+local SPIN = 6.2                                 -- radians a second, for a wheel that has just what it needs
+local GREEN, AMBER, RED = vmath.vector4(0.5, 1, 0.65, 1), vmath.vector4(1, 0.85, 0.5, 1), vmath.vector4(1, 0.5, 0.35, 1)
+local KEYS = { { "↑", "↓", "Speed" }, { "<", ">", "Change the ball" }, { "Space", "Fire" }, { "E", "Step away" } }
+
+local function mass(m) return puzzle.balls[m.ball] end
+local function speed(m) return m.speeds[m.at] end
+local function joules(m) return energy.motion(mass(m), speed(m)) end
+local function turned(i) return i == 2 and state.seen.yard_gate or i == 3 and state.solved.the_flywheel end
+local function sign(i, words, colour)
+	label.set_text("/sign" .. i .. "#speed", words)
+	go.set("/sign" .. i .. "#speed", "color", colour or AMBER)
+end
+
+local function dress(m)
+	sprite.play_flipbook("/ball" .. m.i .. "#sprite", "ball" .. mass(m))
+	label.set_text("/set" .. m.i .. "#label", mass(m) .. " KG\n" .. speed(m) .. " M/S")
+	for k = 1, 3 do m.coils[k] = speed(m) / m.speeds[#m.speeds] * 3 > k - 1 and 1 or 0.12 end      -- more coils light up for more speed
+end
+
+local function open_gate(m, quietly)
+	local id = "/gate" .. m.i - 1
+	msg.post("/gate_wall" .. m.i - 1, "disable")
+	if quietly then
+		local at = go.get_position(id)
+		go.set_position(vmath.vector3(at.x, 229, at.z), id)
+	else go.animate(id, "position.y", go.PLAYBACK_ONCE_FORWARD, 229, go.EASING_INOUTQUAD, 1.8, 0.4) end
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.mode, self.time = "set", 0
+	self.machines = {
+		{ x = 222, wheel = 450, radius = 34, cups = 8, speeds = puzzle.test, look = { x = 330, y = 180 } },
+		{ x = 735, wheel = 980, radius = 70, cups = 12, speeds = puzzle.speeds, look = { x = 860, y = 200 }, goal = puzzle.wheels[1] },
+		{ x = 1192, wheel = 1410, radius = 85, cups = 14, speeds = puzzle.speeds, look = { x = 1305, y = 200 }, goal = puzzle.wheels[2] },
+	}
+	for i, m in ipairs(self.machines) do
+		m.i, m.at, m.ball, m.angle, m.spin, m.crank, m.coils = i, 1, 1, 0, 0, 0, {}
+		m.stand, m.breech = m.x - 71, m.x - 12
+		m.hub = LINE + m.radius
+		m.glow = lights.add({ x = m.wheel, y = m.hub, height = 40, radius = 220, r = 1.2, g = 0.7, b = 0.3, strength = 0 })
+		dress(m)
+		m.use = use.add({ x = m.stand, y = 64, reach = 24, rank = 2, crate = i, words = function()
+			if self.mode == "set" and state.seen.yard_task and not state.at_wheel then return i == 1 and "Work the test machine" or "Work the thrower" end
+		end })
+		if m.goal then sign(i, "NEEDS " .. m.goal.goal .. " J") else sign(i, "0 J") end
+		if turned(i) then
+			m.spin, m.free = SPIN * 0.35, true
+			sign(i, "RUNNING", GREEN)
+			open_gate(m, true)
+		end
+	end
+	board.write("yard", 3)
+	meter.hide()
+end
+
+function final(self) for _, m in ipairs(self.machines) do use.remove(m.use) lights.remove(m.glow) end end
+
+-- ----------------------------------------------------------------- the thrower
+
+local function change(m, axis, way)
+	if axis == "y" then
+		local to = math.max(1, math.min(#m.speeds, m.at + way))
+		if to == m.at then return end
+		m.at = to
+		sound.play("click", 0.5, 0.7 + speed(m) * 0.03)
+	else
+		m.ball = (m.ball - 1 + way) % #puzzle.balls + 1
+		sound.play("clink", 0.5, 1.5 - m.ball * 0.25)
+	end
+	m.crank = m.crank + way * 40
+	dress(m)
+	return true
+end
+
+local function fire(self, m)
+	local v = speed(m) * SCALE
+	self.mode, self.time, self.run = "fly", 0, m
+	m.push = 2 * BARREL / v                       -- a steady push, so it leaves at full speed
+	m.lands = m.push + (m.wheel - m.breech - BARREL) / v
+	msg.post("/player", "crank")
+	msg.post(HUD, "keys", {})
+	sound.play("clamp", 0.7, 1.2) sound.play("whoosh", 0.4 + speed(m) * 0.015, 0.7 + speed(m) * 0.03)
+	msg.post("/effects", "burst", { kind = "steam", x = m.x - 40, y = LINE + 12, count = 6, wide = 14 })
+end
+
+local function take(self, m)
+	control.take(self, { x = m.stand, look = m.look, keys = KEYS, change = function(axis, way) return change(m, axis, way) end, go = function() fire(self, m) end })
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.mode ~= "set") end
+function on_message(self, message_id, message) if message_id == hash("use") then take(self, self.machines[message.crate]) end end
+
+-- ------------------------------------------------------------- the ball lands
+
+local function hit(self, m)
+	local got = joules(m)
+	self.mode, self.time, m.held = "turn", 0, m.angle
+	m.how = m.goal and not turned(m.i) and energy.judge(got, m.goal.goal, puzzle.slack) or "test"
+	-- A wheel's speed grows with the square root of its energy, like anything else.
+	m.spin = SPIN * math.sqrt(got / (m.goal and m.goal.goal or 200))
+	state.shake = math.min(6, 1 + got / 160)
+	sound.play("clunk", 0.9, 1.2 - m.ball * 0.15) sound.play("thud", math.min(1, 0.3 + got / 900))
+	msg.post("/effects", "burst", { kind = "sparks", x = m.wheel, y = LINE, count = 5 + math.min(16, math.floor(got / 60)), wide = 10 })
+	sign(m.i, kit.number(got) .. " J", (m.how == "good" or m.how == "test") and GREEN or RED)
+	board.add("yard", mass(m) .. "_" .. speed(m), { mass(m) .. " KG", speed(m) .. " M/S", kit.number(got) .. " J" }, puzzle.xp.new_test)
+	if m.how == "good" then
+		state.busy, m.free = true, true
+		sound.play("chime", 0.6, 0.9)
+		timer.delay(1.2, false, function()
+			sound.play("hatch", 0.9)
+			state.shake = 2
+			sign(m.i, "RUNNING", GREEN)
+			open_gate(m)
+		end)
+		timer.delay(3.4, false, function() msg.post("/story", "gate", { number = m.i - 1 }) end)
+	elseif m.how ~= "test" then
+		local lines = room.fill(puzzle.say[m.how == "low" and "little" or "much"], { energy = kit.number(got), goal = m.goal.goal })
+		timer.delay(m.how == "low" and 1.4 or 0.9, false, function() msg.post(HUD, "bark", { lines = lines }) end)
+	end
+end
+
+local function brake(m, on)
+	if not m.goal then return end
+	go.animate("/brake" .. m.i, "position.y", go.PLAYBACK_ONCE_FORWARD, m.hub + m.radius + (on and 13 or 25), go.EASING_OUTQUAD, on and 0.08 or 0.5)
+end
+
+-- ------------------------------------------------------------------ every frame
+
+local function turn(self, m, dt)
+	if m.free then                                                              -- running for good
+		m.spin = m.spin + (SPIN * 0.35 - m.spin) * math.min(1, dt * 0.8)
+	elseif self.run == m and self.mode == "turn" then
+		if m.how == "high" and self.time > 0.45 and not m.caught then
+			m.caught, m.spin = true, 0
+			brake(m, true)
+			state.shake = 5
+			sound.play("clamp", 1, 0.7) sound.play("snap", 0.6)
+			msg.post("/effects", "burst", { kind = "sparks", x = m.wheel, y = m.hub + m.radius + 6, count = 22, wide = 40 })
+		end
+		m.spin = m.spin * math.exp(-dt * (m.how == "low" and 1.7 or 1))
+	else                                                                        -- settle with a cup at the bottom
+		local step = 2 * math.pi / m.cups
+		local gap = math.floor(m.angle / step + 0.5) * step - m.angle
+		m.spin = gap * 5
+	end
+	m.angle = m.angle + m.spin * dt
+	go.set_rotation(vmath.quat_rotation_z(m.angle), "/fly" .. m.i)
+	go.set_rotation(vmath.quat_rotation_z(math.rad(m.crank)), "/wheel" .. m.i)
+	local bright = m.free and 1 or m.spin / SPIN
+	m.glow.strength = m.glow.strength + (math.min(1, bright) * 0.8 - m.glow.strength) * math.min(1, dt * 4)
+	local g = m.glow.strength * (0.55 + 0.08 * math.sin(os.clock() * 7))
+	go.set("/halo" .. m.i .. "#sprite", "tint", vmath.vector4(g, g, g, 1))
+	for k = 1, 3 do
+		local c = m.coils[k] * (self.run == m and self.mode == "fly" and self.time < m.push and 1.6 or 0.6 + 0.1 * math.sin(os.clock() * 6 + k))
+		go.set("/coil" .. m.i .. k .. "#sprite", "tint", vmath.vector4(c, c, c, 1))
+	end
+end
+
+local function put(m, x, y, z) go.set_position(vmath.vector3(x, y, z or -0.17), "/ball" .. m.i) end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	control.update(self, dt, self.mode ~= "set")
+	self.time = self.time + dt
+	local run = self.run
+	for _, m in ipairs(self.machines) do
+		turn(self, m, dt)
+		if m ~= run and not m.kept then put(m, m.breech, LINE) end
+	end
+	if self.mode == "fly" then
+		local t, v = self.time, speed(run) * SCALE
+		local x = t < run.push and run.breech + v * t * t / (2 * run.push) or run.breech + BARREL + v * (t - run.push)
+		local now = t < run.push and speed(run) * t / run.push or speed(run)
+		if t >= run.lands then x = run.wheel hit(self, run) end
+		put(run, x, LINE)
+		go.set_rotation(vmath.quat_rotation_z(-(x - run.breech) / 10), "/ball" .. run.i)
+		meter.show(math.min(x, run.wheel - run.radius - 48), LINE + 38, { { "moving", energy.motion(mass(run), now) } }, string.format("%.0f M/S", now))
+	elseif self.mode == "turn" then                                              -- the ball rides round in its cup
+		local a = run.angle - run.held - math.pi / 2
+		put(run, run.wheel + math.cos(a) * (run.radius + 1), run.hub + math.sin(a) * (run.radius + 1), -0.15)
+		if self.time > 0.9 then meter.hide() end
+		if self.time > 3 and not state.busy then
+			if run.caught then brake(run, false) run.caught = nil end
+			if run.goal and not turned(run.i) then sign(run.i, "NEEDS " .. run.goal.goal .. " J") end
+			go.set_rotation(vmath.quat_rotation_z(0), "/ball" .. run.i)
+			msg.post("/effects", "burst", { kind = "steam", x = run.breech, y = LINE + 10, count = 5, wide = 12 })
+			sound.play("clunk", 0.5, 1.3)
+			self.mode, self.run = "set", nil
+			if self.hold then control.frame(self.hold) end
+		end
+	end
+end
