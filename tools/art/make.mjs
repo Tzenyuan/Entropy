@@ -27,6 +27,7 @@ import * as yard from "./yard.mjs";
 import * as post from "./post.mjs";
 import * as centre from "./centre.mjs";
 import * as energy from "./energy.mjs";
+import * as notebook from "./notebook.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
 
@@ -74,6 +75,7 @@ const JOBS = {
   post: () => each(post.all()),
   centre: () => each(centre.all()),
   energy: () => each(energy.all()),
+  notebook: () => each(notebook.all()),
 };
 
 if (isMainThread) {

@@ -8,12 +8,20 @@ local stop_the_fall = require("data.stop_the_fall")
 local the_drop = require("data.the_drop")
 local the_switch = require("data.the_heavy_switch")
 local the_cart = require("data.the_runaway_cart")
+local the_slope = require("data.the_slope")
+local the_flywheel = require("data.the_flywheel")
+local the_spring = require("data.the_spring_lift")
+local the_rough = require("data.the_rough_track")
+local the_core = require("data.the_energy_core")
+local drawings = require("data.drawings")
 local records = require("data.records")
 local pages = require("game.pages")
 local drop = require("physics.drop")
+local energy = require("physics.energy")
 local fall = require("physics.fall")
 local lift = require("physics.lift")
 local push = require("physics.push")
+local spring = require("physics.spring")
 local sound = require("game.sound")
 local state = require("game.state")
 
@@ -43,6 +51,10 @@ local function push_working(name, mass)
 		.. p.seconds .. " s: " .. tidy(push.speed(mass, p)) .. " m/s"
 end
 
+local function joules(n) return kit.number(math.floor(n + 0.5)) .. " J" end
+
+local function carried(mass, speed) return "½ × " .. mass .. " × " .. speed .. "² = " .. joules(energy.motion(mass, speed)) end
+
 local PAGES = {
 	{
 		name = "seven_days",
@@ -55,6 +67,19 @@ local PAGES = {
 				local heard = state.seen["day" .. day]
 				gui.set_text(p.days[day], (kit.wrap("Day " .. day .. ": " .. (heard and record.note or "?"), WIDTH - 10, "chalk")))
 				gui.set_color(p.days[day], heard and kit.INK or kit.colour("b99f86"))
+			end
+			return ""
+		end,
+	},
+	{
+		name = "drawings", page = { heading = { "Lucia's", "drawings" }, idea = "", note = "" }, formula = "",
+		draw = function(root) end,
+		example = function(p)
+			for i, sheet in ipairs(p.sheets) do
+				local found = state.seen["drawing" .. i]
+				gui.set_color(sheet.picture, found and vmath.vector4(1) or vmath.vector4(0.3, 0.2, 0.25, 0.12))
+				gui.set_text(sheet.words, found and (kit.wrap(drawings[i].note, 230, "chalk")) or "?")
+				gui.set_color(sheet.words, found and kit.INK or kit.colour("b99f86"))
 			end
 			return ""
 		end,
@@ -141,6 +166,88 @@ local PAGES = {
 				.. tidy(speed / 2) .. " m/s × " .. tidy(seconds) .. " s = " .. tidy(metres) .. " m"
 		end,
 	},
+	{
+		name = "the_slope", page = the_slope.journal, formula = the_slope.journal.formula,
+		draw = function(root)
+			kit.image(root, 740, 440, "ui_hillSketch", 330, 190)
+			kit.text(root, 772, 530, "height", "chalk", PURPLE)
+			kit.text(root, 976, 534, "speed", "chalk", BLUE)
+		end,
+		example = function()
+			local words, mass = "The two gates, " .. the_slope.cart .. " kg", the_slope.cart
+			for _, gate in ipairs(the_slope.gates) do
+				local high = energy.motion(mass, gate.goal) / (mass * energy.G)      -- the height that gives the switch its speed
+				words = words .. "\n" .. mass .. " × 10 × " .. tidy(high) .. " m = " .. joules(energy.height(mass, high)) .. "\n" .. carried(mass, gate.goal)
+			end
+			return words .. "\nA heavier cart: the same speed"
+		end,
+	},
+	{
+		name = "the_flywheel", page = the_flywheel.journal, formula = the_flywheel.journal.formula,
+		draw = function(root)
+			kit.image(root, 740, 440, "ui_ballSketch", 330, 190)
+			kit.text(root, 748, 650, "speed", "chalk", BLUE)
+			kit.text(root, 940, 650, "energy", "chalk", PURPLE)
+			kit.text(root, 1030, 520, "× 4", "chalk", PURPLE)
+		end,
+		example = function()
+			return "First wheel\n" .. carried(2, 20) .. "\nSecond wheel\n" .. carried(4, 20) .. "\nTwice the mass: 2 times\nHalf the speed\n" .. carried(2, 10)
+		end,
+	},
+	{
+		name = "the_spring_lift", page = the_spring.journal, formula = the_spring.journal.formula,
+		draw = function(root)
+			kit.image(root, 740, 440, "ui_springSketch", 330, 190)
+			kit.text(root, 700, 626, "force", "chalk", BLUE)
+			kit.text(root, 1010, 454, "distance", "chalk", kit.INK)
+			kit.text(root, 806, 588, "work is\nthe area", "chalk", PURPLE)
+		end,
+		example = function()
+			local lines = {}
+			for i, shaft in ipairs(the_spring.shafts) do
+				local press = shaft.answer
+				lines[#lines + 1] = shaft.mass .. " kg up " .. shaft.goal .. " m: " .. joules(energy.height(shaft.mass, shaft.goal))
+				lines[#lines + 1] = "Pressed " .. press .. " m: 0 to " .. kit.number(spring.force(the_spring.spring, press)) .. " N"
+				lines[#lines + 1] = kit.number(spring.average(the_spring.spring, press)) .. " N × " .. press .. " m = " .. joules(spring.work(the_spring.spring, press))
+			end
+			return table.concat(lines, "\n")
+		end,
+	},
+	{
+		name = "the_rough_track", page = the_rough.journal, formula = the_rough.journal.formula,
+		draw = function(root)
+			kit.image(root, 740, 440, "ui_heatSketch", 330, 190)
+			kit.text(root, 754, 654, "before", "chalk", BLUE)
+			kit.text(root, 754, 552, "after", "chalk", BLUE)
+			kit.text(root, 966, 474, "heat", "chalk", kit.colour("c4472f"))
+		end,
+		example = function()
+			local words = "The two receivers"
+			for _, receiver in ipairs(the_rough.receivers) do
+				local heat = energy.heat(the_rough.friction, receiver.track)
+				local start = receiver.goal + heat
+				words = words .. "\nFrom " .. tidy(start / (the_rough.cart * energy.G)) .. " m up: " .. joules(start) .. "\nheat: " .. the_rough.friction .. " N × "
+					.. receiver.track .. " m = " .. joules(heat) .. "\nleft: " .. joules(receiver.goal)
+			end
+			return words
+		end,
+	},
+	{
+		name = "the_energy_core", page = the_core.journal, formula = the_core.journal.formula,
+		draw = function(root)
+			kit.image(root, 690, 440, "ui_sumSketch", 330, 190)
+			kit.text(root, 664, 594, "spring", "chalk", PURPLE)
+			kit.text(root, 686, 512, "hill", "chalk", BLUE)
+			kit.text(root, 986, 594, "heat", "chalk", kit.colour("c4472f"))
+			kit.text(root, 986, 512, "core", "chalk", BLUE)
+		end,
+		example = function()
+			local high, press = 4, 0.5
+			local hill, work, heat = energy.height(the_core.cart, high), spring.work(the_spring.spring, press), energy.heat(the_core.friction, the_core.track)
+			return "Hill: " .. the_core.cart .. " × 10 × " .. high .. " m = " .. joules(hill) .. "\nSpring: " .. kit.number(spring.average(the_spring.spring, press)) .. " N × " .. press .. " m = " .. joules(work)
+				.. "\nHeat: " .. the_core.friction .. " N × " .. the_core.track .. " m = " .. joules(heat) .. "\n" .. hill .. " + " .. work .. " − " .. heat .. " = " .. joules(hill + work - heat) .. "\nExactly what the city needed"
+		end,
+	},
 }
 
 function init(self)
@@ -166,6 +273,13 @@ function init(self)
 			p.days = {}
 			for day = 1, #records do p.days[day] = write(root, day <= 3 and LEFT or RIGHT, day <= 3 and day * 3 - 1 or (day - 4) * 3, "", kit.INK) end
 		end
+		if p.name == "drawings" then                                  -- three on each page
+			p.sheets = {}
+			for i = 1, #drawings do
+				local x, y = i <= 3 and LEFT or RIGHT, i <= 3 and 592 - i * 160 or 670 - (i - 3) * 170
+				p.sheets[i] = { picture = kit.image(root, x, y, "drawing" .. i, 160, 120), words = kit.text(root, x + 178, y + 90, "", "chalk", kit.INK) }
+			end
+		end
 		p.root = root
 	end
 	kit.key(self.root, 566, 14, "J")
@@ -188,13 +302,13 @@ function on_message(self, message_id)
 	self.list = pages.list(state)
 	self.count = #self.list
 	for _, p in ipairs(PAGES) do
-		if p.name == "seven_days" or state.solved[p.name] then gui.set_text(p.words, p.example(p)) end
+		if p.name == "seven_days" or p.name == "drawings" or state.solved[p.name] then gui.set_text(p.words, p.example(p)) end
 	end
 	self.open, state.busy = true, true
 	sound.play("page", 0.8)
 	gui.set_enabled(self.root, true)
 	gui.set_enabled(self.turning, self.count > 1)
-	show(self, self.count)                                       -- the newest page first
+	show(self, pages.newest(state))                              -- the newest page first
 	gui.set_position(self.book, vmath.vector3(0, -60, 0))
 	gui.animate(self.book, "position.y", 0, gui.EASING_OUTBACK, 0.35)
 end

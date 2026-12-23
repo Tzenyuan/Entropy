@@ -35,6 +35,15 @@ check("then the chapter is over", quest.current(state) == nil)
 
 local pages = require("game.pages")
 check("every solved puzzle has a page, in order", table.concat(pages.list(state), " ") == table.concat(pages.PUZZLES, " "))
+check("the newest puzzle page opens first", pages.newest(state) == #pages.PUZZLES)
+state.seen.drawing1, state.seen.drawing4 = true, true
+pages.added(state, "drawings")
+check("Lucia's drawings have a page, and it opens after finding one", pages.list(state)[1] == "drawings" and pages.drawings(state) == 2 and pages.newest(state) == 1)
+state.solved.the_drop = nil
+pages.added(state, "drawings")
+state.solved.the_drop = true
+check("a newer puzzle page goes in front", pages.newest(state) == #pages.PUZZLES + 1)
+state.seen.drawing1, state.seen.drawing4 = nil, nil
 state.seen.day3 = true
 check("the first radio adds the page about the seven days", pages.list(state)[1] == "seven_days" and pages.days(state) == 1)
 

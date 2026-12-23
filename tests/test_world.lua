@@ -82,6 +82,34 @@ for _, name in ipairs({ "the_drop", "the_heavy_switch", "the_runaway_cart", "dea
 	end
 	for _, line in ipairs(data.hints or {}) do if lines_needed(line.text) > 3 then long[#long + 1] = line.text end end
 end
+for _, name in ipairs({ "the_slope", "the_flywheel", "the_spring_lift", "the_rough_track", "the_energy_core" }) do      -- in Chapter 2 only these are remarks
+	local data = require("data." .. name)
+	for _, key in ipairs({ "wrong", "stopped", "slow", "fast", "low", "high", "harder" }) do
+		for _, line in ipairs(data.say[key] or {}) do if lines_needed(line.text) > 3 then long[#long + 1] = name .. "." .. key .. ": " .. line.text end end
+	end
+	for _, line in ipairs(data.hints) do if lines_needed(line.text) > 3 then long[#long + 1] = line.text end end
+end
 for _, room in pairs(looks) do for _, look in ipairs(room) do for _, line in ipairs(look.lines or {}) do if lines_needed(line.text) > 3 then long[#long + 1] = line.text end end end end
 check("every short remark fits its box" .. (#long > 0 and " NOT:\n" .. table.concat(long, "\n") or ""), #long == 0)
+-- A letter the font doesn't have would show as "~" on the screen.
+do
+	local font, missing = {}, {}
+	local file = assert(io.open("assets/fonts/chalk.fnt", "rb"))
+	for id in file:read("*a"):gmatch("char id=(%d+)") do font[tonumber(id)] = true end
+	file:close()
+	local function code(letter)
+		local a, b, c = letter:byte(1, 3)
+		if a < 0x80 then return a elseif a < 0xE0 then return (a - 0xC0) * 64 + b - 0x80 end
+		return (a - 0xE0) * 4096 + (b - 0x80) * 64 + (c or 0x80) - 0x80
+	end
+	local names = { "looks", "drawings", "city", "records", "quests", "echoes" }
+	for _, name in ipairs(require("game.pages").PUZZLES) do names[#names + 1] = name end
+	for _, name in ipairs(names) do
+		local words = assert(io.open("data/" .. name .. ".lua", "rb"))
+		for letter in words:read("*a"):gmatch("[\194-\239][\128-\191]+") do if not font[code(letter)] then missing[#missing + 1] = letter end end
+		words:close()
+	end
+	check("the font has every letter the game uses" .. (missing[1] and ", but not " .. table.concat(missing, " ") or ""), #missing == 0)
+end
+
 print(passed .. " tests passed")

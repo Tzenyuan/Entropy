@@ -2,6 +2,7 @@
 -- of the Entropy Event, and each one heard adds a line to the Journal.
 local lights = require("game.lights")
 local records = require("data.records")
+local pages = require("game.pages")
 local sound = require("game.sound")
 local state = require("game.state")
 local use = require("game.use")
@@ -37,6 +38,7 @@ function on_message(self, message_id)
 		msg.post("main:/screens#hud", "talk", { lines = records[self.day].lines, done = msg.url() })
 	elseif message_id == hash("talked") and not state.seen[self.flag] then
 		state.seen[self.flag] = true
+		pages.added(state, "seven_days")
 		msg.post("main:/screens#hud", "toast", { title = "Day " .. self.day .. " of 7", text = "Added to your Journal. Press J." })
 	end
 end
