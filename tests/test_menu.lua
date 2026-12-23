@@ -1,0 +1,57 @@
+-- Run with: powershell tools/test.ps1
+package.path = "./?.lua;" .. package.path
+local settings = require("game.settings")
+local quest = require("game.quest")
+local state = require("game.state")
+
+local passed = 0
+local function check(name, ok)
+	if not ok then error("FAILED: " .. name) end
+	passed = passed + 1
+	print("ok   " .. name)
+end
+
+check("no goal while asleep", quest.current(state) == nil)
+state.asleep = false
+local steps = {
+	{ "Get to the door", "seen", "drop_room" }, { "Open Dr Cole's lock", "solved", "the_drop" },
+	{ "Go through the round door", "seen", "garden_room" }, { "Find a way through the garden", "solved", "the_heavy_switch" },
+	{ "Go down to the trams", "seen", "hall_room" }, { "Stop the tram at the far platform", "solved", "the_runaway_cart" },
+	{ "Go through to Workshop 3", "seen", "lift_room" }, { "Get the lift working", "solved", "dead_lift" },
+	{ "Go through the top door", "seen", "gap_room" }, { "Cross the broken bridge", "solved", "the_gap" },
+	{ "Go through the far door", "seen", "core_room" }, { "Stop the fall", "solved", "stop_the_fall" },
+}
+for i, step in ipairs(steps) do
+	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])
+	state[step[2]][step[3]] = true
+end
+check("then the chapter is over", quest.current(state) == nil)
+
+local pages = require("game.pages")
+check("every solved puzzle has a page, in order", table.concat(pages.list(state), " ") == table.concat(pages.PUZZLES, " "))
+state.seen.day3 = true
+check("the first radio adds the page about the seven days", pages.list(state)[1] == "seven_days" and pages.days(state) == 1)
+
+state.held, state.at_wheel, state.xp, state.lift.height, state.menu = 1, "rig", 60, 16, true
+state.new_game()
+check("a new game forgets everything", state.held == nil and state.at_wheel == nil and state.xp == 0
+	and state.lift.height == 0 and not next(state.solved) and not next(state.seen) and state.asleep)
+
+check("the starting volume plays sounds as they were mixed", settings.volume("music") == 1)
+settings.sound = 0
+check("volume 0 is silent", settings.volume("sound") == 0 and not settings.change("sound", -1))
+settings.music = settings.LOUDEST
+check("volume stops at the loudest", not settings.change("music", 1) and settings.music == settings.LOUDEST)
+settings.shake = 0
+check("shake off means none", settings.shaking() == 0)
+
+local file
+sys = { get_save_file = function() return "settings" end, save = function(_, d) file = d return true end, load = function() return file or {} end }
+settings.save()
+settings.music, settings.sound, settings.shake = 1, 1, 1
+settings.load()
+check("settings come back", settings.music == settings.LOUDEST and settings.sound == 0 and settings.shake == 0)
+file = { music = 99, sound = "loud", shake = 0.5 }
+settings.load()
+check("damaged settings are ignored", settings.music == settings.LOUDEST and settings.sound == 0 and settings.shake == 0)
+print(passed .. " tests passed")
