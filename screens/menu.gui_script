@@ -1,0 +1,146 @@
+-- The words of the main menu. Each page is a list of rows, and the keys and
+-- the mouse work the same way on all of them.
+local kit = require("screens.kit")
+local settings = require("game.settings")
+local sound = require("game.sound")
+local state = require("game.state")
+
+local LEFT, BOTTOM, GAP = 96, 126, 46
+local QUIET = kit.colour("b9bdf0")
+
+local show                                        -- defined below
+
+local function start(self, new)
+	self.leaving = true
+	gui.animate(self.page, "color.w", 0, gui.EASING_OUTQUAD, 0.5)
+	msg.post("/story", "start", { new = new })
+end
+
+-- A row has words, and something it does when chosen. A row with "value" can
+-- also be changed with left and right.
+local function volume(name)
+	return function() return settings[name] == 0 and "Off" or tostring(settings[name]) end
+end
+local PAGES = {
+	main = function()
+		local rows = {
+			{ "Play", function(self) if state.seen.waking then show(self, "sure") else start(self, true) end end },
+			{ "Settings", function(self) show(self, "settings") end },
+		}
+		if state.seen.waking then table.insert(rows, 1, { "Continue", function(self) start(self, false) end }) end
+		return rows
+	end,
+	sure = function()
+		return {
+			{ "Keep my game", function(self) show(self, "main") end },
+			{ "Start again", function(self) start(self, true) end },
+		}, "This will replace your saved game."
+	end,
+	settings = function()
+		return {
+			{ "Music", name = "music", value = volume("music") },
+			{ "Sound", name = "sound", value = volume("sound") },
+			{ "Screen shake", name = "shake", value = function() return settings.SHAKES[settings.shake + 1] end },
+			{ "Back", function(self) show(self, "main") end },
+		}
+	end,
+}
+
+local function select(self, index, quietly)
+	if index == self.index then return end
+	self.index = index
+	if not quietly then sound.play("click", 0.3, 1.3) end
+	for i, row in ipairs(self.rows) do
+		local on = i == index
+		gui.animate(row.root, "position.x", on and 14 or 0, gui.EASING_OUTQUAD, 0.12)
+		gui.set_color(row.label, on and kit.WHITE or QUIET)
+		if row.shown then gui.set_color(row.shown, on and kit.CYAN or QUIET) end
+		gui.set_enabled(row.mark, on)
+	end
+end
+
+show = function(self, name)
+	if self.page then
+		gui.delete_node(self.page)
+		sound.play("click", 0.4)
+	end
+	self.name, self.page, self.index = name, kit.root(), nil
+	local words
+	self.rows, words = PAGES[name]()
+	for i, row in ipairs(self.rows) do
+		local y = BOTTOM + (#self.rows - i) * GAP
+		row.y, row.root = y, kit.root()
+		gui.set_parent(row.root, self.page)
+		row.mark = kit.root()
+		gui.set_parent(row.mark, row.root)
+		local glow = kit.image(row.mark, LEFT - 70, y - 48, "glow", kit.width(row[1], "title") + 140, 124)
+		gui.set_color(glow, vmath.vector4(0.15, 0.5, 0.75, 0.5))
+		gui.set_blend_mode(glow, gui.BLEND_ADD)
+		local point = kit.box(row.mark, LEFT - 24, y + 14, 10, 10, kit.CYAN)
+		gui.set_pivot(point, gui.PIVOT_CENTER)
+		gui.set_rotation(point, vmath.vector3(0, 0, 45))
+		row.label = kit.text(row.root, LEFT, y + 28, row[1], "title")
+		if row.value then row.shown = kit.text(row.root, LEFT + 330, y + 28, row.value(), "title") end
+	end
+	if words then
+		local block = kit.text(self.page, LEFT, BOTTOM + #self.rows * GAP + 8, words)
+		gui.set_leading(block, 1.5)
+		gui.set_pivot(block, gui.PIVOT_SW)
+	end
+	gui.set_color(self.page, vmath.vector4(1, 1, 1, 0))
+	gui.animate(self.page, "color.w", 1, gui.EASING_OUTQUAD, 0.25)
+	select(self, 1, true)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	gui.set_render_order(3)                       -- below the HUD, so its fade covers this
+	show(self, "main")
+end
+
+local function change(self, by)
+	local row = self.rows[self.index]
+	if not row.value or not settings.change(row.name, by) then return end
+	gui.set_text(row.shown, row.value())
+	settings.save()
+	sound.play(row.name == "shake" and "click" or "chime", 0.4)
+end
+
+local function choose(self)
+	local row = self.rows[self.index]
+	if row.value then change(self, 1) else row[2](self) end
+end
+
+-- Which row the mouse is over.
+local function under(self, x, y)
+	for i, row in ipairs(self.rows) do
+		local right = LEFT + (row.value and 450 or kit.width(row[1], "title") + 40)
+		if x > LEFT - 40 and x < right and y > row.y - 8 and y < row.y + GAP - 8 then return i end
+	end
+end
+
+function on_input(self, action_id, action)
+	if self.leaving then return end
+	if not action_id then                         -- the mouse moved
+		if action.x ~= self.x or action.y ~= self.y then
+			self.x, self.y = action.x, action.y
+			local i = under(self, action.x, action.y)
+			if i then select(self, i) end
+		end
+		return
+	end
+	if not (action.pressed or action.repeated) then return end
+	if action_id == hash("up") then select(self, (self.index - 2) % #self.rows + 1)
+	elseif action_id == hash("down") then select(self, self.index % #self.rows + 1)
+	elseif action_id == hash("left") then change(self, -1)
+	elseif action_id == hash("right") then change(self, 1)
+	elseif not action.pressed then return
+	elseif action_id == hash("jump") or action_id == hash("use") or action_id == hash("enter") then choose(self)
+	elseif action_id == hash("back") then if self.name ~= "main" then show(self, "main") end
+	elseif action_id == hash("touch") then
+		local i = under(self, action.x, action.y)
+		if not i then return end
+		select(self, i, true)
+		if self.rows[i].value then change(self, action.x < LEFT + 320 and -1 or 1) else choose(self) end
+	end
+end

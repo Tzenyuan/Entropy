@@ -1,0 +1,217 @@
+-- The Research Journal: a real notebook the hero writes in. The examples are
+-- the player's own experiments, not a textbook's. Each finished puzzle adds a
+-- page, and the arrow keys turn them.
+local kit = require("screens.kit")
+local dead_lift = require("data.dead_lift")
+local the_gap = require("data.the_gap")
+local stop_the_fall = require("data.stop_the_fall")
+local the_drop = require("data.the_drop")
+local the_switch = require("data.the_heavy_switch")
+local the_cart = require("data.the_runaway_cart")
+local records = require("data.records")
+local pages = require("game.pages")
+local drop = require("physics.drop")
+local fall = require("physics.fall")
+local lift = require("physics.lift")
+local push = require("physics.push")
+local sound = require("game.sound")
+local state = require("game.state")
+
+local LEFT, RIGHT, WIDTH = 188, 664, 420
+local BLUE, PURPLE = kit.colour("0e6f8e"), kit.colour("8a3fb0")
+
+-- Handwriting that sits on the page's ruled lines, which are 30 pixels apart.
+local function write(parent, x, line, words, colour)
+	local node = kit.text(parent, x, 593 - 30 * line, words, "chalk", colour)
+	gui.set_leading(node, 30 / 16)
+	return node
+end
+
+local function tidy(n) return string.format("%.3g", n) end
+
+-- ------------------------------------------------- what is different on each page
+
+local function lift_working(mass, force)
+	local weight, a = lift.weight(mass), lift.acceleration(mass, force)
+	return kit.number(force) .. " N − " .. kit.number(weight) .. " N\n= " .. kit.number(force - weight)
+		.. " N\n= " .. mass .. " kg × " .. tidy(a) .. " m/s²"
+end
+
+local function push_working(name, mass)
+	local p = the_gap.push
+	return name .. ": " .. p.force .. " N ÷ " .. mass .. " kg = " .. tidy(p.force / mass) .. " m/s²\nafter "
+		.. p.seconds .. " s: " .. tidy(push.speed(mass, p)) .. " m/s"
+end
+
+local PAGES = {
+	{
+		name = "seven_days",
+		page = { heading = { "The seven", "days" }, idea = "", note = "In real physics, entropy measures how spread out energy is. Left alone, energy only ever spreads out more." },
+		formula = "",
+		draw = function(root) end,
+		-- Days 1 to 3 on the left page and the rest on the right.
+		example = function(p)
+			for day, record in ipairs(records) do
+				local heard = state.seen["day" .. day]
+				gui.set_text(p.days[day], (kit.wrap("Day " .. day .. ": " .. (heard and record.note or "?"), WIDTH - 10, "chalk")))
+				gui.set_color(p.days[day], heard and kit.INK or kit.colour("b99f86"))
+			end
+			return ""
+		end,
+	},
+	{
+		name = "the_drop", page = the_drop.journal, formula = the_drop.journal.formula,
+		draw = function(root)
+			kit.image(root, 742, 430, "ui_dropSketch", 260, 230)
+			kit.text(root, 924, 650, "half a second\nbetween each", "chalk", BLUE)
+		end,
+		example = function()
+			local words, paper = "Dr Cole's lock\n5 × 2 s × 2 s = 20 m\nspeed: 2 s × 10 m/s² = 20 m/s", the_drop.weights[1]
+			return words .. "\nPaper in air: 20 m in " .. tidy(drop.time(20, paper.top)) .. " s\nPaper with no air: 2 s"
+		end,
+	},
+	{
+		name = "the_heavy_switch", page = the_switch.journal, formula = the_switch.journal.formula,
+		draw = function(root)
+			kit.image(root, 740, 436, "ui_switchSketch", 330, 190)
+			kit.text(root, 748, 650, "10 N/kg", "chalk", BLUE)
+			kit.text(root, 958, 650, "5 N/kg", "chalk", BLUE)
+		end,
+		example = function()
+			return "Switch 1\n60 kg × 10 N/kg = 600 N\nSwitch 2\n120 kg × 5 N/kg = 600 N\nTwice the mass, half the gravity:\nthe same weight"
+		end,
+	},
+	{
+		name = "the_runaway_cart", page = the_cart.journal, formula = the_cart.journal.formula,
+		draw = function(root)
+			kit.image(root, 740, 436, "ui_cartSketch", 330, 190)
+			kit.text(root, 748, 654, "speed", "chalk", kit.INK)
+			kit.text(root, 1010, 462, "time", "chalk", kit.INK)
+			kit.text(root, 846, 584, "hands off", "chalk", PURPLE)
+			kit.text(root, 996, 560, "push back", "chalk", BLUE)
+		end,
+		example = function()
+			local mass = the_cart.mass.cart + the_cart.mass.player
+			return "The tram and me: " .. mass .. " kg\n" .. the_cart.push .. " N ÷ " .. mass .. " kg = 2 m/s²\n4 to 8 m/s: 2 s\nHands off: 8 m/s at every post\nStopping: 8 ÷ 2 = 4 s, and 16 m"
+		end,
+	},
+	{
+		name = "dead_lift", page = dead_lift.journal, formula = "overall force\n= mass × acceleration",
+		draw = function(root)
+			kit.image(root, 770, 418, "ui_liftSketch", 230, 250)
+			kit.text(root, 922, 646, "motor", "chalk", BLUE)
+			kit.text(root, 922, 474, "weight", "chalk", PURPLE)
+		end,
+		example = function()
+			local words = "The lift\n" .. lift_working(200, lift.force_for(200, dead_lift.safe_acceleration))
+			for _, r in ipairs(state.experiments) do
+				if r.acceleration > 0 and r.force * 10 % r.mass == 0 then       -- a test with tidy numbers
+					return words .. "\nMy test on the rig\n" .. lift_working(r.mass, r.force)
+				end
+			end
+			return words
+		end,
+	},
+	{
+		name = "the_gap", page = the_gap.journal, formula = "push on crate = push on me",
+		draw = function(root)
+			kit.image(root, 712, 444, "ui_pushSketch", 320, 200)
+			kit.text(root, 700, 516, "push on\ncrate", "chalk", BLUE)
+			kit.text(root, 972, 516, "push on\nme", "chalk", BLUE)
+		end,
+		example = function()
+			return "The second gap\n" .. push_working("me", the_gap.player) .. "\n" .. push_working("crate", 120)
+				.. "\nTwice my mass, so half my speed."
+		end,
+	},
+	{
+		name = "stop_the_fall", page = stop_the_fall.journal, formula = stop_the_fall.journal.formula,
+		draw = function(root)
+			kit.image(root, 712, 444, "ui_stopSketch", 320, 200)
+			kit.text(root, 690, 654, "speed", "chalk", BLUE)
+			kit.text(root, 966, 474, "time", "chalk", BLUE)
+		end,
+		example = function()
+			local mass, start, speed = stop_the_fall.mass, stop_the_fall.force.start, 6
+			local force = lift.force_for(mass, stop_the_fall.safe)
+			local seconds, metres = fall.stopping(speed, stop_the_fall.safe)
+			return "Slowing down\n" .. kit.number(force) .. " N − " .. kit.number(start) .. " N = " .. kit.number(force - start)
+				.. " N\n" .. kit.number(force - start) .. " N ÷ " .. kit.number(mass) .. " kg = " .. tidy(stop_the_fall.safe) .. " m/s²\n"
+				.. speed .. " m/s ÷ " .. tidy(stop_the_fall.safe) .. " m/s² = " .. tidy(seconds) .. " s\naverage "
+				.. tidy(speed / 2) .. " m/s × " .. tidy(seconds) .. " s = " .. tidy(metres) .. " m"
+		end,
+	},
+}
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	gui.set_render_order(9)
+	self.root = kit.root()
+	kit.box(self.root, -640, -360, 2560, 1440, vmath.vector4(0.02, 0.02, 0.06, 0.82))
+	self.book = kit.root()
+	gui.set_parent(self.book, self.root)
+	kit.image(self.book, 150, 56, "ui_page", 980, 620)
+	for _, p in ipairs(PAGES) do
+		local root = kit.root()
+		gui.set_parent(root, self.book)
+		for i, words in ipairs(p.page.heading) do
+			gui.set_scale(kit.text(root, LEFT, 676 - i * 40, words, "chalk", kit.INK), vmath.vector3(2, 2, 1))
+		end
+		write(root, LEFT, 2, kit.wrap(p.page.idea, WIDTH, "chalk"), kit.INK)
+		write(root, LEFT, 13, kit.wrap(p.page.note, WIDTH, "chalk"), kit.colour("8a6f66"))
+		p.draw(root)
+		write(root, RIGHT, 6, p.formula, BLUE)
+		p.words = write(root, RIGHT, 8, "", kit.INK)
+		if p.name == "seven_days" then
+			p.days = {}
+			for day = 1, #records do p.days[day] = write(root, day <= 3 and LEFT or RIGHT, day <= 3 and day * 3 - 1 or (day - 4) * 3, "", kit.INK) end
+		end
+		p.root = root
+	end
+	kit.key(self.root, 566, 14, "J")
+	kit.text(self.root, 604, 36, "Close")
+	self.turning = kit.root()
+	gui.set_parent(self.turning, self.root)
+	kit.key(self.turning, 690, 14, "<")
+	kit.key(self.turning, 724, 14, ">")
+	kit.text(self.turning, 762, 36, "Turn the page")
+	gui.set_enabled(self.root, false)
+end
+
+local function show(self, number)
+	self.number = number
+	for _, p in ipairs(PAGES) do gui.set_enabled(p.root, p.name == self.list[number]) end
+end
+
+function on_message(self, message_id)
+	if message_id ~= hash("open") then return end
+	self.list = pages.list(state)
+	self.count = #self.list
+	for _, p in ipairs(PAGES) do
+		if p.name == "seven_days" or state.solved[p.name] then gui.set_text(p.words, p.example(p)) end
+	end
+	self.open, state.busy = true, true
+	sound.play("page", 0.8)
+	gui.set_enabled(self.root, true)
+	gui.set_enabled(self.turning, self.count > 1)
+	show(self, self.count)                                       -- the newest page first
+	gui.set_position(self.book, vmath.vector3(0, -60, 0))
+	gui.animate(self.book, "position.y", 0, gui.EASING_OUTBACK, 0.35)
+end
+
+function on_input(self, action_id, action)
+	if not self.open or not action.pressed then return end
+	local turn = action_id == hash("right") and 1 or action_id == hash("left") and -1
+	if turn then
+		local number = math.max(1, math.min(self.count, self.number + turn))
+		if number ~= self.number then
+			sound.play("page", 0.7, 1.1)
+			show(self, number)
+		end
+		return
+	end
+	self.open = false
+	sound.play("page", 0.6, 0.8)
+	gui.set_enabled(self.root, false)
+	timer.delay(0.05, false, function() state.busy = state.scene or false end)
+end
