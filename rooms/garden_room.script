@@ -1,0 +1,32 @@
+-- The glass garden: where the Gravity Glove is found, and the heavy switches.
+local puzzle = require("data.the_heavy_switch")
+local room = require("rooms.room")
+local state = require("game.state")
+
+function init(self)
+	room.enter(self, {
+		place = "The Glass Garden", flag = "garden_room", solved = "the_heavy_switch",
+		say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.24, 0.25, 0.46, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back" end, to = { room = "drop", x = 760 } },
+			{ x = 1235, words = function() return "Go down to the trams" end, to = { room = "hall", x = 60 } },
+		},
+	})
+end
+
+final = room.final
+update = room.update
+on_input = room.on_input
+
+function on_message(self, message_id, message)
+	if message_id == hash("found_glove") then
+		room.say(self, "glove", puzzle.glove)
+	elseif message_id == hash("solved") then
+		room.say(self, "garden_talk", puzzle.say.solved, function()
+			state.solved.the_heavy_switch, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post("main:/screens#hud", "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		end)
+	else
+		room.on_message(self, message_id, message)
+	end
+end

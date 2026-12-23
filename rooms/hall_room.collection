@@ -1,0 +1,768 @@
+name: "hall_room"
+scale_along_z: 0
+embedded_instances {
+  id: "sky"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sky\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/outside.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 336 y: 180 z: -0.95 }
+}
+embedded_instances {
+  id: "skyline"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"skyline\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/outside.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 390 y: 76 z: -0.9 }
+}
+instances {
+  id: "far1"
+  prototype: "/scenery/adrift.go"
+  position { x: 330 y: 216 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "13" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "far2"
+  prototype: "/scenery/adrift.go"
+  position { x: 600 y: 262 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "16" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "far3"
+  prototype: "/scenery/adrift.go"
+  position { x: 760 y: 300 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "far_buildings"
+  children: "far1"
+  children: "far2"
+  children: "far3"
+  data: ""
+  position { x: 0 y: 0 z: -0.85 }
+}
+instances {
+  id: "near1"
+  prototype: "/scenery/adrift.go"
+  position { x: 420 y: 120 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "15" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near2"
+  prototype: "/scenery/adrift.go"
+  position { x: 830 y: 258 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "17" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near3"
+  prototype: "/scenery/adrift.go"
+  position { x: 620 y: 40 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "19" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock1"
+  prototype: "/scenery/adrift.go"
+  position { x: 520 y: 238 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock2"
+  prototype: "/scenery/adrift.go"
+  position { x: 700 y: 96 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock3"
+  prototype: "/scenery/adrift.go"
+  position { x: 940 y: 140 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "flock1"
+  prototype: "/scenery/flock.go"
+  position { x: 240 y: 240 z: 0.05 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "240" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "1100" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "wait" value: "0" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "near_buildings"
+  children: "near1"
+  children: "near2"
+  children: "near3"
+  children: "nrock1"
+  children: "nrock2"
+  children: "nrock3"
+  children: "flock1"
+  data: ""
+  position { x: 0 y: 0 z: -0.8 }
+}
+embedded_instances {
+  id: "room_left"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"hall_left\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 300 y: 180 z: -0.6 }
+}
+embedded_instances {
+  id: "room_right"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"hall_right\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1260 y: 180 z: -0.6 }
+}
+embedded_instances {
+  id: "solids"
+  data: "embedded_components {\n  id: \"solids\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 231.0 y: 32.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 1329.0 y: 32.0 }\\n    rotation { }\\n    index: 3\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: -13.0 y: 282.0 }\\n    rotation { }\\n    index: 6\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 1513.0 y: 282.0 }\\n    rotation { }\\n    index: 9\\n    count: 3\\n  }\\n  data: 271.0\\n  data: 32.0\\n  data: 10.0\\n  data: 211.0\\n  data: 32.0\\n  data: 10.0\\n  data: 27.0\\n  data: 218.0\\n  data: 10.0\\n  data: 27.0\\n  data: 218.0\\n  data: 10.0\\n}\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "rail0"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 24 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 72 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 120 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 168 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail4"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 216 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail5"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 264 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail6"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 312 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail7"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 360 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail8"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 408 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail9"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 456 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail10"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 504 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail11"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 552 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail12"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 600 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail13"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 648 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail14"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 696 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail15"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 744 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail16"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 792 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail17"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 840 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail18"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 888 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail19"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 936 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail20"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 984 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail21"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1032 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail22"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1080 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail23"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1128 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail24"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1176 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail25"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1224 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail26"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1272 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail27"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1320 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail28"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1368 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail29"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1416 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail30"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1464 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "rail31"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"rail\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1512 y: 42.5 z: -0.13 }
+}
+embedded_instances {
+  id: "stay0"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"stay\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 575 y: 213.5 z: -0.3 }
+}
+embedded_instances {
+  id: "stay1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"stay\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 750 y: 213.5 z: -0.3 }
+}
+embedded_instances {
+  id: "stay2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"stay\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 925 y: 213.5 z: -0.3 }
+}
+embedded_instances {
+  id: "stay3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"stay\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1075 y: 213.5 z: -0.3 }
+}
+embedded_instances {
+  id: "sensor1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sensor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.561 y: 0.722 z: 0.910 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"-\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 47.5 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 588 y: 111.5 z: -0.14 }
+}
+embedded_instances {
+  id: "sensor2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sensor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.561 y: 0.722 z: 0.910 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"-\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 47.5 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 636 y: 111.5 z: -0.14 }
+}
+embedded_instances {
+  id: "sensor3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sensor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.561 y: 0.722 z: 0.910 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"-\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 47.5 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 684 y: 111.5 z: -0.14 }
+}
+embedded_instances {
+  id: "sensor4"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sensor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.561 y: 0.722 z: 0.910 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"-\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 47.5 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 732 y: 111.5 z: -0.14 }
+}
+embedded_instances {
+  id: "sensor5"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sensor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.561 y: 0.722 z: 0.910 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"-\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 47.5 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 780 y: 111.5 z: -0.14 }
+}
+embedded_instances {
+  id: "sensor6"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sensor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.561 y: 0.722 z: 0.910 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"-\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 47.5 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 828 y: 111.5 z: -0.14 }
+}
+embedded_instances {
+  id: "sensor7"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sensor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.561 y: 0.722 z: 0.910 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"-\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 47.5 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 876 y: 111.5 z: -0.14 }
+}
+embedded_instances {
+  id: "banner"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"banner\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 732 y: 214 z: -0.15 }
+}
+embedded_instances {
+  id: "pscreen_l"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"pscreen_l\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1247 y: 112 z: -0.2 }
+}
+embedded_instances {
+  id: "pscreen_r"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"pscreen_r\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1426 y: 112 z: -0.2 }
+}
+embedded_instances {
+  id: "pdoor1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"pdoor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1336 y: 112 z: -0.19 }
+}
+embedded_instances {
+  id: "pdoor2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"pdoor\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1364 y: 112 z: -0.19 }
+}
+embedded_instances {
+  id: "door_sign"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"door_sign\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 0.812 z: 0.478 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0.02 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1350 y: 206 z: -0.18 }
+}
+embedded_instances {
+  id: "tram"
+  children: "tram_lever"
+  data: "embedded_components {\n  id: \"back\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"tram_back\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 34 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"front\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"tram_front\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: -12 z: 0.04 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"cat\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"cat1\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: -31 y: 20 z: 0.012 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"speed\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.549 y: 0.949 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/title.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 116 z: 0.2 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 30 y: 64 z: 0.035 }
+}
+embedded_instances {
+  id: "tram_lever"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"tram_lever\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/hall.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/hall_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 14 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 23 y: 16 z: 0.02 }
+}
+embedded_instances {
+  id: "tram_left_stem"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_stem\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ALPHA\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.3 }
+}
+embedded_instances {
+  id: "tram_left_tip"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_tip\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.31 }
+}
+embedded_instances {
+  id: "tram_left_words"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.369 y: 0.941 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.32 }
+}
+embedded_instances {
+  id: "tram_right_stem"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_stem\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ALPHA\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.3 }
+}
+embedded_instances {
+  id: "tram_right_tip"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_tip\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.31 }
+}
+embedded_instances {
+  id: "tram_right_words"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.369 y: 0.941 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.32 }
+}
+embedded_instances {
+  id: "wind1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind4"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind5"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind6"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind7"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind8"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "wind9"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wind\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wind.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+instances {
+  id: "echo"
+  prototype: "/scenery/echo.go"
+  position { x: 346 y: 64 z: -0.06 }
+  component_properties {
+    id: "script"
+    properties { id: "room" value: "hall" type: PROPERTY_TYPE_HASH }
+    properties { id: "picture" value: "echo_think" type: PROPERTY_TYPE_HASH }
+  }
+}
+instances {
+  id: "radio"
+  prototype: "/scenery/radio.go"
+  position { x: 225 y: 64 z: -0.07 }
+  component_properties {
+    id: "script"
+    properties { id: "day" value: "4" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "player"
+  prototype: "/player/player.go"
+  position { x: 60 y: 66 z: 0 }
+}
+embedded_instances {
+  id: "cart_rig"
+  data: "components {\n  id: \"script\"\n  component: \"/rig/cart.script\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "story"
+  data: "components {\n  id: \"script\"\n  component: \"/rooms/hall_room.script\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "robot"
+  prototype: "/scenery/robot.go"
+  position { x: 440 y: 64 z: -0.05 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "270" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "470" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "room" value: "hall" type: PROPERTY_TYPE_HASH }
+  }
+}
+embedded_instances {
+  id: "looks"
+  data: "components {\n  id: \"script\"\n  component: \"/rooms/looks.script\"\n  properties { id: \"room\" value: \"hall\" type: PROPERTY_TYPE_HASH }\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "effects"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/effects.script\"\n}\nembedded_components {\n  id: \"bit\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/bit.go\\\"\\n\"\n}\nembedded_components {\n  id: \"rubble\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/rubble.go\\\"\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "door_lamp"
+  prototype: "/scenery/light.go"
+  position { x: 47 y: 166 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.35, 1.2, 1.45" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "34" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "120" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "lamp1"
+  prototype: "/scenery/light.go"
+  position { x: 90 y: 268 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.4, 1.0, 0.6" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "190" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "lamp2"
+  prototype: "/scenery/light.go"
+  position { x: 280 y: 284 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.4, 1.0, 0.6" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "190" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "lamp3"
+  prototype: "/scenery/light.go"
+  position { x: 450 y: 278 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.4, 1.0, 0.6" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "190" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "board"
+  prototype: "/scenery/light.go"
+  position { x: 150 y: 150 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.6, 0.9, 1.4" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "26" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "snacks"
+  prototype: "/scenery/light.go"
+  position { x: 424 y: 110 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.3, 0.6, 0.5" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "24" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "80" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "lamp4"
+  prototype: "/scenery/light.go"
+  position { x: 1210 y: 274 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.4, 1.0, 0.6" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "190" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "lamp5"
+  prototype: "/scenery/light.go"
+  position { x: 1370 y: 268 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.4, 1.0, 0.6" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "190" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "exit_lamp"
+  prototype: "/scenery/light.go"
+  position { x: 1440 y: 166 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.35, 1.2, 1.45" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "34" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "120" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "test1"
+  prototype: "/scenery/light.go"
+  position { x: 600 y: 150 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.7, 0.75, 1.4" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "190" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "test2"
+  prototype: "/scenery/light.go"
+  position { x: 800 y: 150 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.7, 0.75, 1.4" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "190" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "drop1"
+  prototype: "/scenery/light.go"
+  position { x: 560 y: 60 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.9, 0.6, 1.3" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "180" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "drop2"
+  prototype: "/scenery/light.go"
+  position { x: 1060 y: 60 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.9, 0.6, 1.3" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "180" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "camera"
+  prototype: "/camera/camera.go"
+  position { x: 320 y: 180 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "1500" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "bottom" value: "-20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "top" value: "380" type: PROPERTY_TYPE_NUMBER }
+  }
+}

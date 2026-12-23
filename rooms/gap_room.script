@@ -1,0 +1,89 @@
+-- What happens on the broken bridge besides the puzzle itself: conversations,
+-- the city's shudders, hints, and the doors at each end.
+local lights = require("game.lights")
+local puzzle = require("data.the_gap")
+local quake = require("rooms.quake")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD = "main:/screens#hud"
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	lights.ambient = vmath.vector4(0.27, 0.24, 0.46, 1)
+	quake.init(self, 26)
+	sound.level("wind", 0.3)
+	self.back = use.add({ x = 47, y = 64, go = "lift", words = function() return "Go back" end })
+	self.exit = use.add({ x = 2085, y = 64, words = function() return "Open the door" end })
+	if not state.seen.gap_room then
+		state.seen.gap_room = true
+		msg.post(HUD, "place", { text = "The Sky Bridge" })
+	end
+end
+
+function final(self)
+	sound.level("wind", 0)
+	use.remove(self.back) use.remove(self.exit)
+end
+
+local function talk(self, lines, flag, low)
+	self.talking = flag
+	msg.post(HUD, "talk", { lines = lines, done = msg.url(), low = low })
+end
+
+function update(self, dt)
+	quake.update(self, dt)
+	if state.busy or state.riding or state.held or self.talking then return end
+	local x = go.get_position("/player").x
+	if not state.seen.floated and x > 206 then
+		talk(self, puzzle.say.enter, "floated")
+	elseif not state.seen.first_gap and x > 612 and x < 800 then
+		msg.post("/camera", "look", { x = 860, y = 150, speed = 1.6 })
+		talk(self, puzzle.say.first_gap, "first_gap", true)
+	elseif state.seen.far_side and not state.solved.the_gap and x > 1930 then
+		sound.play("swell", 0.8)                 -- a quiet moment with the Engine
+		msg.post("/camera", "look", { x = 1880, y = 150, speed = 1.1 })
+		self.talking = "the_gap"
+		state.busy = true
+		timer.delay(1.4, false, function() talk(self, puzzle.say.solved, "the_gap", true) end)
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("blink") then
+		quake.blink(self, message.seconds)
+	elseif message_id == hash("crossed") then
+		if message.gap == 1 then
+			sound.play("chime", 0.5)
+			msg.post(HUD, "bark", { lines = puzzle.say.across })
+		end
+	elseif message_id == hash("talked") then
+		local flag = self.talking
+		self.talking = nil
+		msg.post("/camera", "look_away")
+		if flag == "the_gap" then
+			state.solved.the_gap, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		else
+			state.seen[flag] = true
+			if flag == "floated" then
+				msg.post(HUD, "keys", { { "A", "D", "Pull along the rail" } })
+				timer.delay(6, false, function() msg.post(HUD, "keys", {}) end)
+			end
+		end
+	elseif message_id == hash("use") then
+		if message.go then
+			msg.post("main:/rooms", "go_to", { room = "lift", x = 1240, y = 576 })
+		else
+			msg.post("main:/rooms", "go_to", { room = "core", x = 60, y = 64 })
+		end
+	end
+end
+
+function on_input(self, action_id, action)
+	if action_id == hash("hint") and action.pressed and not state.busy and not state.solved.the_gap then
+		state.hints = state.hints % #puzzle.hints + 1
+		msg.post(HUD, "bark", { lines = { puzzle.hints[state.hints] } })
+	end
+end

@@ -1,0 +1,39 @@
+-- Plays the sounds other scripts ask for through game/sound.lua, at the volume
+-- the player chose.
+local settings = require("game.settings")
+
+local LOOPS = { music = 0.5, wind = 0, hum = 0, water = 0, harp = 0, pulse = 0, drums = 0 }     -- always playing, at these levels
+local MUSIC = { music = true, harp = true, pulse = true, drums = true }     -- the layers of the tune
+
+function init(self)
+	self.now, self.goal, self.heard = {}, {}, {}
+	for name, gain in pairs(LOOPS) do
+		self.now[name], self.goal[name] = 0, gain
+		sound.play("#" .. name, { gain = 0 })
+	end
+end
+
+function update(self, dt)
+	for name, goal in pairs(self.goal) do
+		local now = self.now[name]
+		if now ~= goal then
+			now = now + (goal - now) * math.min(1, dt * (name == "hum" and 12 or 1.2))
+			if math.abs(goal - now) < 0.003 then now = goal end
+			self.now[name] = now
+		end
+		local gain = now * settings.volume(MUSIC[name] and "music" or "sound")
+		if gain ~= self.heard[name] then
+			self.heard[name] = gain
+			sound.set_gain("#" .. name, gain)
+		end
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("play") then
+		sound.play("#" .. message.name, { gain = message.gain * settings.volume("sound"), speed = message.pitch })
+	elseif message_id == hash("level") then
+		self.goal[message.name] = message.gain
+		if message.name == "hum" then go.set("#hum", "speed", message.pitch) end
+	end
+end

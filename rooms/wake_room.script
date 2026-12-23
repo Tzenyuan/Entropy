@@ -1,0 +1,44 @@
+-- What happens in the first room: the lights stutter on, you get up, and NOVA
+-- says good morning.
+local lights = require("game.lights")
+local quake = require("rooms.quake")
+local sound = require("game.sound")
+local state = require("game.state")
+local story = require("data.story")
+local use = require("game.use")
+
+local HUD = "main:/screens#hud"
+
+function init(self)
+	lights.ambient = vmath.vector4(0.22, 0.22, 0.42, 1)
+	quake.init(self, 26)
+	self.door = use.add({ x = 1566, y = 64, words = function() return "Go through the door" end })
+	if state.asleep then lights.power = 0 end
+end
+
+function final(self) use.remove(self.door) end
+
+local function wake(self)
+	self.waking = true
+	quake.blink(self, 2.2)
+	sound.play("clunk", 0.5)
+	timer.delay(2.4, false, function()
+		msg.post(HUD, "place", { text = "Research Laboratory" })
+		msg.post(HUD, "talk", { lines = story.waking, done = msg.url() })
+		timer.delay(0.8, false, function() state.asleep = false end)
+	end)
+end
+
+function update(self, dt)
+	if state.opening then return end
+	if state.asleep and not self.waking then wake(self) end
+	quake.update(self, dt)
+end
+
+function on_message(self, message_id)
+	if message_id == hash("use") then
+		msg.post("main:/rooms", "go_to", { room = "drop", x = 60, y = 64 })
+	elseif message_id == hash("talked") then
+		state.seen.waking = true                 -- only once it has all been heard
+	end
+end

@@ -1,0 +1,34 @@
+-- The tram hall: two platforms with a long drop between them.
+local puzzle = require("data.the_runaway_cart")
+local quake = require("rooms.quake")
+local room = require("rooms.room")
+local state = require("game.state")
+
+function init(self)
+	room.enter(self, {
+		place = "Tram Hall, Line 3", flag = "hall_room", solved = "the_runaway_cart", quake = 13,
+		say = puzzle.say, hints = puzzle.hints,
+		doors = {
+			{ x = 47, words = function() return "Go back up" end, to = { room = "garden", x = 1230 } },
+			{ x = 1440, words = function() return "Go to Workshop 3" end, to = { room = "lift", x = 70 } },
+		},
+	})
+	if not state.seen.hall_room then             -- a hard drop, just as we arrive
+		timer.delay(0.7, false, function() quake.now(self, 6) end)
+	end
+end
+
+final = room.final
+update = room.update
+on_input = room.on_input
+
+function on_message(self, message_id, message)
+	if message_id == hash("solved") then
+		room.say(self, "hall_talk", puzzle.say.solved, function()
+			state.solved.the_runaway_cart, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post("main:/screens#hud", "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		end)
+	else
+		room.on_message(self, message_id, message)
+	end
+end

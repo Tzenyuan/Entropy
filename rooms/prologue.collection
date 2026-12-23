@@ -1,0 +1,7 @@
+name: "prologue"
+scale_along_z: 0
+embedded_instances {
+  id: "story"
+  data: "components {\n  id: \"gui\"\n  component: \"/screens/prologue.gui\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
