@@ -1,0 +1,25 @@
+# Private notes, never upload
+*.private.md
+
+# Only the pages meant for readers are public
+*.md
+!/README.md
+!/Judge Guide.md
+
+# Defold build output and local editor files
+/build/
+/bundle/
+/.internal/
+/.editor_settings
+
+# Local settings and secrets
+.env
+.env.*
+.claude/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Python leftovers
+__pycache__/

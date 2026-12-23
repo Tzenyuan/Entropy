@@ -1,0 +1,16 @@
+key_trigger { input: KEY_LEFT action: "left" }
+key_trigger { input: KEY_A action: "left" }
+key_trigger { input: KEY_RIGHT action: "right" }
+key_trigger { input: KEY_D action: "right" }
+key_trigger { input: KEY_SPACE action: "jump" }
+key_trigger { input: KEY_UP action: "up" }
+key_trigger { input: KEY_W action: "up" }
+key_trigger { input: KEY_DOWN action: "down" }
+key_trigger { input: KEY_S action: "down" }
+key_trigger { input: KEY_E action: "use" }
+key_trigger { input: KEY_ESC action: "back" }
+key_trigger { input: KEY_H action: "hint" }
+key_trigger { input: KEY_J action: "journal" }
+key_trigger { input: KEY_ENTER action: "enter" }
+key_trigger { input: KEY_TAB action: "goal" }
+mouse_trigger { input: MOUSE_BUTTON_LEFT action: "touch" }
