@@ -1,0 +1,73 @@
+-- Follows the player and slides the background layers to create depth. Other
+-- scripts can borrow the camera with a "look" message, to frame a machine.
+local state = require("game.state")
+local view = require("game.view")
+local settings = require("game.settings")
+
+go.property("left", 0)
+go.property("right", 1600)
+go.property("bottom", 0)
+go.property("top", 360)
+
+local HALF_W, HALF_H = 320, 180
+-- Depth 0 moves with the room. Depth 1 is so far away it follows the camera.
+-- A negative depth is in front of the room, so it rushes past.
+local LAYERS = {
+	{ "/sky", 1 }, { "/skyline", 0.86 }, { "/far_buildings", 0.7 }, { "/near_buildings", 0.5 }, { "/front", -0.3 },
+}
+
+-- Stop on whole screen pixels, otherwise pixel art shimmers.
+local function snap(x) return math.floor(x * 2 + 0.5) / 2 end
+local function keep(x, low, high) return math.max(low, math.min(high, x)) end
+
+function init(self)
+	self.start = {}
+	for _, layer in ipairs(LAYERS) do
+		if go.exists(layer[1]) then self.start[layer[1]] = go.get_position(layer[1]) end
+	end
+	self.zoom, self.time, self.ahead = 1, 0, 0
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("look") then self.look = message
+	elseif message_id == hash("look_away") then self.look = nil
+	elseif message_id == hash("snap") then self.x, self.y, self.was_x = nil, nil, nil end      -- cut, don't slide
+end
+
+-- late_update runs after everything has moved, so the camera never lags.
+function late_update(self, dt)
+	self.time = self.time + dt
+	local player, look = go.get_position("/player"), self.look
+	local x, y, zoom, speed = player.x, player.y + 74, 1, 5
+	if look then
+		x, y, zoom, speed = look.x or x, look.y or y, look.zoom or 1, look.speed or 2.5
+	else
+		-- Lean a little towards where the player is running.
+		self.ahead = self.ahead + (keep((player.x - (self.was_x or player.x)) / math.max(dt, 0.001) * 0.35, -44, 44) - self.ahead) * math.min(1, dt * 1.5)
+		x = x + self.ahead
+	end
+	self.was_x = player.x
+	local ease = 1 - math.exp(-speed * dt)
+	self.zoom = self.zoom + (zoom - self.zoom) * ease
+	-- Zoomed in, the camera sees less, so it may go nearer to the walls.
+	local w, h = HALF_W / self.zoom, HALF_H / self.zoom
+	x, y = keep(x, self.left + w, self.right - w), keep(y, self.bottom + h, self.top - h)
+	self.x, self.y = self.x or x, self.y or y            -- start in place, without a slide
+	self.x, self.y = self.x + (x - self.x) * ease, self.y + (y - self.y) * (look and ease or 1 - math.exp(-9 * dt))
+
+	-- A bump shakes the picture: a quick wobble that dies away.
+	state.shake = math.max(0, state.shake - state.shake * 4 * dt - 0.4 * dt)
+	local shake = state.shake * settings.shaking()
+	local cx = snap(self.x + math.sin(self.time * 61) * shake * 0.6)
+	local cy = snap(self.y + math.sin(self.time * 47) * shake)
+	-- Lean in while shaking, so the edges of the room never show.
+	view.x, view.y, view.zoom = cx, cy, self.zoom * (1 + shake * 0.0058)
+	go.set_position(vmath.vector3(cx, cy, 0))
+	for _, layer in ipairs(LAYERS) do
+		local place = self.start[layer[1]]
+		if place then
+			go.set_position(vmath.vector3(snap(place.x + (cx - self.left - HALF_W) * layer[2]),
+				snap(place.y + (cy - self.bottom - HALF_H) * layer[2]), place.z), layer[1])
+		end
+	end
+end
