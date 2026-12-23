@@ -1,0 +1,279 @@
+-- The core platform and its lever. physics/fall.lua decides how it falls; this
+-- script reads the lever, shows the forces, and notices how each run ends.
+-- The platform never moves on the screen. scenery/shaft.script slides the
+-- shaft past it instead, using the numbers this script puts in state.fall.
+local fall = require("physics.fall")
+local lift = require("physics.lift")
+local puzzle = require("data.stop_the_fall")
+local state = require("game.state")
+local use = require("game.use")
+local sound = require("game.sound")
+local arrow = require("rig.arrow")
+local kit = require("screens.kit")
+
+local HUD, ROOM = "main:/screens#hud", "/story"
+local DECK, LEVER_X = 64, 392.5
+local LEFT, RIGHT = 300, 660                     -- the platform's two ends
+local ARROW_SCALE = 1 / 700                      -- pixels for each newton
+local NOTCH = 24                                 -- degrees the lever turns for each step
+local DOTS, EVERY = 44, 0.12                     -- the pen's line: how many dots, and seconds between them
+local CLIMB = 7                                  -- seconds to ride back up at the end
+local PEN_LEFT, PEN_STILL, PEN_WIDE = 343, 153, 70
+local GREEN, GOLD, RED = vmath.vector4(0.5, 1, 0.65, 1), vmath.vector4(1, 0.9, 0.6, 1), vmath.vector4(1, 0.45, 0.3, 1)
+
+local function bark(name, lines)                 -- something said only the first time
+	if state.seen[name] then return end
+	state.seen[name] = true
+	msg.post(HUD, "bark", { lines = lines })
+end
+
+local function set_flames(force)
+	local size = force / puzzle.force.start
+	for i = 1, 3 do go.set("/flame" .. i, "scale.y", force == 0 and 0.01 or 0.62 * size ^ 1.6) end
+end
+
+local function show_ride(on)
+	for _, name in ipairs({ "fall_up", "fall_down" }) do (on and arrow.show or arrow.hide)(name) end
+	for i = 1, DOTS do msg.post("/dot" .. i, on and "enable" or "disable") end
+	label.set_text("/panel#speed", on and "" or "0.0 M/S")
+	label.set_text("/panel#ring", on and "" or "HERE")
+	if not on then for _, id in ipairs({ "speed", "ring" }) do go.set("/panel#" .. id, "color", GREEN) end end
+end
+
+local function rest(self)                        -- held by the clamp at the top of the shaft
+	self.mode, self.force, self.run = "rest", puzzle.force.start, nil
+	state.fall = { depth = 0, speed = 0, safe = state.solved.stop_the_fall }
+	state.riding, state.at_wheel = false, nil
+	self.trace, self.next_dot = {}, 0
+	set_flames(0)
+	show_ride(false)
+	msg.post("/jaws", "close")
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.angle = 0
+	rest(self)
+	self.lever = use.add({ x = LEVER_X - 16, y = DECK, reach = 26, rank = 2, words = function()
+		if self.mode == "rest" and state.seen.core_room then return "Take the lever" end
+	end })
+end
+
+function final(self)
+	use.remove(self.lever)
+	state.fall = nil
+	sound.level("wind", 0) sound.level("hum", 0)
+end
+
+-- -------------------------------------------------------------- starting a run
+
+local function snap(self)
+	self.mode, self.force, self.time = "snap", 0, 0
+	state.shake = 7
+	sound.play("snap", 1) sound.play("crash", 0.5, 0.8)
+	msg.post("/jaws", "break")
+	msg.post(ROOM, "blink", { seconds = 0.7 })
+	for _, x in ipairs({ LEFT, RIGHT }) do
+		msg.post("/effects", "burst", { kind = "sparks", x = x, y = 54, count = 22, wide = 20 })
+	end
+	show_ride(true)
+end
+
+local function take(self)
+	state.riding, state.at_wheel, self.mode = true, "core", "creak"
+	msg.post("/player", "hold_wheel", { x = LEVER_X - 20, pose = "brace" })
+	msg.post("/camera", "look", { x = 480, y = 14, speed = 1.7 })
+	sound.play("clunk", 0.6)
+	-- A creak, a longer creak, and then it goes.
+	timer.delay(0.7, false, function() sound.play("snap", 0.25, 0.6) state.shake = 1.5 end)
+	timer.delay(1.5, false, function() sound.play("snap", 0.4, 0.75) state.shake = 2.5 end)
+	timer.delay(2.2, false, function() snap(self) end)
+end
+
+local function begin(self)                       -- from here on, the lever works
+	self.mode = "ride"
+	self.run = { steady = 0, passed = 0, slowest = self.body.speed }
+	state.fall.rings = fall.rings(self.body.depth, puzzle.shaft)
+	msg.post(HUD, "keys", { { "↑", "Pull harder" }, { "↓", "Ease off" }, { "H", "Hint" }, { "E", "Give up" } })
+end
+
+local function engine_starts(self)
+	self.mode, self.force = "talk", puzzle.force.start
+	sound.play("clunk", 0.8, 0.7) sound.play("whoosh", 0.7, 0.7)
+	state.shake = 4
+	if state.seen.falling then begin(self) return end
+	timer.delay(0.9, false, function()
+		msg.post(HUD, "talk", { lines = puzzle.say.falling, done = msg.url() })
+	end)
+end
+
+-- ---------------------------------------------------------------- ending a run
+
+-- It didn't work, so it was the simulator. Static, darkness, and back to the top.
+local function cut(self, why)
+	self.mode = "cut"
+	msg.post(HUD, "keys", {})
+	state.shake = why == "bottom" and 12 or 5
+	sound.play(why == "bottom" and "crash" or "clunk", 0.9)
+	msg.post(ROOM, "glitch")
+	timer.delay(0.7, false, function()
+		msg.post("/player", "let_go")
+		msg.post("/camera", "look_away")
+		local speed = tostring(math.floor(math.abs(self.body.speed) + 0.5))
+		rest(self)
+		sound.level("wind", 0) sound.level("hum", 0)
+		msg.post(ROOM, "simulated", { why = why or "", speed = speed })
+	end)
+end
+
+local function caught(self)
+	label.set_text("/panel#speed", "0.0 M/S") label.set_text("/panel#ring", "HERE")
+	self.mode, self.time = "caught", 0
+	local _, gap = fall.next_ring(self.body, state.fall.rings, puzzle.dock.near)
+	self.from, self.gap = self.body.depth, gap
+	msg.post(HUD, "keys", {})
+	msg.post("/jaws", "close")
+	state.fall.safe = true
+	sound.play("clamp", 1)
+	timer.delay(0.16, false, function() sound.play("clamp", 0.8, 0.84) end)
+	state.shake = 5
+	for _, x in ipairs({ LEFT, RIGHT }) do
+		msg.post("/effects", "burst", { kind = "sparks", x = x, y = 52, count = 18, wide = 10 })
+		msg.post("/effects", "burst", { kind = "steam", x = x, y = 56, count = 10, wide = 30 })
+	end
+	timer.delay(0.6, false, function() sound.play("chime", 0.7) sound.play("swell", 0.7) end)
+	timer.delay(2.6, false, function()
+		if state.solved.stop_the_fall then cut(self) else msg.post(ROOM, "caught") end
+	end)
+end
+
+function on_message(self, message_id)
+	if message_id == hash("use") then take(self)
+	elseif message_id == hash("talked") then
+		state.seen.falling = true
+		if self.mode == "talk" then begin(self) end
+	elseif message_id == hash("climb") then      -- the core works again, and lifts us home
+		self.mode, self.time, self.from = "climb", 0, self.body.depth
+		msg.post("/jaws", "break")
+		sound.play("clamp", 0.6, 1.2) sound.play("lift_up", 0.7)
+	end
+end
+
+function on_input(self, action_id, action)
+	if self.mode ~= "ride" or state.busy then return end
+	local way = (action_id == hash("up") or action_id == hash("right")) and 1 or (action_id == hash("down") or action_id == hash("left")) and -1
+	if way and action.pressed then
+		local r = puzzle.force
+		local force = math.max(r.min, math.min(r.max, self.force + way * r.step))
+		if force == self.force then return end
+		self.force = force
+		sound.play("clunk", 0.45, 0.9 + force / r.max * 0.5)
+		sound.play("whoosh", 0.4, way > 0 and 1.3 or 0.8)
+		state.shake = math.max(state.shake, 1.6)
+	elseif action_id == hash("use") and action.pressed then
+		cut(self)
+	end
+end
+
+-- ------------------------------------------------------------------ every frame
+
+local function watch(self, dt)
+	local body, run, rings = self.body, self.run, state.fall.rings
+	local ring, gap = fall.next_ring(body, rings, puzzle.dock.near)
+	if fall.steady(body, puzzle.mass, self.force, rings, puzzle.dock) then
+		run.steady = run.steady + dt
+		if run.steady >= puzzle.dock.seconds then return caught(self) end
+	else
+		run.steady = 0
+	end
+	if ring and ring > run.passed + 1 then
+		run.passed = ring - 1
+		sound.play("whoosh", 0.9)
+		if body.speed > 3 then bark("missed", puzzle.say.missed) end
+	end
+	if body.speed < -0.8 then bark("rising", puzzle.say.rising) end
+	local far = not gap or math.abs(gap) > 5
+	run.hover = self.force == puzzle.force.start and math.abs(body.speed) < 0.4 and far and (run.hover or 0) + dt or 0
+	if run.hover > 1 then bark("hover", puzzle.say.hover) end
+	local why = fall.ended(body, rings, puzzle.shaft)
+	if why then cut(self, why) end
+end
+
+local function show(self, dt)
+	local body, f = self.body, state.fall
+	arrow.place("fall_up", RIGHT + 6, DECK + 2, self.force, 1, self.force > 0 and kit.number(self.force) .. " N" or "", ARROW_SCALE)
+	arrow.place("fall_down", RIGHT + 6, 18, lift.weight(puzzle.mass), -1, kit.number(lift.weight(puzzle.mass)) .. " N", ARROW_SCALE)
+	set_flames(self.force * (0.95 + math.random() * 0.1))
+
+	local still, speed = math.abs(body.speed) <= puzzle.dock.slow, math.abs(body.speed)
+	local way = still and "" or body.speed > 0 and " ↓" or " ↑"
+	label.set_text("/panel#speed", string.format("%.1f M/S%s", speed < 0.05 and 0 or speed, way))
+	go.set("/panel#speed", "color", still and GREEN or speed > 10 and RED or GOLD)
+	local _, gap = nil, nil
+	if f.rings then _, gap = fall.next_ring(body, f.rings, puzzle.dock.near) end
+	label.set_text("/panel#ring", gap and string.format("%.0f M", math.max(0, gap)) or f.rings and "NONE" or "...")
+	go.set("/panel#ring", "color", gap and gap < 1.5 and GREEN or gap and GOLD or RED)
+
+	-- The pen draws speed against time: flat when the forces balance.
+	self.next_dot = self.next_dot - dt
+	if self.next_dot <= 0 then
+		self.next_dot = self.next_dot + EVERY
+		table.insert(self.trace, 1, body.speed)
+		self.trace[DOTS + 1] = nil
+	end
+	for i = 1, DOTS do
+		local v = self.trace[i]
+		local x = PEN_LEFT + PEN_WIDE - (i - 1 + (EVERY - self.next_dot) / EVERY) * PEN_WIDE / DOTS
+		go.set_position(vmath.vector3(x, v and PEN_STILL + math.max(-4, math.min(8.8, v)) * 3 or -900, -0.2), "/dot" .. i)
+	end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	local mode, f = self.mode, state.fall
+	local target = mode == "rest" and 0 or -(self.force - puzzle.force.start) / puzzle.force.step * NOTCH
+	if mode == "snap" then target = 2 * NOTCH end
+	self.angle = self.angle + (target - self.angle) * math.min(1, dt * 14)
+	go.set_rotation(vmath.quat_rotation_z(math.rad(self.angle)), "/lever")
+	if mode == "rest" or mode == "creak" then self.body = { depth = 0, speed = 0 } return end
+
+	if mode == "snap" then
+		-- Free fall for exactly 0.6 s, however long the frames are.
+		local left = puzzle.snap - self.time
+		fall.step(self.body, puzzle.mass, 0, math.min(dt, left))
+		self.time = self.time + dt
+		if dt >= left then engine_starts(self) end
+	elseif mode == "caught" then                 -- the clamps pull it level
+		self.time = self.time + dt
+		local t = math.min(1, self.time / 0.5)
+		self.body.depth, self.body.speed = self.from + self.gap * t * (2 - t), 0
+		self.force = puzzle.force.start
+	elseif mode == "climb" then                  -- slowly at first, fast, then slowly again
+		self.time = self.time + dt
+		local t, before = math.min(1, self.time / CLIMB), self.body.depth
+		self.body.depth = self.from * (1 - t * t * t * (t * (t * 6 - 15) + 10))
+		self.body.speed = (self.body.depth - before) / dt
+		if t == 1 then
+			msg.post("/player", "let_go")
+			msg.post("/camera", "look_away")
+			sound.play("clamp", 0.9)
+			state.shake = 3
+			rest(self)
+			state.fall.safe = true
+			sound.level("wind", 0) sound.level("hum", 0)
+			msg.post(ROOM, "home")
+			return
+		end
+	elseif mode ~= "cut" then
+		fall.step(self.body, puzzle.mass, self.force, dt)
+		if mode == "ride" then watch(self, dt) end
+	end
+	if self.mode == "rest" then return end
+	f.depth, f.speed = self.body.depth, self.body.speed
+	f.steady = self.run and self.run.steady or 0
+	show(self, dt)
+	local speed = math.abs(f.speed)
+	if self.mode ~= "caught" and self.mode ~= "climb" then state.shake = math.max(state.shake, 0.12 + speed * 0.05) end
+	sound.level("wind", math.min(1, speed * 0.1), 1)
+	sound.level("hum", self.force > 0 and 0.1 + self.force / 70000 * 0.2 or 0, 0.4 + self.force / 70000 * 0.9)
+end

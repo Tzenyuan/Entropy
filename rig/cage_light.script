@@ -1,0 +1,9 @@
+-- The lamp in the lift's ceiling. It travels with the cage.
+local lights = require("game.lights")
+
+function init(self) self.light = lights.add({ x = 0, y = 0, height = 34, radius = 150, r = 1.6, g = 1.15, b = 0.65, steady = true }) end
+function final(self) lights.remove(self.light) end
+function late_update(self, dt)
+	local at = go.get_position()
+	self.light.x, self.light.y = at.x, at.y + 58
+end

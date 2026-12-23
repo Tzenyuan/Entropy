@@ -1,0 +1,13 @@
+-- The two clamps on a docking ring. They belong to the ring, so they travel
+-- with it. "break" throws them open, and "close" shuts them on the platform.
+local OPEN = 24
+
+local function move(gap, seconds, ease)
+	go.animate("/jaw_left", "position.x", go.PLAYBACK_ONCE_FORWARD, -208 - gap, ease, seconds)
+	go.animate("/jaw_right", "position.x", go.PLAYBACK_ONCE_FORWARD, 208 + gap, ease, seconds)
+end
+
+function on_message(self, message_id)
+	if message_id == hash("close") then move(0, 0.16, go.EASING_INBACK)
+	elseif message_id == hash("break") then move(OPEN, 0.3, go.EASING_OUTBOUNCE) end
+end
