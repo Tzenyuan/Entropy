@@ -1,0 +1,549 @@
+name: "menu"
+scale_along_z: 0
+embedded_instances {
+  id: "sky"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sky\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/outside.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 350 y: 160 z: -0.95 }
+}
+embedded_instances {
+  id: "skyline"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"skyline\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/outside.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 400 y: 45 z: -0.9 }
+}
+instances {
+  id: "far1"
+  prototype: "/scenery/adrift.go"
+  position { x: 262 y: 158 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "14" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "frock"
+  prototype: "/scenery/adrift.go"
+  position { x: 318 y: 196 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "far_buildings"
+  children: "far1"
+  children: "frock"
+  data: ""
+  position { x: 0 y: 0 z: -0.85 }
+}
+instances {
+  id: "near1"
+  prototype: "/scenery/adrift.go"
+  position { x: 553 y: 118 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "15" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near2"
+  prototype: "/scenery/adrift.go"
+  position { x: 650 y: 40 z: 0.001 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "17" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock1"
+  prototype: "/scenery/adrift.go"
+  position { x: 596 y: 196 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock2"
+  prototype: "/scenery/adrift.go"
+  position { x: 506 y: 92 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock3"
+  prototype: "/scenery/adrift.go"
+  position { x: 446 y: 60 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "flock1"
+  prototype: "/scenery/flock.go"
+  position { x: 200 y: 204 z: 0.05 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "200" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "760" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "wait" value: "0" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "near_buildings"
+  children: "near1"
+  children: "near2"
+  children: "nrock1"
+  children: "nrock2"
+  children: "nrock3"
+  children: "flock1"
+  data: ""
+  position { x: 0 y: 0 z: -0.8 }
+}
+embedded_instances {
+  id: "title"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"title\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/menu_sky.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 227 y: 274 z: -0.72 }
+}
+instances {
+  id: "shard0"
+  prototype: "/scenery/shard.go"
+  position { x: 421 y: 278 z: -0.71 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "8.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "78" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard1"
+  prototype: "/scenery/shard.go"
+  position { x: 311 y: 302 z: -0.7096 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "3.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "35" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard2"
+  prototype: "/scenery/shard.go"
+  position { x: 406 y: 306 z: -0.7091999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "11.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "8.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "77" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard3"
+  prototype: "/scenery/shard.go"
+  position { x: 432 y: 241 z: -0.7088 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "9.4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "85" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard4"
+  prototype: "/scenery/shard.go"
+  position { x: 411 y: 307 z: -0.7083999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "8.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "79" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard5"
+  prototype: "/scenery/shard.go"
+  position { x: 369 y: 267 z: -0.708 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "10.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "6.0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "55" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard6"
+  prototype: "/scenery/shard.go"
+  position { x: 353 y: 255 z: -0.7076 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "10.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "6.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "57" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard7"
+  prototype: "/scenery/shard.go"
+  position { x: 289 y: 296 z: -0.7071999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "3.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "11.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "31" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard8"
+  prototype: "/scenery/shard.go"
+  position { x: 376 y: 254 z: -0.7068 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "6.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "59" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard9"
+  prototype: "/scenery/shard.go"
+  position { x: 407 y: 320 z: -0.7063999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "8.0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "72" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard10"
+  prototype: "/scenery/shard.go"
+  position { x: 327 y: 267 z: -0.706 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "4.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "43" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard11"
+  prototype: "/scenery/shard.go"
+  position { x: 427 y: 243 z: -0.7056 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "9.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "83" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard12"
+  prototype: "/scenery/shard.go"
+  position { x: 401 y: 255 z: -0.7051999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7.4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "8.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "74" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard13"
+  prototype: "/scenery/shard.go"
+  position { x: 429 y: 234 z: -0.7048 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "9.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "82" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard14"
+  prototype: "/scenery/shard.go"
+  position { x: 352 y: 285 z: -0.7043999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "5.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "49" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard15"
+  prototype: "/scenery/shard.go"
+  position { x: 370 y: 292 z: -0.704 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "6.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "62" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard16"
+  prototype: "/scenery/shard.go"
+  position { x: 364 y: 270 z: -0.7036 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "6.0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "55" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard17"
+  prototype: "/scenery/shard.go"
+  position { x: 449 y: 297 z: -0.7031999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "9.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "89" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard18"
+  prototype: "/scenery/shard.go"
+  position { x: 426 y: 281 z: -0.7028 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8.0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "8.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "80" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard19"
+  prototype: "/scenery/shard.go"
+  position { x: 427 y: 251 z: -0.7023999999999999 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8.0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "8.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "80" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard20"
+  prototype: "/scenery/shard.go"
+  position { x: 375 y: 253 z: -0.702 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "6.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "59" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "shard21"
+  prototype: "/scenery/shard.go"
+  position { x: 336 y: 257 z: -0.7016 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "shard2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "4.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "43" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "near"
+  children: "ledge"
+  children: "player"
+  children: "crate1"
+  children: "book1"
+  children: "paper1"
+  data: ""
+  position { x: 480 y: 210 z: 0 }
+}
+embedded_instances {
+  id: "ledge"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"ledge\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/menu.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/menu_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: -160 y: -30 z: -0.6 }
+}
+embedded_instances {
+  id: "player"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"stare\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/menu.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/menu_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: -97.5 y: -88.5 z: -0.3 }
+}
+instances {
+  id: "crate1"
+  prototype: "/scenery/floating.go"
+  position { x: 20 y: -110 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "crate" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "10" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "book1"
+  prototype: "/scenery/floating.go"
+  position { x: -14 y: -66 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "book" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "18" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "paper1"
+  prototype: "/scenery/floating.go"
+  position { x: 34 y: -58 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "paper" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "24" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "beam"
+  prototype: "/scenery/light.go"
+  position { x: 478 y: 190 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.92, 1.12" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "330" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "dusk"
+  prototype: "/scenery/light.go"
+  position { x: 200 y: 130 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.85, 0.42, 1.1" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "80" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "280" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "lamp"
+  prototype: "/scenery/light.go"
+  position { x: 592 y: 336 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.0, 0.66, 0.4" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "34" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "130" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+embedded_instances {
+  id: "story"
+  data: "components {\n  id: \"script\"\n  component: \"/rooms/menu.script\"\n}\ncomponents {\n  id: \"words\"\n  component: \"/screens/menu.gui\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "effects"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/effects.script\"\n}\nembedded_components {\n  id: \"bit\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/bit.go\\\"\\n\"\n}\nembedded_components {\n  id: \"rubble\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/rubble.go\\\"\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "camera"
+  prototype: "/camera/camera.go"
+  position { x: 320 y: 180 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "640" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "bottom" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "top" value: "360" type: PROPERTY_TYPE_NUMBER }
+  }
+}

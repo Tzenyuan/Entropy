@@ -1,0 +1,30 @@
+-- The old lift shaft: Dr Cole's tubes, and the round door they unlock.
+local puzzle = require("data.the_drop")
+local room = require("rooms.room")
+local state = require("game.state")
+
+function init(self)
+	room.enter(self, {
+		place = "The Old Lift Shaft", flag = "drop_room", solved = "the_drop",
+		say = puzzle.say, hints = puzzle.hints,
+		doors = {
+			{ x = 47, words = function() return "Go back" end, to = { room = "wake", x = 1556 } },
+			{ x = 760, reach = 34, words = function() return state.solved.the_drop and "Go through the round door" or nil end, to = { room = "garden", x = 60 } },
+		},
+	})
+end
+
+final = room.final
+update = room.update
+on_input = room.on_input
+
+function on_message(self, message_id, message)
+	if message_id == hash("solved") then
+		room.say(self, "drop_talk", puzzle.say.solved, function()
+			state.solved.the_drop, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post("main:/screens#hud", "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		end)
+	else
+		room.on_message(self, message_id, message)
+	end
+end

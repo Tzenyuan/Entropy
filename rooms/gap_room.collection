@@ -1,0 +1,1699 @@
+name: "gap_room"
+scale_along_z: 0
+embedded_instances {
+  id: "sky"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sky_near\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap_sky.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 318 y: 150 z: -0.95 }
+}
+embedded_instances {
+  id: "skyline"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"skyline\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/outside.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 420 y: 40 z: -0.9 }
+}
+instances {
+  id: "far1"
+  prototype: "/scenery/adrift.go"
+  position { x: 200 y: 118 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "13" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "far2"
+  prototype: "/scenery/adrift.go"
+  position { x: 420 y: 70 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "16" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "far3"
+  prototype: "/scenery/adrift.go"
+  position { x: 640 y: 140 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "far4"
+  prototype: "/scenery/adrift.go"
+  position { x: 850 y: 84 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "15" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "far5"
+  prototype: "/scenery/adrift.go"
+  position { x: 1040 y: 128 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower4" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "14" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "far_buildings"
+  children: "far1"
+  children: "far2"
+  children: "far3"
+  children: "far4"
+  children: "far5"
+  data: ""
+  position { x: 0 y: 0 z: -0.85 }
+}
+instances {
+  id: "near1"
+  prototype: "/scenery/adrift.go"
+  position { x: 430 y: 34 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "15" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near2"
+  prototype: "/scenery/adrift.go"
+  position { x: 800 y: -6 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "17" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near3"
+  prototype: "/scenery/adrift.go"
+  position { x: 1130 y: 46 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "tower2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "14" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock1"
+  prototype: "/scenery/adrift.go"
+  position { x: 300 y: 284 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock2"
+  prototype: "/scenery/adrift.go"
+  position { x: 560 y: 300 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock3"
+  prototype: "/scenery/adrift.go"
+  position { x: 930 y: 292 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock4"
+  prototype: "/scenery/adrift.go"
+  position { x: 1240 y: 286 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "nrock5"
+  prototype: "/scenery/adrift.go"
+  position { x: 640 y: 20 z: 0.01 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "rock2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1.2" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "flock1"
+  prototype: "/scenery/flock.go"
+  position { x: 260 y: 288 z: 0.05 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "260" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "1500" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "wait" value: "0" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "flock2"
+  prototype: "/scenery/flock.go"
+  position { x: 300 y: 16 z: 0.05 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "300" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "1500" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "wait" value: "8" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "near_buildings"
+  children: "near1"
+  children: "near2"
+  children: "near3"
+  children: "nrock1"
+  children: "nrock2"
+  children: "nrock3"
+  children: "nrock4"
+  children: "nrock5"
+  children: "flock1"
+  children: "flock2"
+  data: ""
+  position { x: 0 y: 0 z: -0.8 }
+}
+embedded_instances {
+  id: "room"
+  data: "embedded_components {\n  id: \"start\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"gap_start\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 400 y: 180 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"middle\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"gap_middle\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 1310 y: 180 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"end\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"gap_end\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 1973 y: 180 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"solids\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 365.0 y: 32.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: -13.0 y: 232.0 }\\n    rotation { }\\n    index: 3\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 1300.0 y: 32.0 }\\n    rotation { }\\n    index: 6\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 2003.0 y: 32.0 }\\n    rotation { }\\n    index: 9\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 2153.0 y: 232.0 }\\n    rotation { }\\n    index: 12\\n    count: 3\\n  }\\n  data: 405.0\\n  data: 32.0\\n  data: 10.0\\n  data: 27.0\\n  data: 168.0\\n  data: 10.0\\n  data: 220.0\\n  data: 32.0\\n  data: 10.0\\n  data: 177.0\\n  data: 32.0\\n  data: 10.0\\n  data: 27.0\\n  data: 168.0\\n  data: 10.0\\n}\\n\"\n}\n"
+  position { x: 0 y: 0 z: -0.6 }
+}
+embedded_instances {
+  id: "neon"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"neon\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1340 y: 286 z: -0.62 }
+}
+embedded_instances {
+  id: "field1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"field\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 190 y: 152 z: -0.1 }
+}
+embedded_instances {
+  id: "field2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"field\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 1934 y: 152 z: -0.1 }
+}
+embedded_instances {
+  id: "sheen0"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sheen\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 330 y: 152 z: 0.38 }
+}
+embedded_instances {
+  id: "sheen1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sheen\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 560 y: 152 z: 0.38 }
+}
+embedded_instances {
+  id: "sheen2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sheen\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1230 y: 152 z: 0.38 }
+}
+embedded_instances {
+  id: "sheen3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sheen\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1420 y: 152 z: 0.38 }
+}
+embedded_instances {
+  id: "sheen4"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"sheen\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1900 y: 152 z: 0.38 }
+}
+instances {
+  id: "radio"
+  prototype: "/scenery/radio.go"
+  position { x: 112 y: 64 z: -0.07 }
+  component_properties {
+    id: "script"
+    properties { id: "day" value: "6" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "gap"
+  data: "components {\n  id: \"script\"\n  component: \"/rig/gap.script\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "glove_glow"
+  prototype: "/rig/glow.go"
+  position { x: 0 y: -500 z: 0.06 }
+}
+embedded_instances {
+  id: "load11"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load60\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 292 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load12"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load120\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 332 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load13"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load240\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 372 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load21"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load60\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 630 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load22"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load120\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 672 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load23"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load240\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 714 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load31"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load60\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1345 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load32"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load120\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1385 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "load33"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"load240\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1425 y: 188 z: -0.06 }
+}
+embedded_instances {
+  id: "net_left"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"net\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 254 y: 145 z: 0.12 }
+}
+embedded_instances {
+  id: "net_right"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"net\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 532 y: 145 z: 0.12 }
+}
+embedded_instances {
+  id: "plunger1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"plunger\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 594 y: 120 z: -0.12 }
+}
+embedded_instances {
+  id: "hatch1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"hatch\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1112 y: 117 z: -0.3 }
+}
+embedded_instances {
+  id: "frame1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"frame12\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1112 y: 150 z: -0.25 }
+}
+embedded_instances {
+  id: "wire1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wire\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 933 y: 225 z: -0.5 }
+}
+embedded_instances {
+  id: "bulb11"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 807.8 y: 219.7 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb12"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 849.5 y: 213.6 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb13"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 891.2 y: 209.4 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb14"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 933.0 y: 208.0 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb15"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 974.8 y: 209.4 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb16"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1016.5 y: 213.6 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb17"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1058.2 y: 219.7 z: -0.49 }
+}
+instances {
+  id: "rope1_1"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_2"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_3"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_4"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_5"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_6"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_7"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_8"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_9"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_10"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_11"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_12"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_13"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope1_14"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+embedded_instances {
+  id: "plunger2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"plunger\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1259 y: 120 z: -0.12 }
+}
+embedded_instances {
+  id: "hatch2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"hatch\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1861 y: 117 z: -0.3 }
+}
+embedded_instances {
+  id: "frame2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"frame12\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1861 y: 150 z: -0.25 }
+}
+embedded_instances {
+  id: "wire2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"wire\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1684 y: 225 z: -0.5 }
+}
+embedded_instances {
+  id: "bulb21"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1558.8 y: 219.7 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb22"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1600.5 y: 213.6 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb23"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1642.2 y: 209.4 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb24"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1684.0 y: 208.0 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb25"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1725.8 y: 209.4 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb26"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1767.5 y: 213.6 z: -0.49 }
+}
+embedded_instances {
+  id: "bulb27"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bulb_off\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/gap.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/gap_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1809.2 y: 219.7 z: -0.49 }
+}
+instances {
+  id: "rope2_1"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_2"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_3"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_4"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_5"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_6"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_7"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_8"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_9"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_10"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_11"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_12"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_13"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+instances {
+  id: "rope2_14"
+  prototype: "/rig/rope_piece.go"
+  position { x: 0 y: -500 z: -0.08 }
+}
+embedded_instances {
+  id: "board"
+  data: "embedded_components {\n  id: \"h0\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 0.898 z: 0.608 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"PUSH: 120 N FOR 1 S\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 462 y: 205.5 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"CRATE\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 402 y: 190 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"ITS\\\\nSPEED\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 441 y: 190 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"MY\\\\nSPEED\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 485 y: 190 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.910 y: 0.898 z: 0.894 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 402 y: 173 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.910 y: 0.898 z: 0.894 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 441 y: 173 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.553 y: 0.941 z: 0.690 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 485 y: 173 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.910 y: 0.898 z: 0.894 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 402 y: 161 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.910 y: 0.898 z: 0.894 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 441 y: 161 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.553 y: 0.941 z: 0.690 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 485 y: 161 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.910 y: 0.898 z: 0.894 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 402 y: 149 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.910 y: 0.898 z: 0.894 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 441 y: 149 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.553 y: 0.941 z: 0.690 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 485 y: 149 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: 0 z: -0.3 }
+}
+embedded_instances {
+  id: "push_left_stem"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_stem\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ALPHA\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.3 }
+}
+embedded_instances {
+  id: "push_left_tip"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_tip\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.31 }
+}
+embedded_instances {
+  id: "push_left_words"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.369 y: 0.941 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.32 }
+}
+embedded_instances {
+  id: "push_right_stem"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_stem\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ALPHA\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.3 }
+}
+embedded_instances {
+  id: "push_right_tip"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"arrow_tip\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/effects.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.31 }
+}
+embedded_instances {
+  id: "push_right_words"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.369 y: 0.941 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_W\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.32 }
+}
+embedded_instances {
+  id: "crate_speed"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 1.000 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.4 }
+}
+embedded_instances {
+  id: "my_speed"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 0.898 z: 0.608 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -500 z: 0.4 }
+}
+instances {
+  id: "table"
+  prototype: "/scenery/loose.go"
+  position { x: 1204 y: 112 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "table" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "-9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "30" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "chair1"
+  prototype: "/scenery/loose.go"
+  position { x: 1160 y: 142 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "chair" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "24" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "22" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "coffee1"
+  prototype: "/scenery/loose.go"
+  position { x: 1200 y: 147 z: -0.19 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "coffee" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "14" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "coffee2"
+  prototype: "/scenery/loose.go"
+  position { x: 1214 y: 154 z: -0.19 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "coffee" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+  scale3 { x: 0.6 y: 0.6 z: 1.0 }
+}
+instances {
+  id: "mug1"
+  prototype: "/scenery/loose.go"
+  position { x: 1222 y: 142 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "mug" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "16" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "30" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "14" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "croissant1"
+  prototype: "/scenery/loose.go"
+  position { x: 1180 y: 166 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "croissant" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "14" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "-12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "16" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "globe1"
+  prototype: "/scenery/loose.go"
+  position { x: 1316 y: 166 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "globe" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "34" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "globe2"
+  prototype: "/scenery/loose.go"
+  position { x: 1478 y: 176 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "bowl" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "24" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "drop1"
+  prototype: "/scenery/loose.go"
+  position { x: 1282 y: 186 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "drop" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "10" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "drop2"
+  prototype: "/scenery/loose.go"
+  position { x: 1352 y: 146 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "drop" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "10" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "drop3"
+  prototype: "/scenery/loose.go"
+  position { x: 1268 y: 162 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "drop" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "10" type: PROPERTY_TYPE_NUMBER }
+  }
+  scale3 { x: 0.7 y: 0.7 z: 1.0 }
+}
+instances {
+  id: "drop4"
+  prototype: "/scenery/loose.go"
+  position { x: 1452 y: 196 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "drop" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "10" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "plant1"
+  prototype: "/scenery/loose.go"
+  position { x: 236 y: 176 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "potplant" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "158" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "24" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "mug2"
+  prototype: "/scenery/loose.go"
+  position { x: 222 y: 120 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "mug" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "18" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "-40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "14" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "book1"
+  prototype: "/scenery/loose.go"
+  position { x: 268 y: 132 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "book" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "16" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "paper1"
+  prototype: "/scenery/loose.go"
+  position { x: 478 y: 108 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "paper" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "16" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "14" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "parasol"
+  prototype: "/scenery/loose.go"
+  position { x: 966 y: 188 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "parasol" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "11" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "-28" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "30" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "chair2"
+  prototype: "/scenery/loose.go"
+  position { x: 866 y: 178 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "chair" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "14" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "-140" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "22" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "croissant2"
+  prototype: "/scenery/loose.go"
+  position { x: 910 y: 56 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "croissant" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "18" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "14" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "mug3"
+  prototype: "/scenery/loose.go"
+  position { x: 1034 y: 172 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "mug" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "70" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "chair3"
+  prototype: "/scenery/loose.go"
+  position { x: 1018 y: 38 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "chair" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "65" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "20" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "plant2"
+  prototype: "/scenery/loose.go"
+  position { x: 822 y: 30 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "potplant" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "-24" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "24" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "globe3"
+  prototype: "/scenery/loose.go"
+  position { x: 1652 y: 188 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "globe" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "34" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "globe4"
+  prototype: "/scenery/loose.go"
+  position { x: 1764 y: 46 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "bowl" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "24" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "table2"
+  prototype: "/scenery/loose.go"
+  position { x: 1600 y: 34 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "table" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "13" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "152" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "28" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "chair4"
+  prototype: "/scenery/loose.go"
+  position { x: 1742 y: 186 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "chair" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "200" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "22" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "drop5"
+  prototype: "/scenery/loose.go"
+  position { x: 1700 y: 160 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "drop" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "10" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "drop6"
+  prototype: "/scenery/loose.go"
+  position { x: 1716 y: 172 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "drop" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "10" type: PROPERTY_TYPE_NUMBER }
+  }
+  scale3 { x: 0.7 y: 0.7 z: 1.0 }
+}
+instances {
+  id: "book2"
+  prototype: "/scenery/loose.go"
+  position { x: 1800 y: 178 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "book" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "14" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "-50" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "14" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass0"
+  prototype: "/scenery/loose.go"
+  position { x: 788 y: 196 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass1"
+  prototype: "/scenery/loose.go"
+  position { x: 802 y: 120 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "47" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass2"
+  prototype: "/scenery/loose.go"
+  position { x: 824 y: 60 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "94" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass3"
+  prototype: "/scenery/loose.go"
+  position { x: 790 y: 30 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "141" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass4"
+  prototype: "/scenery/loose.go"
+  position { x: 1052 y: 206 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "188" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass5"
+  prototype: "/scenery/loose.go"
+  position { x: 1064 y: 130 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "235" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass6"
+  prototype: "/scenery/loose.go"
+  position { x: 1070 y: 52 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "282" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass7"
+  prototype: "/scenery/loose.go"
+  position { x: 1540 y: 190 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "329" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass8"
+  prototype: "/scenery/loose.go"
+  position { x: 1546 y: 64 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "16" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass9"
+  prototype: "/scenery/loose.go"
+  position { x: 1560 y: 120 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "63" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass10"
+  prototype: "/scenery/loose.go"
+  position { x: 1800 y: 60 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "110" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass11"
+  prototype: "/scenery/loose.go"
+  position { x: 1814 y: 130 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "157" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass12"
+  prototype: "/scenery/loose.go"
+  position { x: 1796 y: 208 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "204" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass13"
+  prototype: "/scenery/loose.go"
+  position { x: 950 y: 40 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "251" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "glass14"
+  prototype: "/scenery/loose.go"
+  position { x: 1690 y: 30 z: -0.21 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "glass3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "10" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "lean" value: "298" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "size" value: "12" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "sweeper"
+  prototype: "/scenery/sweeper.go"
+  position { x: 556 y: 186 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "bot_roll" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "14" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "9" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "drone"
+  prototype: "/scenery/drone.go"
+  position { x: 1690 y: 250 z: -0.22 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "drone" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "18" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "5" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "door_lamp"
+  prototype: "/scenery/light.go"
+  position { x: 47 y: 168 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.3, 0.95, 1.15" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "34" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "130" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "line_lamp"
+  prototype: "/scenery/light.go"
+  position { x: 190 y: 222 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.1, 0.85, 0.35" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "120" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.15" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "strip0"
+  prototype: "/scenery/light.go"
+  position { x: 330 y: 226 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.42, 0.55, 0.86" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "56" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "strip1"
+  prototype: "/scenery/light.go"
+  position { x: 462 y: 226 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.42, 0.55, 0.86" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "56" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "strip2"
+  prototype: "/scenery/light.go"
+  position { x: 590 y: 226 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.42, 0.55, 0.86" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "56" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "strip3"
+  prototype: "/scenery/light.go"
+  position { x: 690 y: 226 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.42, 0.55, 0.86" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "56" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "fill0"
+  prototype: "/scenery/light.go"
+  position { x: 250 y: 112 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.52, 0.62" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "fill1"
+  prototype: "/scenery/light.go"
+  position { x: 420 y: 112 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.52, 0.62" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "fill2"
+  prototype: "/scenery/light.go"
+  position { x: 600 y: 112 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.52, 0.62" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "fill3"
+  prototype: "/scenery/light.go"
+  position { x: 740 y: 112 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.52, 0.62" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "fill4"
+  prototype: "/scenery/light.go"
+  position { x: 1210 y: 112 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.52, 0.62" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "fill5"
+  prototype: "/scenery/light.go"
+  position { x: 1430 y: 112 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.52, 0.62" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "fill6"
+  prototype: "/scenery/light.go"
+  position { x: 1985 y: 112 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.62, 0.52, 0.62" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "torn1"
+  prototype: "/scenery/light.go"
+  position { x: 790 y: 150 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.1, 0.5, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "230" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "gap1a"
+  prototype: "/scenery/light.go"
+  position { x: 940 y: 190 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.9, 0.5, 1.25" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "110" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "260" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "torn2"
+  prototype: "/scenery/light.go"
+  position { x: 1090 y: 140 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.1, 0.5, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "200" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "cafe"
+  prototype: "/scenery/light.go"
+  position { x: 1205 y: 206 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.7, 1.0, 0.55" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "46" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.15" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "tank"
+  prototype: "/scenery/light.go"
+  position { x: 1306 y: 132 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.3, 1.1, 1.5" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "30" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "140" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "strip5"
+  prototype: "/scenery/light.go"
+  position { x: 1400 y: 226 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.42, 0.55, 0.86" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "56" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "neon_glow"
+  prototype: "/scenery/light.go"
+  position { x: 1340 y: 280 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.5, 0.4, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "30" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.25" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "torn3"
+  prototype: "/scenery/light.go"
+  position { x: 1540 y: 150 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.1, 0.5, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "220" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "gap2a"
+  prototype: "/scenery/light.go"
+  position { x: 1690 y: 190 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.9, 0.5, 1.25" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "110" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "260" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "torn4"
+  prototype: "/scenery/light.go"
+  position { x: 1840 y: 140 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.1, 0.5, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "200" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "strip6"
+  prototype: "/scenery/light.go"
+  position { x: 1970 y: 226 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.42, 0.55, 0.86" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "56" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "160" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "core_lamp"
+  prototype: "/scenery/light.go"
+  position { x: 2085 y: 170 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.15, 0.55, 1.6" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "1" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "34" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "player"
+  prototype: "/player/player.go"
+  position { x: 60 y: 66 z: 0 }
+}
+embedded_instances {
+  id: "story"
+  data: "components {\n  id: \"script\"\n  component: \"/rooms/gap_room.script\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "looks"
+  data: "components {\n  id: \"script\"\n  component: \"/rooms/looks.script\"\n  properties { id: \"room\" value: \"gap\" type: PROPERTY_TYPE_HASH }\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "effects"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/effects.script\"\n}\nembedded_components {\n  id: \"bit\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/bit.go\\\"\\n\"\n}\nembedded_components {\n  id: \"rubble\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/rubble.go\\\"\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "front"
+  data: "embedded_components {\n  id: \"cables\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"near_cables\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/outside.atlas\\\"\\n}\\n\"\n  position { x: 420 y: 330 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"cables2\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"near_cables\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/outside.atlas\\\"\\n}\\n\"\n  position { x: 1180 y: 332 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: 0 z: 0.6 }
+}
+instances {
+  id: "camera"
+  prototype: "/camera/camera.go"
+  position { x: 320 y: 180 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "2140" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "bottom" value: "-36" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "top" value: "400" type: PROPERTY_TYPE_NUMBER }
+  }
+}

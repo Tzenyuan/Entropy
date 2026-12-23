@@ -1,0 +1,82 @@
+-- Loads one room at a time. Each room is its own collection, so the browser
+-- only holds the room the player is in. The main menu is a room too. This
+-- script also brings back a saved game, and keeps it up to date.
+local state = require("game.state")
+local sound = require("game.sound")
+local save = require("game.save")
+local settings = require("game.settings")
+
+local LOADERS = { menu = "#menu", prologue = "#prologue", wake = "#wake_room", drop = "#drop_room", garden = "#garden_room", hall = "#hall_room", lift = "#lift_room", gap = "#gap_room", core = "#core_room" }
+
+-- Each room's own layers over the music. They all started together, so they
+-- stay in time however often the player goes back and forth.
+local LAYERS = { drop = { harp = 0.1, drums = 0.12 }, garden = { harp = 0.34 }, hall = { pulse = 0.34 }, lift = { pulse = 0.2 }, gap = { harp = 0.26 }, core = { drums = 0.42, pulse = 0.16 } }
+
+-- Some browsers block storage, for example in strict private windows. Only the
+-- browser knows, so ask it. The answer arrives a moment later.
+local CHECK_STORAGE = [[
+	window.entropyBlocked = false;
+	try {
+		var check = indexedDB.open("entropy-check");
+		check.onerror = function () { window.entropyBlocked = true; };
+		check.onsuccess = function () { check.result.close(); indexedDB.deleteDatabase("entropy-check"); };
+	} catch (error) { window.entropyBlocked = true; }
+]]
+
+local function keep(self)
+	local ok = save.keep(state)
+	if ok and html5 and html5.run("window.entropyBlocked") == "true" then ok = false end
+	if ok or self.warned or state.busy or state.asleep then return end
+	self.warned = true
+	msg.post("/screens#hud", "toast", { title = "Progress can't be saved", text = "Closing this page will lose it." })
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")       -- rooms receive keys through this object
+	math.randomseed(os.time())
+	settings.load()
+	save.load(state)
+	if html5 then html5.run(CHECK_STORAGE) end
+	self.room = "menu"
+	msg.post(LOADERS.menu, "load")
+	timer.delay(1.5, true, function() keep(self) end)
+end
+
+-- Fade out, then swap rooms. "place" is where the player will stand.
+local function travel(self, room, place)
+	if self.next_room then return end
+	state.busy = true
+	self.next_room, self.place = room, place
+	msg.post("/screens#hud", "fade_out")
+	timer.delay(0.4, false, function() msg.post(LOADERS[self.room], "unload") end)
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("go_to") then
+		sound.play("door", 0.7)
+		travel(self, message.room, { room = message.room, x = message.x, y = message.y })
+	elseif message_id == hash("play") then             -- from the main menu
+		if message.new then state.new_game() end
+		travel(self, message.new and "prologue" or state.place.room, state.place)
+	elseif message_id == hash("begin") then            -- the prologue is over
+		travel(self, state.place.room, state.place)
+	elseif message_id == hash("to_menu") then
+		keep(self)
+		travel(self, "menu", state.place)
+	elseif message_id == hash("proxy_unloaded") then
+		self.room, self.next_room = self.next_room, nil
+		state.place = self.place
+		msg.post(LOADERS[self.room], "load")
+	elseif message_id == hash("proxy_loaded") then
+		state.menu = self.room == "menu"
+		state.prologue = self.room == "prologue"
+		state.busy = state.menu or state.prologue
+		state.at_wheel, state.held, state.riding = nil, nil, false
+		state.zone, state.flight, state.fall, state.scene = nil, nil, nil, nil
+		local layers = LAYERS[self.room] or {}
+		if self.room == "core" and state.solved.stop_the_fall then layers = { harp = 0.3 } end
+		for _, name in ipairs({ "harp", "pulse", "drums" }) do sound.level(name, layers[name] or 0) end
+		msg.post(sender, "enable")
+		msg.post("/screens#hud", "fade_in")
+	end
+end

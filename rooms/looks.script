@@ -1,0 +1,28 @@
+-- Makes the things in data/looks.lua usable. They rank below machines and
+-- doors, so they never get in the way.
+local looks = require("data.looks")
+local use = require("game.use")
+
+go.property("room", hash("wake"))
+
+function init(self)
+	self.things = {}
+	for name, list in pairs(looks) do
+		if hash(name) == self.room then
+			for i, look in ipairs(list) do
+				self.things[i] = use.add({ x = look.x, y = look.y, reach = 20, rank = 0, look = i, words = function() return look.words end })
+			end
+			self.list = list
+		end
+	end
+end
+
+function final(self)
+	for _, thing in ipairs(self.things) do use.remove(thing) end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") then
+		msg.post("main:/screens#hud", "bark", { lines = self.list[message.look].lines })
+	end
+end

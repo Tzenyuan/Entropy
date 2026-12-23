@@ -1,0 +1,120 @@
+-- What happens around the Gravity Core besides the ride: conversations, the
+-- simulator cutting out, and the end of Chapter 1.
+local lights = require("game.lights")
+local puzzle = require("data.stop_the_fall")
+local quake = require("rooms.quake")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+local kit = require("screens.kit")
+local lift = require("physics.lift")
+
+local HUD, ENDING, CORE = "main:/screens#hud", "/ending#gui", "/core_rig"
+
+-- Start a conversation. "name" is the moment to remember when it ends.
+local function say(self, name, lines, more)
+	self.talking = name
+	msg.post(HUD, "talk", { lines = lines, done = msg.url(), low = more and more.low, cut = more and more.cut })
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	lights.ambient = vmath.vector4(0.24, 0.23, 0.46, 1)
+	quake.init(self, 12)
+	self.back = use.add({ x = 47, y = 64, words = function() return "Go back" end })
+	if not state.seen.core_room then
+		msg.post(HUD, "place", { text = "The Gravity Core" })
+		timer.delay(1.6, false, function() say(self, "core_room", puzzle.say.enter) end)
+	end
+end
+
+function final(self) use.remove(self.back) end
+
+function update(self, dt)
+	if self.out then lights.power = 0 else quake.update(self, dt) end
+end
+
+local function fill(lines, values)               -- put this run's numbers into the words
+	local out = {}
+	for i, line in ipairs(lines) do out[i] = { who = line.who, text = line.text:gsub("{(%w+)}", values) } end
+	return out
+end
+
+local function simulated(self, why, speed)
+	msg.post(ENDING, "clear")
+	quake.blink(self, 0.8)
+	sound.play("clunk", 0.5)
+	local reason = puzzle.say[why] and fill(puzzle.say[why], { speed = speed, force = kit.number(lift.weight(puzzle.mass)) })
+	if not state.seen.simulator and reason then
+		local lines = { reason[1] }
+		for _, line in ipairs(puzzle.say.simulator) do table.insert(lines, line) end
+		timer.delay(0.8, false, function() say(self, "simulator", lines) end)
+	elseif reason then
+		timer.delay(0.8, false, function() msg.post(HUD, "bark", { lines = reason }) end)
+	end
+end
+
+-- The last line is cut off, so it goes in a conversation of its own.
+local function solved(self)
+	local lines, last = {}, puzzle.say.solved[#puzzle.say.solved]
+	for i = 1, #puzzle.say.solved - 1 do lines[i] = puzzle.say.solved[i] end
+	self.last = { last }
+	say(self, "solved", lines, { low = true })
+end
+
+local function lights_out(self)
+	self.out = true
+	sound.play("shutdown", 0.9)
+	for _, name in ipairs({ "music", "drums", "pulse", "hum", "wind" }) do sound.level(name, 0) end
+	msg.post(ENDING, "video", { line = puzzle.say.video.text, done = msg.url() })
+end
+
+local function lights_back(self)
+	self.out = false
+	quake.blink(self, 1.3)
+	sound.play("clunk", 0.7)
+	sound.level("music", 0.5) sound.level("harp", 0.3)
+	timer.delay(2, false, function() say(self, "after", puzzle.say.after) end)
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("blink") then
+		quake.blink(self, message.seconds)
+	elseif message_id == hash("glitch") then
+		msg.post(ENDING, "glitch")
+	elseif message_id == hash("simulated") then
+		simulated(self, message.why, message.speed)
+	elseif message_id == hash("caught") then
+		state.scene, state.busy = true, true
+		solved(self)
+	elseif message_id == hash("video_over") then
+		lights_back(self)
+	elseif message_id == hash("home") then
+		timer.delay(1, false, function() msg.post(ENDING, "chapter", { done = msg.url() }) end)
+	elseif message_id == hash("chapter_over") then
+		state.scene, state.busy = nil, false
+	elseif message_id == hash("talked") then
+		local flag = self.talking
+		self.talking = nil
+		if flag == "solved" then
+			timer.delay(0.15, false, function() say(self, "cut_off", self.last, { low = true, cut = true }) end)
+		elseif flag == "cut_off" then
+			lights_out(self)
+		elseif flag == "after" then
+			state.solved.stop_the_fall, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post(CORE, "climb")
+			msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		elseif flag then
+			state.seen[flag] = true
+		end
+	elseif message_id == hash("use") then
+		msg.post("main:/rooms", "go_to", { room = "gap", x = 2085, y = 64 })
+	end
+end
+
+function on_input(self, action_id, action)
+	if action_id == hash("hint") and action.pressed and not state.busy and not state.solved.stop_the_fall and state.seen.falling then
+		state.hints = state.hints % #puzzle.hints + 1
+		msg.post(HUD, "bark", { lines = { puzzle.hints[state.hints] } })
+	end
+end
