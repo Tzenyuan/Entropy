@@ -1,0 +1,122 @@
+-- Run with: powershell tools/test.ps1
+package.path = "./?.lua;" .. package.path
+local save = require("game.save")
+
+local passed = 0
+local function check(name, ok)
+	if not ok then error("FAILED: " .. name) end
+	passed = passed + 1
+	print("ok   " .. name)
+end
+
+-- A fresh copy of the starting state, as when the page opens.
+local function fresh()
+	package.loaded["game.state"] = nil
+	return require("game.state")
+end
+
+local played = fresh()
+played.opening, played.asleep = false, false
+played.place = { room = "lift", x = 1200.4, y = 576 }
+played.solved.dead_lift, played.seen.waking, played.seen.lift_room = true, true, true
+played.xp, played.hints = 60, 1
+played.experiments = { { mass = 150, force = 1500, acceleration = 0 }, { mass = 150, force = 1800, acceleration = 2 } }
+played.weighed[150] = true
+played.held, played.shake = 2, 7
+
+local back = fresh()
+check("a saved game loads", save.unpack(save.pack(played), back))
+check("XP and hints come back", back.xp == 60 and back.hints == 1)
+check("finished puzzles and seen moments come back", back.solved.dead_lift and back.seen.waking and back.seen.lift_room)
+check("the player's place comes back", back.place.room == "lift" and back.place.x == 1200 and back.place.y == 576)
+check("the lift waits upstairs when the player is upstairs", back.lift.height == 16)
+check("experiments come back in order", #back.experiments == 2 and back.experiments[2].force == 1800)
+check("accelerations are worked out again", back.experiments[1].acceleration == 0 and back.experiments[2].acceleration == 2)
+check("balanced masses are still known", back.weighed[150] and not back.weighed[100])
+check("the opening doesn't play again", not back.opening and not back.asleep)
+check("passing things are not saved", back.held == nil and back.shake == 0)
+
+check("nothing saved: a new game", not save.unpack({}, fresh()))
+check("a save from another version is ignored", not save.unpack({ version = 999 }, fresh()))
+
+local early = fresh()
+early.place = { room = "wake", x = 150, y = 64 }
+back = fresh()
+save.unpack(save.pack(early), back)
+check("leaving during the first conversation plays it again", back.opening and back.asleep)
+
+local odd = save.pack(played)
+odd.solved = {}
+back = fresh()
+save.unpack(odd, back)
+check("nobody is upstairs before the lift is fixed", back.place.y == 64 and back.lift.height == 0)
+
+odd = save.pack(played)
+odd.place, odd.xp, odd.experiments = { room = "nowhere" }, "many", { { mass = 0 }, "?" }
+back = fresh()
+check("a damaged save still opens", save.unpack(odd, back))
+check("damaged parts go back to the start", back.place.room == "wake" and back.xp == 0 and #back.experiments == 0)
+
+played.pushed["60"], played.pushed["240"] = true, true
+played.place = { room = "gap", x = 1300, y = 80 }
+back = fresh()
+save.unpack(save.pack(played), back)
+check("crates tried on the bridge come back", back.pushed["60"] and back.pushed["240"] and not back.pushed["120"])
+check("nobody is over a gap they haven't crossed", back.place.x == 60 and back.place.y == 64)
+played.seen.across = true
+back = fresh()
+save.unpack(save.pack(played), back)
+check("after crossing, the player's place is kept", back.place.x == 1300)
+check("the lift waits upstairs for the way back", back.lift.height == require("data.dead_lift").shaft.top)
+played.place.x = 2000
+back = fresh()
+save.unpack(save.pack(played), back)
+check("the second gap counts too", back.place.x == 60)
+
+played.place = { room = "core", x = 380, y = 64 }
+back = fresh()
+save.unpack(save.pack(played), back)
+check("nobody reaches the core before crossing the bridge", back.place.room == "gap" and back.place.x == 60)
+played.solved.the_gap = true
+back = fresh()
+save.unpack(save.pack(played), back)
+check("after the bridge, they continue beside the core", back.place.room == "core" and back.place.x == 380)
+
+-- When to write. Pretend to be Defold's file functions.
+local files, writes = nil, 0
+sys = {
+	get_save_file = function() return "save" end,
+	save = function(_, data) files, writes = data, writes + 1 return true end,
+	load = function() return files or {} end,
+}
+check("the first save is written", save.keep(played) and writes == 1)
+save.keep(played)
+check("nothing changed: nothing written", writes == 1)
+played.xp = 65
+save.keep(played)
+check("a change is written", writes == 2 and files.xp == 65)
+for _, moment in ipairs({ "busy", "riding", "asleep" }) do
+	played.xp, played[moment] = played.xp + 5, true
+	save.keep(played)
+	check("no saving while " .. moment, writes == 2)
+	played[moment] = false
+end
+sys.save = function() error("disk full") end
+check("a failed save is reported, not a crash", save.keep(played) == false)
+sys.load = function() error("broken file") end
+check("an unreadable file is a new game", save.load(fresh()) == false)
+
+-- Nobody may continue on the far side of something they haven't solved.
+local function back_at(room, x, seen, solved)
+	local s = fresh()
+	seen.waking = true
+	save.unpack({ version = 1, solved = solved, seen = seen, place = { room = room, x = x, y = 64 } }, s)
+	return s.place.room == room and s.place.x
+end
+check("the garden: first gate shut", back_at("garden", 700, {}, {}) == 60)
+check("the garden: first gate open", back_at("garden", 700, { garden_gate = true }, {}) == 700)
+check("the garden: second gate shut", back_at("garden", 1235, { garden_gate = true }, {}) == 60)
+check("the trams: far platform needs the tram", back_at("hall", 1400, {}, {}) == 60)
+check("the trams: far platform once solved", back_at("hall", 1400, {}, { the_runaway_cart = true }) == 1400)
+check("the glove is remembered", (function() local s = fresh() save.unpack({ version = 1, seen = { waking = true, glove = true } }, s) return s.glove == true end)())
+print(passed .. " tests passed")
