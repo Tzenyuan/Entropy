@@ -28,7 +28,7 @@ function model(c, dx, names) {                                                 /
   // a tiny Lantern Street
   for (const [u, h, r] of [[592, 36, R.wood], [606, 48, R.red], [622, 32, VIOLET]]) { c.block(X(u), top - h, 27, h, r, 2.6, { z: 12, edge: 2 }); c.poly([[X(u) - 3, top - h], [X(u) + 30, top - h], [X(u) + 14, top - h - 14]], (i, j) => tone(r, 3.6 - (j - top + h) / 12), { z: 14 }); c.rect(X(u) + 5, top - 16, 16, 10, GOLD[5], { z: 14, glow: 1 }); }
   for (const [u, words] of [[341, "HARBOUR"], [541, "HOSPITAL"]]) { c.block(X(u) - 32, top + 18, 64, 18, GOLD, 2.8, { z: 24, edge: 2 }); write(c, X(u), top + 23, words, INK, 1, { centre: true, z: 26 }); }
-  plate(c, X(480), F - 70, names, { w: 210 });
+  plate(c, X(465), F - 70, names, { w: 210 });
 }
 function map(c) {                                                              // painted, not drawn to scale
   const x = 1322, y = 116; c.block(x, y, 236, 190, R.wood, 3, { z: 20, edge: 5 }); c.rect(x + 9, y + 9, 218, 172, (i, j) => mix(hex("9c8a72"), hex("6d5a58"), noise(i >> 3, j >> 3, 4) * 0.6 + j / 500), { z: 14 });
@@ -40,7 +40,7 @@ export function room() {
   board(c, 0, 0, W, F, { seed: 131, base: 1.5, live: 0.2, sparse: 12000 }); board(c, 1310, 0, 330, F, { seed: 14, base: 1.2, live: 0.1, ramp: VIOLET, sparse: 14000 });
   for (const x of [570, 1290, 1636, 2560]) post(c, x, 0, 34, F); lip(c, 0, 76, W, 18, STEEL, 3.4); for (let k = 0; k < 5; k++) c.tube(0, 38 + k * 9, W, 38 + k * 9, 4, 4, k % 2 ? VIOLET : BLACK, 2.6, { z: 9, lx: 0 });
   gate(c, 94, null); plate(c, 110, F - 262, "BRIDGE", { w: 140 }); monitor(c, 170, 172, 300, 172); switchboard(c);
-  model(c, 0, "THE CITY, AS BUILT"); model(c, AWAY, "THE CITY, BY SURI"); map(c);
+  model(c, 0, "THE CITY, AS BUILT"); model(c, AWAY, "SURI'S CITY"); map(c);
   // a rack of spare lamps
   c.block(1316, Y(98), 244, 12, STEEL, 4.4, { z: 26, edge: 3 }); for (const x of [1324, 1540]) c.block(x, Y(98) + 12, 12, F - Y(98) - 12, STEEL, 2.6, { z: 16, edge: 2 }); c.block(1316, Y(98) + 12, 244, 30, BLACK, 2.6, { z: 20, edge: 3 }); c.block(1326, F - 26, 224, 8, STEEL, 2.8, { z: 14, edge: 2 }); for (let k = 0; k < 5; k++) c.block(1336 + k * 42, F - 58, 34, 32, R.wood, 2 + (k % 3) * 0.5, { z: 18, edge: 3 });
   // the switch on the second supply

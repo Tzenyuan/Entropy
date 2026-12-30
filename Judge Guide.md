@@ -1,6 +1,6 @@
 # Judge's guide to ENTROPY
 
-This guide takes you through Chapters 1 and 2 from start to end. For each puzzle it gives the answer, the steps and the physics behind it. **It contains every solution**, so try a puzzle first if you'd like the surprise.
+This guide takes you through all three chapters from start to end. For each puzzle it gives the answer, the steps and the physics behind it. **It contains every solution**, so try a puzzle first if you'd like the surprise.
 
 To install and start the game, see the [README](README.md#run-it-on-windows).
 
@@ -19,6 +19,12 @@ To install and start the game, see the [README](README.md#run-it-on-windows).
 | 9 | [The spring lift](#9-the-spring-lift) | Press the spring **0.5 m**, then **0.4 m** |
 | 10 | [The rough track](#10-the-rough-track) | Start the cart at **10 m**, then at **12 m** |
 | 11 | [Restart the Energy Core](#11-restart-the-energy-core) | Hill at **4 m** and spring pressed **0.5 m** |
+| 12 | [The broken line](#12-the-broken-line) | Join the **three loose cables** into one complete loop |
+| 13 | [The dark door](#13-the-dark-door) | **6 Ω**, then **12 Ω** |
+| 14 | [The burning fuse](#14-the-burning-fuse) | **4 Ω**, then **8 Ω** |
+| 15 | [One path](#15-one-path) | Fit the **4 Ω** lamp, then take either lamp out |
+| 16 | [Two paths](#16-two-paths) | Give each lamp its own path, set the supply to **6 A**, then take the harbour lamp out |
+| 17 | [Open the Engine](#17-open-the-engine) | Lift **3,300 N**, spring **0.6 m**, cores **6, 3 and 4 Ω**, supply **9 A** |
 
 ## Before you start
 
@@ -436,19 +442,204 @@ The track takes 200 J every time, so 450 J must go in. This is the only setting 
 
 ---
 
-## Chapter 3 so far: the Rim
+# Chapter 3: The Last Signal
 
-There is no puzzle here yet.
+After the Chapter 2 ending, a storm shutter opens on the far right. It leads to **the Rim**, a walkway beside the Genesis Engine. There is no puzzle here, so look around and walk to the door at the far end.
 
 ![The Rim at night, with slow lightning behind a pylon](docs/judge-guide/rim.jpg)
 
-*The Rim, a walkway beside the Genesis Engine.*
+*The big screens show you half a second late.*
 
-1. After the Chapter 2 ending, a storm shutter opens on the far right. Go through it with **E**.
-2. Walk right. The big screens in the booth show you **half a second late**.
-3. Press **E** at the tape machine on the bench to hear part of an old recording.
+White pulses run along every cable that carries current. A dark cable carries none. Lightning can be softened or turned off under **Settings**, then **Flashes**.
 
-The door at the far end leads to the Signal Tower, which is still being built. Lightning can be softened or turned off under **Settings**, then **Flashes**.
+The whole chapter uses one rule:
+
+```text
+current = voltage ÷ resistance          amps (A) = volts (V) ÷ ohms (Ω)
+```
+
+---
+
+## 12. The broken line
+
+**Goal:** light the Signal Tower. Three of its cables have a loose end.
+
+**Answer:** join all three, so the wire makes one complete loop through every lamp and back to the supply.
+
+![All the tower's lamps lit, with pulses running along every cable](docs/judge-guide/tower.jpg)
+
+*The loop is complete, so every lamp lights at the same moment.*
+
+### Steps
+1. Pick up the loose cable left of the supply with **E**.
+2. Jump to the first lamp's ledge on the right, and press **E** to join it. The lamps stay dark.
+3. Keep climbing to the right. Pick up the cable beside the second lamp.
+4. Climb the higher ledges back to the left, and join the cable to **the beacon** at the top.
+5. Go back down to the lamp on the far right and pick up its cable.
+6. Drop to the floor, carry the cable left, and join it to **the supply**. Every lamp lights.
+7. Look in **Suri's bag** near the door on the right to find the Multimeter, then go through the door.
+
+### Why it works
+Current has to leave the supply, pass through everything, and come all the way back. One gap anywhere stops it everywhere, even in lamps that come before the gap.
+
+### If you get stuck
+- **Still dark:** a cable end with nothing on it is a gap. The free posts glow.
+- **"The supply has switched itself off":** the cable goes straight home without passing a lamp. Move it to a lamp.
+- **Lit, but NOVA says some lamps are missing:** the loop skips them. Take a cable off and join it further along.
+
+---
+
+## 13. The dark door
+
+**Goal:** slide back two bolts. The first moves at exactly 2 A and the second at 1 A.
+
+**Answer:** 6 Ω for the first bolt, 12 Ω for the second.
+
+![The door's coil at 6 ohms on 12 volts, with the first bolt moving at 2 amps](docs/judge-guide/door.jpg)
+
+*The board shows a wrong try, then the right one: 12 V, 6 Ω, 2 A.*
+
+### Steps
+1. *Optional practice:* at Suri's bench on the left, **Left** and **Right** change the ohms, **Up** and **Down** change the volts, and **Space** closes the switch. Each new test goes on the board.
+2. Take the wheel at the **door** with **E**. Press **Right** until the coil reads **6 Ω**, then press **Space**.
+3. Press **E** to hold the wheel again. Press **Right** until it reads **12 Ω**, then press **Space**. The door opens.
+
+### Why it works
+Voltage is the push, resistance holds back, and current is what gets through. This is Ohm's Law.
+
+```text
+12 V ÷ 6 Ω  = 2 A
+12 V ÷ 12 Ω = 1 A
+```
+
+The bench only reaches 6 V, where 3 Ω gives 2 A. Copying that number to the door gives 4 A, because the door has twice the voltage. Players need the rule, not the number.
+
+---
+
+## 14. The burning fuse
+
+**Goal:** lower two spans of a bridge. Each motor needs 3 A, and each fuse melts above 3 A.
+
+**Answer:** 4 Ω on the first span, 8 Ω on the second.
+
+![The first span coming down, with the motor taking 3 amps through a glowing fuse](docs/judge-guide/storm.jpg)
+
+*3 A is just enough for the motor, and just safe for the fuse.*
+
+### Steps
+1. Take the first span's wheel with **E**. Press **Left** until the coil reads **4 Ω**, then press **Space**. The span comes down.
+2. Cross it. A storm raises the second supply to **24 V**.
+3. Take the second wheel, press **Left** until it reads **8 Ω**, then press **Space**.
+4. Cross, and go through the door on the right.
+
+### Why it works
+Less resistance lets more current through, and too much current makes a wire hot. A fuse is a thin wire that melts first, to protect everything else.
+
+```text
+12 V ÷ 4 Ω = 3 A
+24 V ÷ 8 Ω = 3 A        24 V ÷ 4 Ω = 6 A, which melts the fuse
+```
+
+### If you get stuck
+- **The fuse melts:** take a new one from the box with **E**, and fit it where the old one was. They never run out.
+- **The motor stays still:** the current is under 3 A. Use fewer ohms.
+
+---
+
+## 15. One path
+
+**Goal:** a model of the city has two lamps on one path. They need 2 A from 12 V. The harbour lamp is 2 Ω, and the hospital lamp is missing.
+
+**Answer:** the 4 Ω lamp. Then take either lamp out and watch the other one.
+
+![Two lamps lit on one path through a model of the city](docs/judge-guide/one-path.jpg)
+
+*One path: the same current goes through the harbour lamp, then the hospital lamp.*
+
+### Steps
+1. Take the **4 Ω** lamp from the rack with **E**.
+2. Fit it above the hospital with **E**. Both lamps light.
+3. Take the harbour lamp out with **E**. Both go dark, and the puzzle is solved.
+4. Press **E** to put the lamp back.
+
+### Why it works
+On one path the resistances add up, and the same current goes through everything.
+
+```text
+Resistance needed: 12 V ÷ 2 A = 6 Ω
+Hospital lamp:     6 Ω − 2 Ω = 4 Ω
+```
+
+*Optional:* move the Multimeter with **E**. It reads the same current before, between and after the lamps, and the voltage across each lamp: 4 V and 8 V, which add up to 12 V.
+
+---
+
+## 16. Two paths
+
+**Goal:** wire a second model so that one lamp can fail without the other. Then tell the supply how much current to have ready.
+
+**Answer:** a path of its own for each lamp, and the supply set to 6 A.
+
+![Suri's model with two separate paths and the supply set to 6 amps](docs/judge-guide/two-paths.jpg)
+
+*Each lamp has its own way there and back, so each one feels all 12 volts.*
+
+### Steps
+1. Walk right to **Suri's city**. Take the cable off the **hospital lamp** with **E**, carry it left and join it to **the supply**. The harbour lamp now has its own path.
+2. Pick up the loose cable beside the supply, carry it right and join it to the **hospital lamp**.
+3. Go back to the supply and take its wheel with **E**. Press **Up** until it reads **6 A**, then press **Space**. Both lamps light.
+4. Take the harbour lamp out with **E**. The hospital stays lit.
+5. Press **E** to put the lamp back, then go through the door on the right. Doors don't open while you are carrying something.
+
+### Why it works
+Each path gets the full voltage, and the supply has to give both currents at once.
+
+```text
+Harbour lamp:  12 V ÷ 6 Ω = 2 A
+Hospital lamp: 12 V ÷ 3 Ω = 4 A
+Supply:        2 + 4 = 6 A
+```
+
+Adding the ohms, 6 + 3 = 9, is the common mistake. That only works on one path.
+
+---
+
+## 17. Open the Engine
+
+**Goal:** three machines, one from each chapter: ride a lift, throw the main switch, and light three cores.
+
+**Answer:** 3,300 N, then 0.6 m, then 6 Ω, 3 Ω and 4 Ω with the supply at 9 A.
+
+![The three cores lit, each fed by its own coil](docs/judge-guide/engine.jpg)
+
+*Gravity takes 2 A, Energy 4 A and Electric 3 A. Adding a core never dims the others.*
+
+### Steps
+1. Take the **lift's wheel** with **E**. Press **Right** until it reads **3,300 N**, then press **E** to let go. Step into the cage and pull the lever with **E**.
+2. At the top, take the **main switch** with **E**. Press **Up** until the spring reads **0.6 M**, then press **Space**. The bar flies up and locks.
+3. At each core, take the coil's wheel with **E**, press **Left** to set it, and press **Space**:
+   - **Gravity**, 2 A: **6 Ω**
+   - **Energy**, 4 A: **3 Ω**
+   - **Electric**, 3 A: **4 Ω**
+4. Go back to the supply, left of the cores. Take it with **E**, press **Up** until it reads **9 A**, then press **Space**.
+
+### Why it works
+```text
+Lift:   300 kg × 10 = 3,000 N to hold it, and 300 × 1 = 300 N more to speed up: 3,300 N
+Spring: the bar needs 6 kg × 10 × 6 m = 360 J
+        average force × distance = 600 N × 0.6 m = 360 J
+Cores:  12 V ÷ 6 Ω = 2 A,  12 V ÷ 3 Ω = 4 A,  12 V ÷ 4 Ω = 3 A
+Supply: 2 + 4 + 3 = 9 A
+```
+
+### If you get stuck
+- **The lift stops too low or hits the roof:** its brake is gentler than the one in Chapter 1, so it needs a start of 1 m/s², not 2.
+- **The bar falls back:** 0.5 m stores only 250 J.
+
+### The ending
+When the Engine starts, the story gives its answer, so it isn't written here. Then two switches on the right choose the ending. **Hold E for two seconds** on either one. Letting go early changes nothing.
+
+Neither ending is marked as good or bad. The game saves just before the switches, so choose **Continue** on the main menu to see the other one. Each is a short scene that you can walk around in.
 
 ---
 
@@ -456,9 +647,8 @@ The door at the far end leads to the Signal Tower, which is still being built. L
 
 - **Seven old radios,** one in each room of Chapter 1. Each tells one day of the disaster, and together they fill a Journal page called "The seven days".
 - **Six chalk drawings,** one in each room of Chapter 2, by a girl called Lucia. They have their own Journal page too.
-- **Echoes:** Dr Cole, a glowing figure in three rooms of Chapter 1, and Tomas Reyes, in three rooms of Chapter 2.
+- **Six scraps of an old recording,** one in each room of Chapter 3 before the endings. Look for a tape machine.
+- **Echoes:** glowing figures from the past. Dr Cole in Chapter 1, Tomas Reyes in Chapter 2 and Suri in Chapter 3.
 - **The energy centre's cat.** It turns up where the track is warm.
 - **The Journal (J).** Each solved puzzle adds a page with the idea, the formula and an example.
 - **Things to look at.** Press **E** beside signs, animals and odd objects.
-
-Chapter 3 is still being built, so the game stops at the Rim for now.

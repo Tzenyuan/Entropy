@@ -91,7 +91,7 @@ function init(self)
 		end }),
 	}
 	self.lights = {}
-	for i, b in ipairs(BOLTS) do self.lights[i] = lights.add({ x = 777, y = b.y, height = 16, radius = 60, strength = 0.9 }) end
+	for i, b in ipairs(BOLTS) do self.lights[i] = lights.add({ x = 777, y = b.y, height = 16, radius = 60, r = 1.4, g = 0.45, b = 0.2, strength = 0.9 }) end
 	self.beyond = lights.add({ x = 870, y = 130, height = 50, radius = 210, r = 0.8, g = 0.85, b = 1.4, strength = 0 })
 	self.heat = lights.add({ x = 0, y = 130, height = 20, radius = 90, r = 1.5, g = 0.6, b = 0.25, strength = 0 })
 	board.write("door", 3)

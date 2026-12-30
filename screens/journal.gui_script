@@ -365,7 +365,8 @@ function init(self)
 		write(root, LEFT, 13, kit.wrap(p.page.note, WIDTH, "chalk"), kit.colour("8a6f66"))
 		p.draw(root)
 		write(root, RIGHT, 6, p.formula, BLUE)
-		p.words = write(root, RIGHT, 8, "", kit.INK)
+		local rows = select(2, p.formula:gsub("\n", "")) + 1
+		p.words = write(root, RIGHT, 6 + math.max(2, rows), "", kit.INK)            -- the example starts under the formula
 		if p.name == "seven_days" then
 			p.days = {}
 			for day = 1, #records do p.days[day] = write(root, day <= 3 and LEFT or RIGHT, day <= 3 and day * 3 - 1 or (day - 4) * 3, "", kit.INK) end

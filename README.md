@@ -2,7 +2,7 @@
 
 A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosmo Hacks 2026 (College+ division, solo). Players repair a falling city by experimenting with real physics.
 
-**Progress:** Chapters 1 and 2 are playable from start to end. Chapter 3 has begun: its first room can be explored, and its puzzles are still to come. Progress saves by itself in your browser.
+**Progress:** all three chapters are playable from start to end, with 17 puzzles and two endings. Progress saves by itself in your browser.
 
 ### Chapter 1: The Falling City
 
@@ -24,6 +24,19 @@ A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosm
 | The spring lift | Launch parcels to the roof of a post office with a spring | Work is force × distance, and a spring stores it |
 | The rough track | Send a cart along an icy track to fill a receiver | Friction turns movement into heat, and nothing disappears |
 | Restart the Energy Core | Join a hill, a spring and a rough track into one machine | Energy in, less heat, is what arrives |
+
+### Chapter 3: The Last Signal
+
+| Puzzle | What you do | What you discover |
+|---|---|---|
+| The broken line | Climb a tower and join its loose cables | Current needs one complete path |
+| The dark door | Set a coil so that exactly the right current moves each bolt | Current = voltage ÷ resistance |
+| The burning fuse | Lower a bridge in a storm without melting its fuses | Too little resistance lets too much current through |
+| One path | Light two lamps on one wire, then take one out | One path shares one current, and one failure stops everything |
+| Two paths | Give each lamp its own path | Each path gets the full voltage, and the currents add up |
+| Open the Engine | Use a lift, a spring and three circuits, one after another | One idea from each chapter |
+
+At the end you choose what happens to the city by holding one of two switches.
 
 **Judging, or stuck on a puzzle?** The [Judge's guide](<Judge Guide.md>) has every answer, with steps, pictures and the physics behind it.
 
@@ -56,15 +69,15 @@ To redraw the art or remake the sound, you need [Node](https://nodejs.org/): `no
 |---|---|
 | `main` | The start: loads rooms and holds the screens |
 | `rooms` | Each room and what happens in it |
-| `rig` | The machines of each puzzle: glass tubes, garden switches, tram, test rig and lift, bridge, falling platform, hills and winches, ball throwers, Spring Launcher, rough tracks, and the Energy Core |
+| `rig` | The machines of each puzzle: glass tubes, garden switches, tram, test rig and lift, bridge, falling platform, hills and winches, ball throwers, Spring Launcher, rough tracks, the Energy Core, cables, coils, the Multimeter, the bridge, the model city and the Genesis Engine |
 | `physics` | The physics rules, with no graphics |
-| `data` | Each puzzle's numbers, words and Journal page, the prologue, the radio recordings, Lucia's drawings, the goals, and remarks about things in the rooms |
-| `screens` | The menu's words, the prologue, conversations, key hints, the Journal and the chapter ending |
+| `data` | Each puzzle's numbers, words and Journal page, the prologue, the radio recordings, Lucia's drawings, the old recording, the goals, the endings, and remarks about things in the rooms |
+| `screens` | The menu's words, the prologue, conversations, key hints, the Journal, the chapter endings and the last screens |
 | `render` | Lighting, glow and the final picture |
 | `game` | What the rooms share: progress, saving, settings, goals, lights, sound, camera and usable things |
 | `player` | Movement sums for walking and floating, controls and collisions |
 | `camera` | Following the player, and background depth |
-| `scenery` | Floating objects, the Echoes, radios, chalk drawings, the cleaning robot, animals, lights, sparks, dust, snow, the shaft and NOVA's eye |
+| `scenery` | Floating objects, the Echoes, radios, chalk drawings, the cleaning robot, animals, lights, sparks, dust, snow, the shaft, NOVA's eye, the storm, the bent air and the late screens |
 | `tools` | Drawing the art, making the sound, building and testing |
 
 ## Credits
