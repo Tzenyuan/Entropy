@@ -38,4 +38,7 @@ return {
 	{ text = "Go on to the dark door", done = { "seen", "door_room" } },
 	{ text = "Draw the first bolt with 2 amps", done = { "seen", "door_bolt" } },
 	{ text = "Draw the second bolt with 1 amp", done = { "solved", "the_dark_door" } },
+	{ text = "Go out on to the bridge", done = { "seen", "storm_room" } },
+	{ text = "Lower the first span", done = { "seen", "first_span" } },
+	{ text = "Lower the second span", done = { "solved", "the_burning_fuse" } },
 }

@@ -1,0 +1,2 @@
+images { image: "/assets/art/fuse_glow.png" }
+extrude_borders: 2

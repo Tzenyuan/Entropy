@@ -1,0 +1,4 @@
+images { image: "/assets/normal/bridge_span.png" }
+images { image: "/assets/normal/fuse_new.png" }
+images { image: "/assets/normal/fuse_burnt.png" }
+extrude_borders: 2

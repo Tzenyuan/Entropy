@@ -229,7 +229,30 @@ return {
 			nova("It has been on the whole time. I was asked not to mention it."),
 		} },
 	},
+	storm = {
+		{ x = 1314, y = 64, words = "Look in the crate", lines = {
+			you("A whole crate of burnt fuses."),
+			nova("Suri labelled every one. This one says \"oops\"."),
+		} },
+		{ x = 145, y = 64, words = "Read the sign", lines = {
+			you("\"Danger. High voltage.\" Somebody has added \"Very.\""),
+			nova("That was me."),
+		} },
+		{ x = 765, y = 64, words = "Look down", lines = {
+			you("There are tiny lights down there."),
+			nova("Campfires. They are closer than they used to be."),
+		} },
+		{ x = 177, y = 64, words = "Look at the boot", lines = {
+			you("One boot."),
+			nova("The other one is on the far side. It was a long story and a short jump."),
+		} },
+		{ x = 1385, y = 64, words = "Look at the rain", lines = {
+			you("The rain is falling up."),
+			nova("The Engine is losing its grip. Down has become a suggestion."),
+		} },
+	},
 	robots = {
+		storm = { you("It's sweeping the rain back down."), nova("I admire its principles.") },
 		door = { you("It's waiting for the door to open."), nova("It has wanted to clean the other side for years.") },
 		tower = { you("It's trying to sweep up a cable."), nova("The cable is four hundred metres long. It is an optimist.") },
 		rim = { you("It's chasing sparks."), nova("They go out before it reaches them. It is counting them as swept.") },

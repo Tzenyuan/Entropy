@@ -55,6 +55,12 @@ return {
 		{ points = { { -40, 11 }, { 1040, 11 } }, every = 150, speed = 90, size = 0.35 },
 		{ points = { { -40, 330 }, { 752, 330 } }, every = 160, speed = 110, size = 0.4, z = -0.59 },
 	},
+	storm = {
+		steady = true,
+		{ points = { { 0, 27 }, { 560, 27 } }, every = 110, speed = 110 },
+		{ points = { { 740, 27 }, { 1100, 27 } }, every = 110, speed = 110 },
+		{ points = { { 1280, 27 }, { 1540, 27 } }, every = 110, speed = 110 },
+	},
 	energy = {
 		{ points = { { -40, 31 }, { 1460, 31 } }, every = 72, speed = 78 },
 		{ points = { { -40, 12 }, { 1460, 12 } }, every = 104, speed = 58, size = 0.35 },

@@ -8,7 +8,7 @@ local tubes = require("data.the_drop")
 local M = {}
 
 local VERSION = 1                                -- raise this if the saved shape changes
-local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true, street = true, hill = true, yard = true, post = true, centre = true, energy = true, rim = true, tower = true, door = true }
+local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true, street = true, hill = true, yard = true, post = true, centre = true, energy = true, rim = true, tower = true, door = true, storm = true }
 local FIRST_GAP, SECOND_GAP = 760, 1500          -- on the bridge
 local FIRST_GATE, SECOND_GATE = 550, 1110        -- in the garden
 local FAR_PLATFORM = 1000                        -- in the tram hall
@@ -27,6 +27,7 @@ local CITY = {
 	rim = { after = "the_energy_core", read = "way_in", gates = {} },
 	tower = { after = "the_energy_core", read = "way_in", gates = {} },
 	door = { after = "the_broken_line", read = "multimeter", gates = {} },
+	storm = { after = "the_dark_door", gates = { { x = 650, seen = "first_span" }, { x = 1190, solved = "the_burning_fuse" } } },
 }
 
 -- Each board row is a short list of words, with a name to recognise it by.

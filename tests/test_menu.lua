@@ -29,6 +29,7 @@ local steps = {
 	{ "Go out through the storm shutter", "seen", "rim_room" }, { "Walk round the Rim", "seen", "wren_rim" },
 	{ "Go in to the Signal Tower", "seen", "tower_room" }, { "Reconnect the tower", "solved", "the_broken_line" }, { "Look in Suri's bag", "seen", "multimeter" },
 	{ "Go on to the dark door", "seen", "door_room" }, { "Draw the first bolt with 2 amps", "seen", "door_bolt" }, { "Draw the second bolt with 1 amp", "solved", "the_dark_door" },
+	{ "Go out on to the bridge", "seen", "storm_room" }, { "Lower the first span", "seen", "first_span" }, { "Lower the second span", "solved", "the_burning_fuse" },
 }
 for i, step in ipairs(steps) do
 	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])

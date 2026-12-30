@@ -1,0 +1,920 @@
+name: "storm_room"
+scale_along_z: 0
+embedded_instances {
+  id: "sky"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"storm_sky\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 336 y: 180 z: -0.95 }
+}
+embedded_instances {
+  id: "bolt1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bolt1\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm_glow.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: -190 y: 40 z: 0.01 }
+}
+embedded_instances {
+  id: "bolt2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bolt2\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm_glow.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 40 y: 60 z: 0.01 }
+}
+embedded_instances {
+  id: "bolt3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bolt3\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm_glow.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 190 y: 30 z: 0.01 }
+}
+embedded_instances {
+  id: "far_buildings"
+  children: "bolt1"
+  children: "bolt2"
+  children: "bolt3"
+  data: ""
+  position { x: 336 y: 190 z: -0.93 }
+}
+embedded_instances {
+  id: "skyline"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"storm_skyline\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 420 y: 86 z: -0.9 }
+}
+instances {
+  id: "near0"
+  prototype: "/scenery/storm_rock.go"
+  position { x: 560 y: 190 z: 0.0 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "storm_rock3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "11" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "5" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near1"
+  prototype: "/scenery/storm_rock.go"
+  position { x: 300 y: 270 z: 0.001 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "storm_rock2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "7" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near2"
+  prototype: "/scenery/storm_rock.go"
+  position { x: 930 y: 130 z: 0.002 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "storm_tower2" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "15" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "1" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near3"
+  prototype: "/scenery/storm_rock.go"
+  position { x: 1000 y: 282 z: 0.003 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "storm_rock1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "5" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "9" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near4"
+  prototype: "/scenery/storm_rock.go"
+  position { x: 1200 y: 150 z: 0.004 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "storm_rock3" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "12" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "4" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+instances {
+  id: "near5"
+  prototype: "/scenery/storm_rock.go"
+  position { x: 640 y: 120 z: 0.005 }
+  component_properties {
+    id: "script"
+    properties { id: "image" value: "storm_tower1" type: PROPERTY_TYPE_HASH }
+    properties { id: "height" value: "8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "seconds" value: "17" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "sway" value: "3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "turn" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "near_buildings"
+  children: "near0"
+  children: "near1"
+  children: "near2"
+  children: "near3"
+  children: "near4"
+  children: "near5"
+  data: ""
+  position { x: 0 y: 0 z: -0.8 }
+}
+embedded_instances {
+  id: "wires0"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"near_wires\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 375 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "wires1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"near_wires\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1123 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "wires2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"near_wires\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1871 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "front"
+  children: "wires0"
+  children: "wires1"
+  children: "wires2"
+  data: ""
+  position { x: 0 y: 338 z: 0.3 }
+}
+embedded_instances {
+  id: "rain1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain4"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain5"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain6"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain7"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain8"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain9"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain10"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain11"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain12"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain13"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain14"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain15"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain16"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain17"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain18"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain19"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain20"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain21"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain22"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain23"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain24"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain25"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "rain26"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"dot_white\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/plain.atlas\\\"\\n}\\n\"\n}\n"
+  position { x: 0 y: -900 z: 0.3 }
+}
+embedded_instances {
+  id: "storm"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/storm.script\"\n  properties { id: \"wait\" value: \"5\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"depth\" value: \"0.04\" type: PROPERTY_TYPE_NUMBER }\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "room_near"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bridge_near\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/storm_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 280.0 y: 180 z: -0.6 }
+}
+embedded_instances {
+  id: "room_mid"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bridge_mid\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/storm_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 920.0 y: 180 z: -0.6 }
+}
+embedded_instances {
+  id: "room_far"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bridge_far\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/storm_room.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/storm_room_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1390.0 y: 180 z: -0.6 }
+}
+embedded_instances {
+  id: "solids"
+  data: "embedded_components {\n  id: \"solids\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 260.0 y: 32.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 920.0 y: 32.0 }\\n    rotation { }\\n    index: 3\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 1410.0 y: 32.0 }\\n    rotation { }\\n    index: 6\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: -13.0 y: 282.0 }\\n    rotation { }\\n    index: 9\\n    count: 3\\n  }\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 1513.0 y: 282.0 }\\n    rotation { }\\n    index: 12\\n    count: 3\\n  }\\n  data: 300.0\\n  data: 32.0\\n  data: 10.0\\n  data: 180.0\\n  data: 32.0\\n  data: 10.0\\n  data: 130.0\\n  data: 32.0\\n  data: 10.0\\n  data: 27.0\\n  data: 218.0\\n  data: 10.0\\n  data: 27.0\\n  data: 218.0\\n  data: 10.0\\n}\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "pulses"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/pulses.script\"\n  properties { id: \"room\" value: \"storm\" type: PROPERTY_TYPE_HASH }\n}\nembedded_components {\n  id: \"drop\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/charge.go\\\"\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "late1"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/late.script\"\n  properties { id: \"half\" value: \"32\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"size\" value: \"0.2\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"see\" value: \"130\" type: PROPERTY_TYPE_NUMBER }\n}\nembedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"idle\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/late.atlas\\\"\\n}\\n\"\n  position { x: 2 y: 30 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1404 y: 251.4 z: -0.58 }
+}
+embedded_instances {
+  id: "late_glass1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"late_small\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/signal.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/signal_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1404 y: 264 z: -0.57 }
+}
+embedded_instances {
+  id: "metal1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"metal1\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/signal.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/signal_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.3 }
+}
+embedded_instances {
+  id: "metal2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"metal2\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/signal.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/signal_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.3 }
+}
+embedded_instances {
+  id: "metal3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"metal3\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/signal.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/signal_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.3 }
+}
+embedded_instances {
+  id: "bent_air"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/bent_air.script\"\n  properties { id: \"left\" value: \"560\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"right\" value: \"1300\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"low\" value: \"200\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"high\" value: \"290\" type: PROPERTY_TYPE_NUMBER }\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "scrap"
+  prototype: "/scenery/scrap.go"
+  position { x: 115 y: 85 z: -0.2 }
+  component_properties {
+    id: "script"
+    properties { id: "number" value: "4" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "floor" value: "64" type: PROPERTY_TYPE_NUMBER }
+  }
+}
+embedded_instances {
+  id: "reel1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"reel\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/signal.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/signal_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 110 y: 95.5 z: -0.19 }
+}
+embedded_instances {
+  id: "reel2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"reel\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/signal.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/signal_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 120 y: 95.5 z: -0.19 }
+}
+embedded_instances {
+  id: "span1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bridge_span\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/bridge.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/bridge_normal.atlas\\\"\\n}\\n\"\n  position { x: 89 y: -6 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 562 y: 62 z: -0.18 }
+}
+embedded_instances {
+  id: "span_floor1"
+  data: "embedded_components {\n  id: \"body\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 650.0 y: 57.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  data: 92.0\\n  data: 7.0\\n  data: 10.0\\n}\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "supply1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"supply\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 32.5 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 290 y: 64 z: -0.26 }
+}
+embedded_instances {
+  id: "supply_words1"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.965 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"12 V\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 290 y: 95.5 z: -0.25 }
+}
+embedded_instances {
+  id: "coil1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_frame\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: -1 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 400 y: 130 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t4"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t5"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t6"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t7"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t8"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t9"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t10"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t11"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_t12"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_slide"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_slide\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: -8 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil1_words"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 0.851 z: 0.549 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "fuse1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"fuse_new\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/bridge.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/bridge_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 520 y: 168 z: -0.2 }
+}
+embedded_instances {
+  id: "fuse_glow1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"fuse_glow\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/bridge_glow.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 520 y: 168 z: -0.19 }
+}
+embedded_instances {
+  id: "knife_base1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"knife_base\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/door.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/door_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 467 y: 113 z: -0.21 }
+}
+embedded_instances {
+  id: "knife1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"knife_lever\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/door.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/door_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 17 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 467 y: 114 z: -0.2 }
+}
+embedded_instances {
+  id: "slate_board"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"slate\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/machines.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/machines_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 465 y: 262 z: -0.45 }
+}
+embedded_instances {
+  id: "slate"
+  data: "embedded_components {\n  id: \"title\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 0.898 z: 0.608 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"TESTS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 30.5 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"VOLTS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: 20 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"OHMS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 20 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"AMPS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: 20 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: 10.0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 10.0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: 10.0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: 0.3000000000000007 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0.3000000000000007 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: 0.3000000000000007 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: -9.399999999999999 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: -9.399999999999999 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: -9.399999999999999 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r4c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: -19.099999999999998 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r4c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: -19.099999999999998 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r4c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: -19.099999999999998 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r5c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: -28.799999999999997 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r5c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: -28.799999999999997 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r5c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: -28.799999999999997 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 465 y: 262 z: -0.43 }
+}
+embedded_instances {
+  id: "span2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"bridge_span\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/bridge.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/bridge_normal.atlas\\\"\\n}\\n\"\n  position { x: 89 y: -6 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1102 y: 62 z: -0.18 }
+}
+embedded_instances {
+  id: "span_floor2"
+  data: "embedded_components {\n  id: \"body\"\n  type: \"collisionobject\"\n  data: \"type: COLLISION_OBJECT_TYPE_STATIC\\nmass: 0.0\\nfriction: 0.0\\nrestitution: 0.0\\ngroup: \\\"ground\\\"\\nmask: \\\"player\\\"\\nembedded_collision_shape {\\n  shapes {\\n    shape_type: TYPE_BOX\\n    position { x: 1190.0 y: 57.0 }\\n    rotation { }\\n    index: 0\\n    count: 3\\n  }\\n  data: 92.0\\n  data: 7.0\\n  data: 10.0\\n}\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "supply2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"supply\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 32.5 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 830 y: 64 z: -0.26 }
+}
+embedded_instances {
+  id: "supply_words2"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.965 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"12 V\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 830 y: 95.5 z: -0.25 }
+}
+embedded_instances {
+  id: "coil2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_frame\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: -1 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 940 y: 130 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t3"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t4"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t5"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t6"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t7"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t8"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t9"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t10"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t11"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_t12"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_turn\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_slide"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"coil_slide\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: -8 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "coil2_words"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 0.851 z: 0.549 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/pixel.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.22 }
+}
+embedded_instances {
+  id: "fuse2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"fuse_new\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/bridge.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/bridge_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1060 y: 168 z: -0.2 }
+}
+embedded_instances {
+  id: "fuse_glow2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"fuse_glow\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\nblend_mode: BLEND_MODE_ADD\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/bridge_glow.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1060 y: 168 z: -0.19 }
+}
+embedded_instances {
+  id: "knife_base2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"knife_base\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/door.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/door_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1007 y: 113 z: -0.21 }
+}
+embedded_instances {
+  id: "knife2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"knife_lever\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/door.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/door_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 17 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1007 y: 114 z: -0.2 }
+}
+embedded_instances {
+  id: "slate_board2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"slate\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/machines.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/machines_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1005 y: 262 z: -0.45 }
+}
+embedded_instances {
+  id: "slate2"
+  data: "embedded_components {\n  id: \"title\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 1.000 y: 0.898 z: 0.608 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"TESTS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 30.5 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"VOLTS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: 20 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"OHMS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 20 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"h3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.706 z: 0.784 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"AMPS\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: 20 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: 10.0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 10.0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r1c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: 10.0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: 0.3000000000000007 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0.3000000000000007 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r2c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: 0.3000000000000007 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: -9.399999999999999 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: -9.399999999999999 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r3c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: -9.399999999999999 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r4c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: -19.099999999999998 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r4c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: -19.099999999999998 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r4c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: -19.099999999999998 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r5c1\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: -42 y: -28.799999999999997 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r5c2\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: -28.799999999999997 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\nembedded_components {\n  id: \"r5c3\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.953 y: 0.937 z: 0.902 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 42 y: -28.799999999999997 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 1005 y: 262 z: -0.43 }
+}
+embedded_instances {
+  id: "fuse_held"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"fuse_new\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/bridge.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/bridge_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.4 y: 0.4 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: 0.05 }
+}
+embedded_instances {
+  id: "multi"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"multi\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.12 }
+}
+embedded_instances {
+  id: "multi_hand"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"multi_hand\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.115 }
+}
+embedded_instances {
+  id: "multi_words"
+  data: "embedded_components {\n  id: \"label\"\n  type: \"label\"\n  data: \"size { x: 300 y: 30 }\\ncolor { x: 0.624 y: 0.965 z: 1.000 }\\noutline { w: 0 }\\nshadow { w: 0 }\\npivot: PIVOT_CENTER\\ntext: \\\"\\\"\\nfont: \\\"/screens/chalk.font\\\"\\nmaterial: \\\"/builtins/fonts/label-fnt.material\\\"\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.11 }
+}
+embedded_instances {
+  id: "clip1"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"clip_red\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.11 }
+}
+embedded_instances {
+  id: "clip2"
+  data: "embedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"clip_blue\\\"\\nmaterial: \\\"/render/lit.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/wiring.atlas\\\"\\n}\\ntextures {\\n  sampler: \\\"normal_map\\\"\\n  texture: \\\"/assets/wiring_normal.atlas\\\"\\n}\\n\"\n  position { x: 0 y: 0 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  position { x: 0 y: -900 z: -0.11 }
+}
+embedded_instances {
+  id: "spans"
+  data: "components {\n  id: \"script\"\n  component: \"/rig/spans.script\"\n}\nembedded_components {\n  id: \"charge\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/charge.go\\\"\\n\"\n}\nembedded_components {\n  id: \"cable\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/cable.go\\\"\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "echo"
+  prototype: "/scenery/echo.go"
+  position { x: 1330 y: 64 z: -0.06 }
+  component_properties {
+    id: "script"
+    properties { id: "room" value: "storm" type: PROPERTY_TYPE_HASH }
+    properties { id: "picture" value: "echo_fuse" type: PROPERTY_TYPE_HASH }
+  }
+}
+instances {
+  id: "player"
+  prototype: "/player/player.go"
+  position { x: 60 y: 66 z: 0 }
+}
+embedded_instances {
+  id: "story"
+  data: "components {\n  id: \"script\"\n  component: \"/rooms/storm_room.script\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "robot"
+  prototype: "/scenery/robot.go"
+  position { x: 940 y: 64 z: -0.05 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "880" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "1040" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "room" value: "storm" type: PROPERTY_TYPE_HASH }
+  }
+}
+embedded_instances {
+  id: "looks"
+  data: "components {\n  id: \"script\"\n  component: \"/rooms/looks.script\"\n  properties { id: \"room\" value: \"storm\" type: PROPERTY_TYPE_HASH }\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+embedded_instances {
+  id: "effects"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/effects.script\"\n}\nembedded_components {\n  id: \"bit\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/bit.go\\\"\\n\"\n}\nembedded_components {\n  id: \"rubble\"\n  type: \"factory\"\n  data: \"prototype: \\\"/scenery/rubble.go\\\"\\n\"\n}\n"
+  position { x: 0 y: 0 z: 0 }
+}
+instances {
+  id: "door_lamp"
+  prototype: "/scenery/light.go"
+  position { x: 47 y: 166 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.35, 1.2, 1.45" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "34" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "120" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0.3" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "wall1"
+  prototype: "/scenery/light.go"
+  position { x: 150 y: 280 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.05, 0.74, 0.98" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "260" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "air1"
+  prototype: "/scenery/light.go"
+  position { x: 330 y: 290 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.92, 0.88, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "280" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "work1"
+  prototype: "/scenery/light.go"
+  position { x: 420 y: 130 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.92, 0.88, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "45" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "170" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "motor1"
+  prototype: "/scenery/light.go"
+  position { x: 530 y: 120 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.05, 0.74, 0.98" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "150" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "air2"
+  prototype: "/scenery/light.go"
+  position { x: 760 y: 280 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.05, 0.74, 0.98" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "260" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "work2"
+  prototype: "/scenery/light.go"
+  position { x: 930 y: 140 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.92, 0.88, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "45" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "180" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "motor2"
+  prototype: "/scenery/light.go"
+  position { x: 1070 y: 130 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.05, 0.74, 0.98" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "40" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "160" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "air3"
+  prototype: "/scenery/light.go"
+  position { x: 1000 y: 300 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.92, 0.88, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.7" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "90" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "260" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "far1"
+  prototype: "/scenery/light.go"
+  position { x: 1300 y: 260 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.92, 0.88, 1.0" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.8" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "80" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "240" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "far2"
+  prototype: "/scenery/light.go"
+  position { x: 1420 y: 240 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.05, 0.74, 0.98" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.9" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "60" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "220" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "exit_lamp"
+  prototype: "/scenery/light.go"
+  position { x: 1455 y: 166 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.35, 1.2, 1.45" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "34" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "120" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "trench1"
+  prototype: "/scenery/light.go"
+  position { x: 250 y: 20 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.72, 0.8, 1.2" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "220" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "trench2"
+  prototype: "/scenery/light.go"
+  position { x: 920 y: 20 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "1.0, 0.62, 1.2" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "240" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "trench3"
+  prototype: "/scenery/light.go"
+  position { x: 1390 y: 20 z: 0.4 }
+  component_properties {
+    id: "script"
+    properties { id: "colour" value: "0.72, 0.8, 1.2" type: PROPERTY_TYPE_VECTOR3 }
+    properties { id: "strength" value: "0.6" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "height" value: "20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "radius" value: "200" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "flicker" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "pulse" value: "0.2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "steady" value: "false" type: PROPERTY_TYPE_BOOLEAN }
+  }
+}
+instances {
+  id: "camera"
+  prototype: "/camera/camera.go"
+  position { x: 320 y: 180 z: 0 }
+  component_properties {
+    id: "script"
+    properties { id: "left" value: "0" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "right" value: "1500" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "bottom" value: "-20" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "top" value: "380" type: PROPERTY_TYPE_NUMBER }
+  }
+}

@@ -31,6 +31,7 @@ import * as rim from "./rim.mjs";
 import * as wiring from "./wiring.mjs";
 import * as tower from "./tower.mjs";
 import * as door from "./door.mjs";
+import * as bridge from "./bridge.mjs";
 import * as notebook from "./notebook.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
@@ -85,6 +86,7 @@ const JOBS = {
   wiring: () => each(wiring.all()),
   tower: () => each(tower.all()),
   door: () => each(door.all()),
+  bridge: () => each(bridge.all()),
   notebook: () => each(notebook.all()),
 };
 

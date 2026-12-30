@@ -43,6 +43,13 @@ local function flash(self, dt)
 	if f.time > RISE + FALL then self.flash, self.next = nil, self.wait + math.random() * 7 end
 end
 
+function on_message(self, message_id, message)    -- a strike the story asks for
+	local power = settings.flashing()
+	if message_id ~= hash("strike") or self.flash then return end
+	sound.play("thunder", 0.6, 1.1)
+	if power > 0 then self.flash = { time = 0, power = power, bolt = 1, side = (message.x - view.x) / 160 } end
+end
+
 function update(self, dt)
 	dt = math.min(dt, 1 / 20)
 	for _, r in ipairs(self.rain) do

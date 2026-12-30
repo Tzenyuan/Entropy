@@ -1,0 +1,55 @@
+-- The Storm Bridge: two spans, a lot of fuses, and a voice the player knows.
+local puzzle = require("data.the_burning_fuse")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local HUD = "main:/screens#hud"
+local MACHINE, VOICE = 190, 1330                 -- where NOVA explains the fuse, and where the voice is heard
+
+function init(self)
+	room.enter(self, {
+		place = "The Storm Bridge", flag = "storm_room", solved = "the_burning_fuse", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.27, 0.26, 0.46, 1), quake = 30,
+		doors = {
+			{ x = 47, words = function() return "Go back to the dark door" end, to = { room = "door", x = 870 } },
+			{ x = 1455, words = function() return "Go in to the Exchange" end, to = { room = "exchange", x = 60 } },
+		},
+	})
+	sound.level("wind", 0.34)
+end
+
+function final(self)
+	sound.level("wind", 0)
+	room.final(self)
+end
+
+function update(self, dt)
+	room.update(self, dt)
+	if state.busy or self.talking or not state.seen.storm_room then return end
+	local x = go.get_position("/player").x
+	if not state.seen.storm_task and x > MACHINE then room.say(self, "storm_task", puzzle.say.task)
+	elseif not state.seen.signal_two and state.solved.the_burning_fuse and x > VOICE then
+		state.busy = true
+		sound.play("static", 0.6)
+		timer.delay(0.8, false, function()
+			self.talking = "signal_two"
+			msg.post(HUD, "talk", { lines = puzzle.say.signal, done = msg.url(), cut = true })
+		end)
+	end
+end
+
+on_input = room.on_input
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("span") then return room.on_message(self, message_id, message) end
+	if message.number == 1 then                  -- then the storm reaches the second one
+		msg.post("/camera", "look", { x = 900, y = 180, speed = 2.4 })
+		timer.delay(1.2, false, function() msg.post("/storm", "strike", { x = 830 }) msg.post("/spans", "strike") end)
+		timer.delay(3, false, function() room.say(self, "first_span", puzzle.say.span, function() msg.post("/camera", "look_away") end) end)
+	else
+		room.say(self, nil, puzzle.say.solved, function()
+			state.solved.the_burning_fuse, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post("/camera", "look_away")
+			msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		end)
+	end
+end

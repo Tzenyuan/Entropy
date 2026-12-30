@@ -8,7 +8,7 @@ local settings = require("game.settings")
 
 local LOADERS = { menu = "#menu", prologue = "#prologue", wake = "#wake_room", drop = "#drop_room", garden = "#garden_room", hall = "#hall_room", lift = "#lift_room", gap = "#gap_room", core = "#core_room",
 	street = "#street_room", hill = "#hill_room", yard = "#yard_room", post = "#post_room", centre = "#centre_room", energy = "#energy_room",
-	rim = "#rim_room", tower = "#tower_room", door = "#door_room" }
+	rim = "#rim_room", tower = "#tower_room", door = "#door_room", storm = "#storm_room" }
 
 -- Each room's own layers over the music. They all started together, so they
 -- stay in time however often the player goes back and forth.
@@ -21,7 +21,8 @@ local LAYERS = { drop = { harp = 0.1, drums = 0.12 }, garden = { harp = 0.34 }, 
 	energy = { strings = 0.4, harp = 0.2, pulse = 0.16 },
 	rim = { signal = 0.4, drums = 0.16 },
 	tower = { signal = 0.4, pulse = 0.14 },
-	door = { signal = 0.36, pulse = 0.2 } }
+	door = { signal = 0.36, pulse = 0.2 },
+	storm = { signal = 0.4, drums = 0.3, pulse = 0.12 } }
 
 -- Some browsers block storage, for example in strict private windows. Only the
 -- browser knows, so ask it. The answer arrives a moment later.

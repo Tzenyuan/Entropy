@@ -1,0 +1,207 @@
+-- The Storm Bridge's two spans. Each has a supply, a coil, a fuse and a motor,
+-- all on one path. The motor needs 3 amps, and above 3 the fuse melts first.
+-- A melted fuse costs nothing but a walk to the box. The storm doubles the
+-- second span's voltage, so the first answer melts its fuse.
+local circuit = require("physics.circuit")
+local puzzle = require("data.the_burning_fuse")
+local board = require("rig.board")
+local coil = require("rig.coil")
+local control = require("rig.control")
+local flow = require("rig.flow")
+local multi = require("rig.multi")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD = "main:/screens#hud"
+local KEYS = { { "<", ">", "Coil" }, { "Space", "Pull the switch" }, { "E", "Step away" } }
+local COIL, FUSE, BOX, HINGE = 400, 520, 228, 562      -- places in the first machine. The second is a copy, further on
+local UP = math.rad(82)                          -- how steeply a raised span stands
+local MELT, RUN, LOWER = 0.55, 3, 2.6            -- seconds: to melt a fuse, for one try, and to lower a span
+
+local function down(i) return state.solved.the_burning_fuse or i == 1 and state.seen.first_span end
+local function volts(self, i) return i == 1 and 12 or (state.seen.first_span or self.struck) and 24 or 12 end
+
+local function set_coil(s, ohms)
+	s.ohms = ohms
+	local x, y = coil.finish(s.wire, ohms)
+	flow.move(s.turns, { { s.dx + COIL + 47, y + 22 }, { x, y + 22 }, { x, y }, { s.dx + COIL - 45, y } })
+end
+
+local function near(self, s)                     -- the player brings the Multimeter along
+	if self.near then flow.move(self.near.link, { { self.near.dx + 346, 206 }, { self.near.dx + 380, 206 } }) end
+	self.near = s
+	multi.move(self.multi, s.dx + 363, 250)
+	multi.clip(self.multi, s.dx + 346, 206, s.dx + 380, 206)
+	flow.move(s.link, { { 0, -900 }, { 1, -900 } })
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.time, self.things, self.stations = 0, {}, {}
+	self.multi = multi.new(363, 250)
+	for i = 1, 2 do
+		local dx = (i - 1) * 540
+		local s = { i = i, dx = dx, amps = 0, burnt = false, fall = down(i) and 1 or 0 }
+		local steel = { drawn = true, z = -0.2, thick = 0.7 }
+		self.stations[i] = s
+		-- In the order the current goes: up from the supply, the meter, the fuse, the motor, the coil, and home.
+		s.wire = coil.new("coil" .. i, dx + COIL, 130)
+		s.wires = {
+			flow.new({ { dx + 268, 123 }, { dx + 268, 206 }, { dx + 346, 206 } }, steel),
+			flow.new({ { dx + 346, 206 }, { dx + 380, 206 } }, steel),
+			flow.new({ { dx + 380, 206 }, { dx + FUSE, 206 }, { dx + FUSE, 190 } }, steel),
+			flow.new({ { dx + 500, 134 }, { dx + 500, 152 }, { dx + 447, 152 } }, steel),
+			flow.new({ { dx, 0 }, { dx + 1, 0 } }, { z = -0.16 }),
+			flow.new({ { dx + 355, 130 }, { dx + 330, 130 }, { dx + 330, 123 }, { dx + 312, 123 } }, steel),
+		}
+		s.link, s.turns = s.wires[2], s.wires[5]
+		set_coil(s, down(i) and puzzle.spans[i].answer or puzzle.coil.start)
+		s.heat = lights.add({ x = dx + FUSE, y = 169, height = 18, radius = 100, r = 1.5, g = 0.7, b = 0.25, strength = 0 })
+		s.things = {
+			use.add({ x = dx + COIL, y = 64, reach = 46, rank = 2, what = "work" .. i, words = function()
+				if state.seen.storm_task and not state.at_wheel and not state.busy and not down(i) and not s.burnt then return "Work the span" end
+			end }),
+			use.add({ x = dx + BOX, y = 64, reach = 24, rank = 2, what = "box" .. i, words = function()
+				if s.burnt and not state.busy then return "Take a new fuse" end
+			end }),
+			use.add({ x = dx + FUSE, y = 64, reach = 30, rank = 3, hands = true, what = "fit" .. i, words = function()
+				if state.held and s.burnt then return "Fit the fuse" end
+			end }),
+			use.add({ x = dx + FUSE, y = 64, reach = 30, rank = 1, words = function()
+				if s.burnt and not state.busy then return "The fuse has melted" end
+			end }),
+		}
+		if not down(i) then msg.post("/span_floor" .. i, "disable") end
+	end
+	near(self, self.stations[state.seen.first_span and 2 or 1])
+	board.write("storm", 3)
+end
+
+function final(self)
+	for _, s in ipairs(self.stations) do
+		lights.remove(s.heat)
+		for _, thing in ipairs(s.things) do use.remove(thing) end
+	end
+end
+
+local function change(s, axis, way)
+	if axis ~= "x" then return end
+	local to = math.max(puzzle.coil.min, math.min(puzzle.coil.max, s.ohms + way))
+	if to == s.ohms then return end
+	set_coil(s, to)
+	sound.play("click", 0.5, 1.3 - to * 0.05)
+	return true
+end
+
+local function pull(self, s)
+	self.run, self.time, self.judged = s, 0, false
+	msg.post("/player", "crank")
+	msg.post(HUD, "keys", {})
+	sound.play("clamp", 0.7, 1.2)
+	msg.post("/effects", "burst", { kind = "sparks", x = s.dx + 467, y = 124, count = 6, wide = 8 })
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.run ~= nil) end
+
+function on_message(self, message_id, message)
+	if message_id == hash("strike") then         -- lightning has reached the second span
+		self.struck = true
+		sound.play("snap", 0.8, 0.8)
+		msg.post("/effects", "burst", { kind = "sparks", x = 830, y = 124, count = 26, wide = 40 })
+		return
+	elseif message_id ~= hash("use") or not message.what then return end
+	local act, i = message.what:match("(%a+)(%d)")
+	local s = self.stations[tonumber(i)]
+	if act == "work" then
+		near(self, s)
+		control.take(self, { x = s.dx + COIL, look = { x = s.dx + 440, y = 176 }, keys = KEYS, change = function(axis, way) return change(s, axis, way) end, go = function() pull(self, s) end })
+	elseif act == "box" then
+		state.held = "fuse"
+		sound.play("clink", 0.6, 1.2)
+	elseif act == "fit" then
+		state.held, s.burnt = nil, false
+		sound.play("clamp", 0.6, 1.5)
+		msg.post("/effects", "burst", { kind = "sparks", x = s.dx + FUSE, y = 169, count = 6, wide = 8 })
+	end
+end
+
+local function write_down(self, s, amps)
+	board.add("storm", volts(self, s.i) .. "_" .. s.ohms, { volts(self, s.i) .. " V", s.ohms .. " Ω", flow.words(amps) .. " A" }, puzzle.xp.new_test)
+end
+
+local function judge(self, s, amps)
+	write_down(self, s, amps)
+	if not circuit.holds(puzzle.fuse, amps) then
+		s.burnt = true
+		sound.play("snap", 0.9) sound.play("hiss", 0.4) sound.play("shutdown", 0.3, 1.4)
+		state.shake = 2
+		msg.post("/effects", "burst", { kind = "sparks", x = s.dx + FUSE, y = 169, count = 24, wide = 12 })
+		msg.post("/effects", "burst", { kind = "dust", x = s.dx + FUSE, y = 180, count = 10, wide = 10 })
+		msg.post(HUD, "bark", { lines = room.fill(puzzle.say.high, { current = flow.words(amps) }) })
+		if not state.seen.first_melt then
+			state.seen.first_melt = true
+			timer.delay(5, false, function() msg.post(HUD, "bark", { lines = puzzle.say.melted }) end)
+		end
+	elseif amps < puzzle.motor - 1e-9 then
+		sound.play("thud", 0.4, 0.7)
+		msg.post(HUD, "bark", { lines = room.fill(puzzle.say.low, { current = flow.words(amps) }) })
+	else
+		self.lowering = s
+		state.busy = true
+		sound.play("rumble", 0.5) sound.play("hatch", 0.7, 0.8)
+		msg.post("/camera", "look", { x = s.dx + 600, y = 176, speed = 2 })
+	end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	control.update(self, dt, self.run ~= nil)
+	self.time = self.time + dt
+	for i, s in ipairs(self.stations) do
+		local running, ready = self.run == s, circuit.current(volts(self, i), s.ohms)
+		local lever = running and math.min(1, self.time / 0.18) or 0
+		if running and not self.lowering then lever = lever - math.max(0, math.min(1, (self.time - RUN + 0.3) / 0.2)) end
+		s.amps = lever > 0.9 and not s.burnt and ready or 0
+		if running and not self.judged and self.time > 0.2 + MELT then self.judged = true judge(self, s, ready) if s.burnt then s.amps = 0 end end
+		if self.lowering == s then
+			s.fall = math.min(1, s.fall + dt / LOWER)
+			state.shake = math.max(state.shake, 0.5)
+			if s.fall >= 1 then
+				self.lowering, self.run = nil, nil
+				sound.play("crash", 0.5, 0.7) sound.play("thud", 0.9)
+				state.shake = 4
+				msg.post("/effects", "burst", { kind = "dust", x = s.dx + 738, y = 66, count = 14, wide = 40 })
+				msg.post("/span_floor" .. i, "enable")
+				timer.delay(0.8, false, function() control.leave(self) msg.post("/story", "span", { number = i }) end)
+			end
+		elseif running and self.time > RUN then
+			self.run = nil
+			if s.burnt then control.leave(self) elseif self.hold then control.frame(self.hold) end
+		end
+
+		for _, part in ipairs(s.wires) do flow.run(part, s.amps, dt) end
+		coil.update(s.wire, s.ohms, math.min(1, s.amps / 6), dt)
+		go.set_rotation(vmath.quat_rotation_z(math.rad(50 - lever * 50)), "/knife" .. i)
+		label.set_text("/supply_words" .. i .. "#label", volts(self, i) .. " V")
+		-- The fuse: its wire glows with the current, and leaves a black mark behind.
+		local hot = math.min(1.6, s.amps / puzzle.fuse) ^ 2
+		if s.amps > puzzle.fuse then hot = hot * (1 + 0.2 * math.sin(self.time * 60)) end
+		s.hot = (s.hot or 0) + (hot - (s.hot or 0)) * math.min(1, dt * 9)
+		go.set("/fuse_glow" .. i .. "#sprite", "tint", vmath.vector4(s.hot, s.hot * 0.9, s.hot * 0.8, 1))
+		s.heat.strength = math.min(1.2, s.hot * 0.5)
+		if s.burnt ~= s.shown then s.shown = s.burnt sprite.play_flipbook("/fuse" .. i .. "#sprite", s.burnt and "fuse_burnt" or "fuse_new") end
+		-- The span tips over slowly, then faster, and bounces once. A weak motor only makes it tremble.
+		local t, angle = s.fall, UP
+		if t > 0 then angle = UP * (1 - t * t * (3 - 2 * t)) end
+		if running and not self.lowering and s.amps > 0 and t == 0 then angle = angle - math.rad(1.2) * math.abs(math.sin(self.time * 22)) * s.amps / puzzle.motor end
+		go.set_rotation(vmath.quat_rotation_z(angle), "/span" .. i)
+	end
+	multi.read(self.multi, self.near.amps, "A")
+	multi.update(self.multi, dt)
+
+	local held, player = state.held == "fuse", go.get_position("/player")
+	go.set_position(held and vmath.vector3(player.x + (state.facing or 1) * 15, player.y + 32, 0.05) or vmath.vector3(0, -900, 0), "/fuse_held")
+end

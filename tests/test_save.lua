@@ -150,6 +150,10 @@ over.way_in, over.multimeter = nil, nil
 over.the_broken_line = true
 check("the dark door: not without the Multimeter", back_at("door", 700, { way_in = true }, over) == false)
 check("the dark door: kept with it", back_at("door", 700, { way_in = true, multimeter = true }, over) == 700)
+over.the_dark_door = true
+check("the bridge: first span up", back_at("storm", 800, {}, over) == 60)
+check("the bridge: first span down", back_at("storm", 800, { first_span = true }, over) == 800)
+check("the bridge: second span up", back_at("storm", 1300, { first_span = true }, over) == 60)
 check("the Energy Core: not before", back_at("energy", 1200, {}, fallen) == false)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()

@@ -1,0 +1,4 @@
+images { image: "/assets/normal/bridge_near.png" }
+images { image: "/assets/normal/bridge_mid.png" }
+images { image: "/assets/normal/bridge_far.png" }
+extrude_borders: 2
