@@ -140,6 +140,9 @@ check("the energy centre: gate shut", back_at("centre", 1450, { centre_gate = tr
 over.the_rough_track = true
 check("the energy centre: gate open", back_at("centre", 1450, { centre_gate = true }, over) == 1450)
 check("the Energy Core: kept once the centre is done", back_at("energy", 1200, {}, over) == 1200)
+over.the_energy_core = true
+check("the Rim: not before the shutter has opened", back_at("rim", 900, { the_file = true }, over) == false)
+check("the Rim: kept once it has", back_at("rim", 900, { the_file = true, way_in = true }, over) == 900)
 check("the Energy Core: not before", back_at("energy", 1200, {}, fallen) == false)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()

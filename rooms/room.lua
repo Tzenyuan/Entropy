@@ -60,6 +60,7 @@ function M.on_message(self, message_id, message)
 		if after then after() end
 	elseif message_id == hash("use") and message.go then
 		local to = self.o.doors[message.go].to
+		if not to then return end                    -- a door to a room that isn't built yet
 		msg.post("main:/rooms", "go_to", { room = to.room, x = to.x, y = to.y or 64 })
 	end
 end

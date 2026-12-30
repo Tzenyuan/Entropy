@@ -1,0 +1,44 @@
+-- The Rim: a walkway round the edge of the Genesis Engine. NOVA admits that it
+-- lied, and Wren calls. There is no puzzle here.
+local signal = require("data.signal")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+
+local CALL_X = 860                               -- where the radio starts to crackle
+local PYLONS, NEAR = { 280, 980 }, 100           -- the pylons hum when the player is this close
+
+function init(self)
+	room.enter(self, {
+		place = "The Rim", flag = "rim_room", say = signal, ambient = vmath.vector4(0.25, 0.25, 0.43, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to the Energy Core" end, to = { room = "energy", x = 1360 } },
+			{ x = 1345, words = function() return "The Signal Tower is still being built" end },
+		},
+	})
+	self.hum = 0
+end
+
+function final(self)
+	sound.level("hum", 0)
+	room.final(self)
+end
+
+function update(self, dt)
+	room.update(self, dt)
+	local x, hum = go.get_position("/player").x, 0
+	for _, pylon in ipairs(PYLONS) do hum = math.max(hum, 1 - math.abs(x - pylon) / NEAR) end
+	hum = math.floor(hum * 10) / 10                -- only tell the sound script when it changes enough to hear
+	if hum ~= self.hum then self.hum = hum sound.level("hum", hum * 0.12, 0.7 + hum * 0.2) end
+
+	local free = state.seen.rim_room and not state.seen.wren_rim and not state.busy and not self.talking
+	if free and x > CALL_X and not self.calling then
+		self.calling = true
+		sound.play("static", 0.5)
+		state.busy = true                          -- stand still and listen
+		timer.delay(0.9, false, function() room.say(self, "wren_rim", signal.wren, function() self.calling = nil end) end)
+	end
+end
+
+on_message = room.on_message
+on_input = room.on_input

@@ -15,6 +15,7 @@ local the_rough = require("data.the_rough_track")
 local the_core = require("data.the_energy_core")
 local drawings = require("data.drawings")
 local records = require("data.records")
+local scraps = require("data.scraps")
 local pages = require("game.pages")
 local drop = require("physics.drop")
 local energy = require("physics.energy")
@@ -80,6 +81,18 @@ local PAGES = {
 				gui.set_color(sheet.picture, found and vmath.vector4(1) or vmath.vector4(0.3, 0.2, 0.25, 0.12))
 				gui.set_text(sheet.words, found and (kit.wrap(drawings[i].note, 230, "chalk")) or "?")
 				gui.set_color(sheet.words, found and kit.INK or kit.colour("b99f86"))
+			end
+			return ""
+		end,
+	},
+	{
+		name = "scraps", page = { heading = { "The old", "recording" }, idea = "", note = "" }, formula = "",
+		draw = function(root) end,
+		example = function(p)                            -- three on each page
+			for i, scrap in ipairs(scraps) do
+				local heard = state.seen["scrap" .. i]
+				gui.set_text(p.tapes[i], (kit.wrap(i .. ". " .. (heard and scrap.note or "?"), WIDTH - 10, "chalk")))
+				gui.set_color(p.tapes[i], heard and kit.INK or kit.colour("b99f86"))
 			end
 			return ""
 		end,
@@ -273,6 +286,10 @@ function init(self)
 			p.days = {}
 			for day = 1, #records do p.days[day] = write(root, day <= 3 and LEFT or RIGHT, day <= 3 and day * 3 - 1 or (day - 4) * 3, "", kit.INK) end
 		end
+		if p.name == "scraps" then
+			p.tapes = {}
+			for i = 1, #scraps do p.tapes[i] = write(root, i <= 3 and LEFT or RIGHT, i <= 3 and i * 4 - 1 or (i - 4) * 4 + 1, "", kit.INK) end
+		end
 		if p.name == "drawings" then                                  -- three on each page
 			p.sheets = {}
 			for i = 1, #drawings do
@@ -302,7 +319,7 @@ function on_message(self, message_id)
 	self.list = pages.list(state)
 	self.count = #self.list
 	for _, p in ipairs(PAGES) do
-		if p.name == "seven_days" or p.name == "drawings" or state.solved[p.name] then gui.set_text(p.words, p.example(p)) end
+		if p.name == "seven_days" or p.name == "drawings" or p.name == "scraps" or state.solved[p.name] then gui.set_text(p.words, p.example(p)) end
 	end
 	self.open, state.busy = true, true
 	sound.play("page", 0.8)

@@ -1,8 +1,9 @@
 -- Which Journal pages the player has earned. The first is about the world:
--- the seven days heard on the radios. Then come Lucia's drawings, and a page for
--- each solved puzzle.
+-- the seven days heard on the radios. Then come Lucia's drawings, the old
+-- recording, and a page for each solved puzzle.
 local records = require("data.records")
 local drawings = require("data.drawings")
+local scraps = require("data.scraps")
 
 local M = { PUZZLES = { "the_drop", "the_heavy_switch", "the_runaway_cart", "dead_lift", "the_gap", "stop_the_fall",
 	"the_slope", "the_flywheel", "the_spring_lift", "the_rough_track", "the_energy_core" } }
@@ -16,6 +17,12 @@ end
 function M.drawings(state)                       -- how many of Lucia's drawings have been found
 	local n = 0
 	for i = 1, #drawings do if state.seen["drawing" .. i] then n = n + 1 end end
+	return n
+end
+
+function M.scraps(state)                         -- how much of the old recording has been heard
+	local n = 0
+	for i = 1, #scraps do if state.seen["scrap" .. i] then n = n + 1 end end
 	return n
 end
 
@@ -43,6 +50,7 @@ function M.list(state)
 	local out = {}
 	if M.days(state) > 0 then out[1] = "seven_days" end
 	if M.drawings(state) > 0 then out[#out + 1] = "drawings" end
+	if M.scraps(state) > 0 then out[#out + 1] = "scraps" end
 	for _, name in ipairs(M.PUZZLES) do if state.solved[name] then out[#out + 1] = name end end
 	return out
 end

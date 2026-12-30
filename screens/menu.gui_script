@@ -41,6 +41,7 @@ local PAGES = {
 			{ "Music", name = "music", value = volume("music") },
 			{ "Sound", name = "sound", value = volume("sound") },
 			{ "Screen shake", name = "shake", value = function() return settings.SHAKES[settings.shake + 1] end },
+			{ "Flashes", name = "flash", value = function() return settings.FLASHES[settings.flash + 1] end },
 			{ "Back", function(self) show(self, "main") end },
 		}
 	end,
@@ -103,7 +104,7 @@ local function change(self, by)
 	if not row.value or not settings.change(row.name, by) then return end
 	gui.set_text(row.shown, row.value())
 	settings.save()
-	sound.play(row.name == "shake" and "click" or "chime", 0.4)
+	sound.play((row.name == "shake" or row.name == "flash") and "click" or "chime", 0.4)
 end
 
 local function choose(self)

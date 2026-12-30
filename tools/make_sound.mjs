@@ -77,4 +77,9 @@ save("strings", 32, (t) => {
 }, 0.5);
 save("ticks", 32, ((a) => (t) => { const step = Math.floor(t * 2), b = t % 0.5, skip = step % 16 === 13 || step % 16 === 15, c = chord(t); return (skip ? 0 : (a() * Math.exp(-b * 90) * 0.5 + sin(step % 2 ? 1650 : 1980, b) * 0.35 * Math.exp(-b * 60))) + (step % 4 === 0 ? pluck(N(c[0] + 12), b) : step % 8 === 6 ? pluck(N(c[1]), b) * 0.8 : 0) * 1.3; })(soft(0.8)));
 save("blip_wren", 0.055, ((a) => (t) => (Math.sign(sin(340, t)) * 0.35 + sin(510, t) * 0.3 + a() * 0.35) * fade(t, 0.004, 0.03, 0.055))(soft(0.7)));
+// Chapter 3: thunder a long way off, somebody humming the tune, and a layer
+// for the storm: thin high notes that answer each other, like signals.
+save("thunder", 3.6, ((a, b) => (t) => (a() * 6 + sin(34, t) * 0.3) * fade(t, 0.5, 2.6, 3.6) * (0.5 + 0.5 * Math.abs(b() * 14)))(soft(0.012), soft(0.004)), 0, 11025);
+save("humming", 4.8, ((a) => (t) => { let v = 0; for (const [at, long, n, bent] of [[0.1, 0.5, 65, 0], [0.7, 0.5, 64, 0.2], [1.3, 0.8, 60, 0], [2.3, 0.4, 65, 0], [2.8, 0.5, 63, 0.55], [3.6, 0.35, 65, 0], [4.0, 0.7, 64, 0.1]]) { const s = t - at; if (s < 0 || s > long) continue; const f = N(n + bent) * (1 + 0.006 * Math.sin(TAU * 5.4 * s)); v += (sin(f, s) + sin(f * 2, s) * 0.35 + sin(f * 3, s) * 0.1 + a() * 0.25) * fade(s, 0.07, 0.12, long); } return v; })(soft(0.2)));
+save("signal", 32, ((a) => (t) => { let v = 0; for (let k = 0; k < 4; k++) { const step = Math.floor(t * 4) - k, s = t - step / 4; if (step < 0) continue; const c = chord(step / 4 + 0.01), on = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0][step % 16]; if (on) v += pluck(N(c[1 + (step * 5) % 3] + 24), s) * (step % 32 > 15 ? 0.3 : 0.5); } const c = chord(t); return v + (sin(N(c[0] + 12), t) + sin(N(c[0] + 12) * 1.004, t)) * 0.16 + a() * 0.05 * (1 + sin(0.25, t)); })(soft(0.9)), 0, 11025);
 function clampTo(v) { return Math.max(0, Math.min(1, v)); }

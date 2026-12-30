@@ -77,7 +77,7 @@ end
 
 local CARDS = {
 	{ "The Falling City", "The city has stopped falling.", "Next: Chapter 2, The City of Silence", "ending", "card_far", "card_near" },
-	{ "The City of Silence", "The lights are on again.", "Chapter 3, The Last Signal,\nis still being built.", "city_card", "city_far", "city_near" },
+	{ "The City of Silence", "The lights are on again.", "Next: Chapter 3, The Last Signal", "city_card", "city_far", "city_near" },
 }
 
 local function show_card(self, done, chapter)

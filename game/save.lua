@@ -8,12 +8,13 @@ local tubes = require("data.the_drop")
 local M = {}
 
 local VERSION = 1                                -- raise this if the saved shape changes
-local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true, street = true, hill = true, yard = true, post = true, centre = true, energy = true }
+local ROOMS = { wake = true, drop = true, garden = true, hall = true, lift = true, gap = true, core = true, street = true, hill = true, yard = true, post = true, centre = true, energy = true, rim = true }
 local FIRST_GAP, SECOND_GAP = 760, 1500          -- on the bridge
 local FIRST_GATE, SECOND_GATE = 550, 1110        -- in the garden
 local FAR_PLATFORM = 1000                        -- in the tram hall
 local UPSTAIRS = 400                             -- higher than this in the lift room is the top floor
--- Chapter 2. "after" is what must be solved to be in the room at all. Each gate
+-- From Chapter 2 on. "after" is what must be solved to be in the room at all, and
+-- "read" is a moment that must have been seen. Each gate
 -- is a place nobody can be beyond until that moment has been seen.
 local CITY = {
 	core = { gates = { { x = 660, solved = "stop_the_fall" } } },
@@ -23,6 +24,7 @@ local CITY = {
 	post = { after = "the_flywheel", gates = { { x = 862, seen = "post_gate" }, { x = 1402, solved = "the_spring_lift" } } },
 	centre = { after = "the_spring_lift", gates = { { x = 1376, solved = "the_rough_track" } } },
 	energy = { after = "the_rough_track", gates = {} },
+	rim = { after = "the_energy_core", read = "way_in", gates = {} },
 }
 
 -- Each board row is a short list of words, with a name to recognise it by.
@@ -90,7 +92,7 @@ end
 local function check_city(state)
 	local rules = CITY[state.place.room]
 	if not rules then return end
-	if rules.after and not state.solved[rules.after] then state.place = { room = "core", x = 60, y = 64 } return end
+	if rules.after and not state.solved[rules.after] or rules.read and not state.seen[rules.read] then state.place = { room = "core", x = 60, y = 64 } return end
 	for _, gate in ipairs(rules.gates) do
 		if state.place.x > gate.x and not (gate.seen and state.seen[gate.seen] or gate.solved and state.solved[gate.solved]) then
 			state.place.x, state.place.y = 60, 64

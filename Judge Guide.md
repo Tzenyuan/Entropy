@@ -436,6 +436,22 @@ The track takes 200 J every time, so 450 J must go in. This is the only setting 
 
 ---
 
+## Chapter 3 so far: the Rim
+
+There is no puzzle here yet.
+
+![The Rim at night, with slow lightning behind a pylon](docs/judge-guide/rim.jpg)
+
+*The Rim, a walkway beside the Genesis Engine.*
+
+1. After the Chapter 2 ending, a storm shutter opens on the far right. Go through it with **E**.
+2. Walk right. The big screens in the booth show you **half a second late**.
+3. Press **E** at the tape machine on the bench to hear part of an old recording.
+
+The door at the far end leads to the Signal Tower, which is still being built. Lightning can be softened or turned off under **Settings**, then **Flashes**.
+
+---
+
 ## Things worth finding
 
 - **Seven old radios,** one in each room of Chapter 1. Each tells one day of the disaster, and together they fill a Journal page called "The seven days".
@@ -445,4 +461,4 @@ The track takes 200 J every time, so 450 J must go in. This is the only setting 
 - **The Journal (J).** Each solved puzzle adds a page with the idea, the formula and an example.
 - **Things to look at.** Press **E** beside signs, animals and odd objects.
 
-Chapter 3 is planned but not built yet, so the game ends after Chapter 2.
+Chapter 3 is still being built, so the game stops at the Rim for now.

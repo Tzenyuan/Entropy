@@ -27,6 +27,7 @@ import * as yard from "./yard.mjs";
 import * as post from "./post.mjs";
 import * as centre from "./centre.mjs";
 import * as energy from "./energy.mjs";
+import * as rim from "./rim.mjs";
 import * as notebook from "./notebook.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
@@ -75,6 +76,9 @@ const JOBS = {
   post: () => each(post.all()),
   centre: () => each(centre.all()),
   energy: () => each(energy.all()),
+  // Chapter 3: night, close to the Engine.
+  storm: () => { save("storm_sky", city.sky(800, 350, 320, city.STORM)); save("storm_skyline", city.skyline(city.STORM)); [16, 26, 40].forEach((s, i) => save("storm_rock" + (i + 1), city.rock(s, i + 12, city.STORM))); [[150, 240, 3], [110, 170, 4]].forEach(([w, h, seed], i) => save("storm_tower" + (i + 1), city.building(w, h, seed, city.STORM))); },
+  rim: () => each(rim.all()),
   notebook: () => each(notebook.all()),
 };
 

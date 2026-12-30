@@ -30,4 +30,6 @@ return {
 	{ text = "Go on to the Energy Core", done = { "seen", "energy_room" } },
 	{ text = "Restart the Energy Core", done = { "solved", "the_energy_core" } },
 	{ text = "Look in the desk drawer", done = { "seen", "the_file" } },
+	{ text = "Go out through the storm shutter", done = { "seen", "rim_room" } },
+	{ text = "Walk round the Rim", done = { "seen", "wren_rim" } },
 }

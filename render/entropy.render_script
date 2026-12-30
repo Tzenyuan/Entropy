@@ -84,6 +84,9 @@ function update(self)
 		pass(self, "blur", self.glow, W / 4, H / 4, self.glow2)
 	end
 	self.settings.look = vmath.vector4(view.zoom, 0.55, 0, 0)
+	-- Where the bent air is on the screen, from 0 to 1 each way.
+	local b = view.bend
+	self.settings.bend = b and vmath.vector4((b.x - view.x) / 640 + 0.5, (b.y - view.y) / 360 + 0.5, b.radius / 360, b.power) or NOTHING
 	pass(self, "finish", self.picture, W, H, self.scene, self.glow)
 
 	render.set_view(self.flat)

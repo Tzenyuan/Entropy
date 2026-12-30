@@ -30,6 +30,7 @@ function init(self)
 	self.pipes, self.drips, self.time = {}, {}, 0
 	for name, list in pairs(pipes) do
 		if hash(name) == self.room then
+			self.steady = list.steady
 			for i, from in ipairs(list) do
 				local long, bends = measure(from.points)
 				local pipe = { points = from.points, z = from.z, bends = bends, every = from.every, speed = from.speed, long = long, drops = {} }
@@ -41,7 +42,7 @@ function init(self)
 end
 
 function update(self, dt)
-	self.time = self.time + dt * (state.solved.the_energy_core and -1 or 1)
+	self.time = self.time + dt * (state.solved.the_energy_core and not self.steady and -1 or 1)
 	for _, pipe in ipairs(self.pipes) do
 		local loop = #pipe.drops * pipe.every
 		for n, drop in ipairs(pipe.drops) do place(drop, pipe, math.min(pipe.long, (n * pipe.every + self.time * pipe.speed) % loop)) end

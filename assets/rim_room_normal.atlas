@@ -1,0 +1,3 @@
+images { image: "/assets/normal/rim_left.png" }
+images { image: "/assets/normal/rim_right.png" }
+extrude_borders: 2

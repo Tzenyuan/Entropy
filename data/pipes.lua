@@ -1,6 +1,7 @@
 -- Where golden light runs through the pipes of each room in Chapter 2. The
 -- points are listed from left to right, the way the light flows: towards the
--- Genesis Engine. Once the Energy Core works, it flows back to the city.
+-- Genesis Engine. Once the Energy Core works, it flows back to the city, except
+-- where a room says "steady".
 -- every: units between two drops of light.  speed: units each second.
 
 -- A cable that sags between two hooks, as a list of short straight pieces.
@@ -34,9 +35,16 @@ return {
 		{ points = { { -40, 31 }, { 1570, 31 } }, every = 72, speed = 72 },
 		{ points = { { -40, 12 }, { 1570, 12 } }, every = 104, speed = 54, size = 0.35 },
 	},
+	rim = {                                      -- blue, along the cables under the deck and overhead
+		steady = true,
+		{ points = { { -40, 24 }, { 1440, 24 } }, every = 110, speed = 120 },
+		{ points = { { -40, 11 }, { 1440, 11 } }, every = 150, speed = 90, size = 0.35 },
+		{ points = cable(1013, 277, 1165, 285, 15, cable(313, 262, 1013, 277, 29, cable(90, 290, 313, 262, 17))), every = 170, speed = 150, size = 0.45, z = -0.61 },
+		{ points = cable(947, 231, 1165, 247, 15, cable(247, 216, 947, 231, 20, cable(90, 252, 247, 216, 17))), every = 210, speed = 130, size = 0.45, z = -0.61 },
+	},
 	energy = {
-		{ points = { { -40, 31 }, { 1380, 31 } }, every = 72, speed = 78 },
-		{ points = { { -40, 12 }, { 1380, 12 } }, every = 104, speed = 58, size = 0.35 },
+		{ points = { { -40, 31 }, { 1460, 31 } }, every = 72, speed = 78 },
+		{ points = { { -40, 12 }, { 1460, 12 } }, every = 104, speed = 58, size = 0.35 },
 		{ points = cable(450, 310, 970, 316, 13, cable(95, 313, 450, 310, 7)), every = 118, speed = 90, size = 0.3 },
 		{ points = cable(450, 299, 970, 311, 19, cable(95, 302, 450, 299, 11)), every = 146, speed = 76, size = 0.3 },
 		{ points = cable(450, 288, 970, 306, 25, cable(95, 291, 450, 288, 15)), every = 132, speed = 84, size = 0.3 },

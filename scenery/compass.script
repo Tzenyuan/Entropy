@@ -1,0 +1,18 @@
+-- A compass needle. It points at the bent air, and spins when that comes close.
+local view = require("game.view")
+
+function init(self)
+	self.home, self.angle, self.spin = go.get_world_position(), 0, 0
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	local bend = view.bend
+	if not bend then return end
+	local dx, dy = bend.x - self.home.x, bend.y - self.home.y
+	local off = (math.atan2(dy, dx) - self.angle + math.pi) % (2 * math.pi) - math.pi      -- the short way round
+	local near = math.max(0, 1 - math.sqrt(dx * dx + dy * dy) / 170)
+	self.spin = self.spin + (off * 9 + near * 60 - self.spin * 1.4) * dt
+	self.angle = self.angle + self.spin * dt
+	go.set_rotation(vmath.quat_rotation_z(self.angle))
+end

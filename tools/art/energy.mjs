@@ -5,8 +5,9 @@ import { write } from "./letters.mjs";
 import { STONE, PLASTER, TEAL, IRON, GOLD, FROST, F, Y, ROOM_H, tall, make, wall, ledge, street, gate, sign } from "./aether.mjs";
 import { rail, trestle, heightMarks, VIOLET } from "./machines.mjs";
 import { hole } from "./post.mjs";
+import { STEEL } from "./circuit.mjs";
 import { frost, icicles, rough } from "./centre.mjs";
-export const ROOM_W = 2680;
+export const ROOM_W = 2840, WALL = 260;                                      // the right wall, wide enough for the storm shutter
 const HILL = { foot: 440, y: 80, scale: 24, height: 7.7, track: 20.6, gap: 2.2 }, CX = 2000, CY = Y(188);
 const WIN = { x: 2180, y: 170, w: 350, h: 330 };                               // the window over the city
 
@@ -41,8 +42,15 @@ function town(part) {
     }
   });
 }
+export const SHUTTER = 2720;
+function wayOut(c, x) {                                                        // the back of a storm shutter's frame, and the night beyond it
+  c.block(x - 66, F - 214, 132, 214, STEEL, 2.6, { z: 20, edge: 5 }); c.rect(x - 48, F - 180, 96, 180, (i, j) => mix(hex("2b2f9c"), hex("070a26"), clamp(Math.abs(i - 48) / 54 + (180 - j) / 420)), { z: 2, glow: 0.35 });
+  for (let k = 0; k < 4; k++) c.rect(x - 34 + k * 5, F - 16 - k * 30, 68 - k * 10, 3, hex("5f74ff"), { z: 3, glow: 0.7 });                            // lamps along the walkway
+  for (const s of [-1, 1]) for (let j = 22; j < 200; j += 44) c.ball(x + s * 58, F - j, 3, STEEL, 5, { z: 26 }); c.block(x - 60, F - 208, 120, 24, STEEL, 3.6, { z: 26, edge: 3 });
+}
+const stormShutter = () => make(100, 184, (c) => { for (let y = 0; y < 184; y += 23) { c.block(0, y, 100, 23, STEEL, 2.8 + (y / 23 % 2) * 0.4, { z: 14, edge: 3 }); c.rect(6, y + 10, 88, 3, STEEL[1], { z: 8 }); } c.rect(0, 168, 100, 12, (i, j) => ((i + j) % 24 < 12 ? GOLD[3] : R.dark[1]), { z: 16 }); });
 export function room() {
-  tall(800); const c = new Canvas(ROOM_W, ROOM_H), a = 190, b = ROOM_W - 100;
+  tall(800); const c = new Canvas(ROOM_W, ROOM_H), a = 190, b = ROOM_W - WALL;
   wall(c, a, 96, b - a, F - 96, { bw: 60, bh: 30, seed: 51, base: 1.9 }); c.rect(a, F - 104, b - a, 104, (i, j) => tone(IRON, 1.6 + (j < 6 ? 2.2 : j < 10 ? -0.8 : 0) + (i % 90 < 4 ? -1 : i % 90 < 7 ? 1 : 0) + dither(i, j) * 0.5), { z: 7 }); c.rect(a, F - 108, b - a, 5, GOLD[2], { z: 16 });
   c.rect(a, 0, b - a, 96, (i, j) => tone(IRON, 1.3 + j / 60), { z: 4 }); for (let x = a + 14; x < b - 60; x += 150) hole(c, x, 0, 130, 78, (i, j) => (i - 65) ** 2 / 4225 + (j - 78) ** 2 / 6400 < 1); c.block(a, 80, b - a, 30, IRON, 3.4, { z: 22, edge: 4 }); for (let x = a + 12; x < b; x += 40) c.ball(x, 95, 3, GOLD, 3, { z: 28 }); c.shade(a, 110, b - a, 50, (i, j) => 0.55 + 0.45 * (j - 110) / 50);
   for (const x of [270, 900, 1680, 2130, 2570]) column(c, x, 110);
@@ -51,7 +59,7 @@ export function room() {
   gauge(c, 1762, 330, 36); gauge(c, 1836, 366, 26); gauge(c, 1786, 430, 22); sign(c, 1790, 250, "CITY SUPPLY", { w: 154 });
   // the window
   c.block(WIN.x - 16, WIN.y - 16, WIN.w + 32, WIN.h + 32, GOLD, 2, { z: 18, edge: 5 }); c.block(WIN.x - 8, WIN.y - 8, WIN.w + 16, WIN.h + 16, IRON, 3, { z: 14, edge: 3 }); hole(c, WIN.x, WIN.y, WIN.w, WIN.h); for (const i of [1, 2]) c.rect(WIN.x + WIN.w * i / 3 - 3, WIN.y, 6, WIN.h, (q) => tone(IRON, 4.4 - q * 0.5), { z: 12 }); c.rect(WIN.x, WIN.y + 96, WIN.w, 6, (i, q) => tone(IRON, 4.4 - q * 0.5), { z: 12 }); ledge(c, WIN.x - 26, WIN.y + WIN.h + 14, WIN.w + 52, 14, GOLD, 3);
-  wall(c, 0, 0, 190, F, { seed: 53, bw: 52, bh: 26, base: 2.4 }); c.block(170, 0, 24, F, STONE, 3.2, { z: 16, edge: 4 }); ledge(c, -4, F - 300, 206, 16); gate(c, 94, "CENTRE"); wall(c, b, 0, 100, F, { seed: 55, bw: 52, bh: 26, base: 2.2 }); c.block(b - 2, 0, 22, F, STONE, 3.2, { z: 16, edge: 4 });
+  wall(c, 0, 0, 190, F, { seed: 53, bw: 52, bh: 26, base: 2.4 }); c.block(170, 0, 24, F, STONE, 3.2, { z: 16, edge: 4 }); ledge(c, -4, F - 300, 206, 16); gate(c, 94, "CENTRE"); wall(c, b, 0, WALL, F, { seed: 55, bw: 52, bh: 26, base: 2.2 }); c.block(b - 2, 0, 22, F, STONE, 3.2, { z: 16, edge: 4 }); wayOut(c, SHUTTER);
   frost(c, a, 110, 340, 260, ["top", "left"], 0.72, 11); frost(c, 1860, F - 230, 330, 230, ["bottom"], 0.8, 13); frost(c, 1240, 110, 420, 210, ["top"], 0.7, 15); icicles(c, 1870, 2120, F - 52, 5, 18); icicles(c, 420, 880, 110, 5, 26);
   street(c, 0, ROOM_W, 37); c.rect(a, F - 10, b - a, 34, (i, j) => tone(STONE, 2.2 + (j % 17 < 1 ? 1.4 : 0) + ((Math.floor((i + Math.floor(j / 17) * 40) / 80)) % 2 ? 0.7 : 0) + ((i + Math.floor(j / 17) * 40) % 80 < 2 ? -1 : 0) + dither(i, j) * 0.5), { z: 6 });
   c.shade(500, 0, 400, F, (i, j) => (j < F - 2 * (440 - i / 2) - 10 ? 1 : 0.72)); trestle(c, HILL); rail(c, HILL); heightMarks(c, { ...HILL, height: 6 }, 1); rough(c, HILL); machine(c); chair(c, 2262); desk(c, 2370);
@@ -62,4 +70,4 @@ const ring = (w) => make(248, 248, (c) => { const m = 123.5; c.disc(m, m, 120, 1
 const needle = () => make(56, 12, (c) => { c.poly([[26, 3], [54, 5.5], [26, 8]], R.red[3], { z: 8 }); c.ball(28, 5.5, 4, GOLD, 3, { z: 12 }); });
 const light = (n, col, power) => make(n, n, (c) => { const m = n / 2 - 0.5; c.disc(m, m, m, m, (i, j, d) => { const k = (1 - Math.sqrt(d)) ** power; return k > 0.02 ? col.map((v, q) => clamp(v * k * (1.25 - q * 0.05), 0, 255)) : null; }); });
 const drawer = (open) => make(76, open ? 54 : 40, (c) => { if (open) { c.rect(8, 4, 60, 22, R.wood[0], { z: 10 }); c.poly([[14, 2], [60, 2], [64, 22], [10, 22]], (x, y, u) => tone(GOLD, 3.6 - u), { z: 18 }); c.rect(16, 0, 18, 4, GOLD[4], { z: 18 }); c.rect(24, 8, 26, 9, R.paper[4], { z: 20 }); for (const y of [10, 13]) c.rect(27, y, 20, 1, INK, { z: 21 }); } const y = open ? 22 : 8; c.block(2, y, 72, 31, R.wood, 4.2, { z: 30, edge: 3 }); c.ball(38, y + 15, 4, GOLD, 3.4, { z: 38 }); if (!open) c.rect(6, 4, 64, 5, R.wood[0], { z: 8 }); c.outline(INK); });
-export function all() { const r = room(), cut = (x, w) => make(w, ROOM_H, (c) => c.paste(r, -x, 0)); return { energy_left: cut(0, 1340), energy_right: cut(1340, 1340), core_city: town(), core_lit1: town(0), core_lit2: town(1), core_lit3: town(2), core_lit4: town(3), ecore_ball: ball(), ecore_ring1: ring(12), ecore_ring2: ring(8), ecore_heart: light(180, [255, 214, 130], 1.1), ecore_glow: light(420, [255, 170, 90], 2), gauge_hand: needle(), drawer_ajar: drawer(false), drawer_open: drawer(true) }; }
+export function all() { const r = room(), cut = (x, w) => make(w, ROOM_H, (c) => c.paste(r, -x, 0)); return { energy_left: cut(0, 1340), energy_right: cut(1340, 1500), storm_shutter: stormShutter(), core_city: town(), core_lit1: town(0), core_lit2: town(1), core_lit3: town(2), core_lit4: town(3), ecore_ball: ball(), ecore_ring1: ring(12), ecore_ring2: ring(8), ecore_heart: light(180, [255, 214, 130], 1.1), ecore_glow: light(420, [255, 170, 90], 2), gauge_hand: needle(), drawer_ajar: drawer(false), drawer_open: drawer(true) }; }

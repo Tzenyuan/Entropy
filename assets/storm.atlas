@@ -1,0 +1,9 @@
+images { image: "/assets/art/storm_sky.png" }
+images { image: "/assets/art/storm_skyline.png" }
+images { image: "/assets/art/storm_rock1.png" }
+images { image: "/assets/art/storm_rock2.png" }
+images { image: "/assets/art/storm_rock3.png" }
+images { image: "/assets/art/storm_tower1.png" }
+images { image: "/assets/art/storm_tower2.png" }
+images { image: "/assets/art/near_wires.png" }
+extrude_borders: 2

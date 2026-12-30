@@ -163,7 +163,30 @@ return {
 			nova("It is an average height."),
 		} },
 	},
+	rim = {
+		{ x = 640, y = 64, words = "Look at the screens", lines = {
+			you("That screen shows me half a second ago."),
+			nova("The storm slows the signal down. You look well in both."),
+		} },
+		{ x = 352, y = 64, words = "Look at the Engine", lines = {
+			you("It's bigger than the city."),
+			nova("It had to be. It was holding up a great many other things."),
+		} },
+		{ x = 210, y = 64, words = "Look at the compass", lines = {
+			you("This compass can't decide where north is."),
+			nova("Electric currents pull on compasses. This one is surrounded by opinions."),
+		} },
+		{ x = 135, y = 64, words = "Look at the umbrellas", lines = {
+			you("All of these umbrellas are open the wrong way up."),
+			nova("For a while, the rain came from below."),
+		} },
+		{ x = 512, y = 64, words = "Look at the board", lines = {
+			you('"2,914 days without an accident."'),
+			nova("There was only one accident. It was a large one."),
+		} },
+	},
 	robots = {
+		rim = { you("It's chasing sparks."), nova("They go out before it reaches them. It is counting them as swept.") },
 		energy = { you("It's going round the wires very carefully."), nova("It saw what happened to Unit 11.") },
 		centre = { you("It's sweeping snow. Indoors."), nova("It has waited its whole life for this.") },
 		post = { you("It's sorting the dust by size."), nova("Standards must be kept.") },

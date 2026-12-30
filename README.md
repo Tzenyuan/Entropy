@@ -2,7 +2,7 @@
 
 A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosmo Hacks 2026 (College+ division, solo). Players repair a falling city by experimenting with real physics.
 
-**Progress:** Chapters 1 and 2 are playable from start to end. Chapter 3 is still to come. Progress saves by itself in your browser.
+**Progress:** Chapters 1 and 2 are playable from start to end. Chapter 3 has begun: its first room can be explored, and its puzzles are still to come. Progress saves by itself in your browser.
 
 ### Chapter 1: The Falling City
 

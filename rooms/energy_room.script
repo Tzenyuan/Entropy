@@ -1,6 +1,7 @@
 -- Beside the Energy Core: the last puzzle of Chapter 2, and what is in the drawer.
 local lights = require("game.lights")
 local puzzle = require("data.the_energy_core")
+local signal = require("data.signal")
 local room = require("rooms.room")
 local sound = require("game.sound")
 local state = require("game.state")
@@ -12,21 +13,49 @@ local function drawer(open)
 	go.set_position(vmath.vector3(1210, open and 79.7 or 76.2, -0.11), "/drawer")
 end
 
+-- The way into Chapter 3: a storm shutter that rolls up into its frame.
+local OUT, TOP = 1360, 156                       -- where it is, and the top of the opening
+local function show_shutter(self)
+	local up = self.up * self.up * (3 - 2 * self.up)
+	go.set_scale(vmath.vector3(1, 1 - 0.93 * up, 1), "/shutter")
+	self.out_light.strength = up * 0.9
+end
+
+local function open_shutter(self)
+	state.busy = true
+	msg.post(CAMERA, "look", { x = 1100, y = 180, speed = 2 })
+	timer.delay(1.2, false, function()
+		self.open = true
+		sound.play("clunk", 0.8, 0.7) sound.play("lift_up", 0.5, 0.6)
+		msg.post("/effects", "burst", { kind = "dust", x = OUT, y = 66, count = 8, wide = 50 })
+		timer.delay(1.8, false, function() room.say(self, "way_in", signal.way_in, function() msg.post(CAMERA, "look_away") end) end)
+	end)
+end
+
 function init(self)
 	room.enter(self, {
 		place = "The Energy Core", flag = "energy_room", solved = "the_energy_core", say = puzzle.say, hints = puzzle.hints, ambient = lights.ambient,
-		doors = { { x = 47, words = function() return "Go back to the energy centre" end, to = { room = "centre", x = 1465 } } },
+		doors = {
+			{ x = 47, words = function() return "Go back to the energy centre" end, to = { room = "centre", x = 1465 } },
+			{ x = OUT, words = function() if self.open then return "Go out to the Rim" end end, to = { room = "rim", x = 60 } },
+		},
 	})
 	self.gloom = 0                                 -- how far the lights have gone down, from 0 to 1
 	self.drawer = use.add({ x = 1210, y = 64, go = "drawer", reach = 22, rank = 3, words = function()
 		if state.solved.the_energy_core and not state.seen.the_file and not state.busy then return "Open the drawer" end
 	end })
 	if state.solved.the_energy_core then drawer(state.seen.the_file) end
+	self.out_light = lights.add({ x = OUT, y = 110, height = 40, radius = 170, r = 0.6, g = 0.7, b = 1.25, strength = 0 })
+	self.open = state.seen.way_in or false         -- once the file has been read, it opens
+	self.up = self.open and 1 or 0
+	show_shutter(self)
+	if state.seen.the_file and not self.open then timer.delay(1.2, false, function() open_shutter(self) end) end
 end
 
 function final(self)
 	room.final(self)
 	use.remove(self.drawer)
+	lights.remove(self.out_light)
 	lights.power = 1
 end
 
@@ -35,6 +64,7 @@ on_input = room.on_input
 function update(self, dt)
 	room.update(self, dt)
 	self.gloom = math.max(0, math.min(1, self.gloom + (self.dim and dt or -dt) / 1.6))
+	if self.open and self.up < 1 then self.up = math.min(1, self.up + math.min(dt, 1 / 20) / 1.6) show_shutter(self) end
 	if self.gloom > 0 then lights.power = 1 - 0.8 * self.gloom end
 end
 
@@ -92,7 +122,7 @@ function on_message(self, message_id, message)
 		state.scene, state.busy, self.dim = nil, false, false
 		msg.post("/heart", "dim", { on = false })
 		sound.level("music", 0.5) sound.level("strings", 0.4) sound.level("harp", 0.24)
-		msg.post(CAMERA, "look_away")
+		if state.seen.way_in then msg.post(CAMERA, "look_away") else open_shutter(self) end
 	elseif message_id == hash("use") and message.go == "drawer" then
 		read_file(self)
 	else room.on_message(self, message_id, message) end

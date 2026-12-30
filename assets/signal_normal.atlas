@@ -1,0 +1,9 @@
+images { image: "/assets/normal/late_big.png" }
+images { image: "/assets/normal/late_small.png" }
+images { image: "/assets/normal/compass_needle.png" }
+images { image: "/assets/normal/metal1.png" }
+images { image: "/assets/normal/metal2.png" }
+images { image: "/assets/normal/metal3.png" }
+images { image: "/assets/normal/tape.png" }
+images { image: "/assets/normal/reel.png" }
+extrude_borders: 2

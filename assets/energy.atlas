@@ -4,4 +4,5 @@ images { image: "/assets/art/ecore_ring2.png" }
 images { image: "/assets/art/gauge_hand.png" }
 images { image: "/assets/art/drawer_ajar.png" }
 images { image: "/assets/art/drawer_open.png" }
+images { image: "/assets/art/storm_shutter.png" }
 extrude_borders: 2

@@ -1,5 +1,6 @@
 -- The city shudders now and then: the floor shakes, lights dip, dust falls.
 local lights = require("game.lights")
+local settings = require("game.settings")
 local sound = require("game.sound")
 local state = require("game.state")
 local view = require("game.view")
@@ -35,7 +36,9 @@ function M.update(self, dt)
 		if not state.riding then M.now(self, 2.5) end
 	end
 	self.dark = math.max(0, self.dark - dt)
-	lights.power = self.dark > 0 and (math.random() < 0.5 and 0.25 or 0.9) or 1
+	-- The lights dip three times a second at most, which is safe for everyone.
+	local low = math.floor(self.dark * 6) % 2 == 0
+	lights.power = self.dark > 0 and (low and 0.9 - 0.65 * settings.flashing() or 0.9) or 1
 end
 
 return M

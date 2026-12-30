@@ -26,6 +26,7 @@ local steps = {
 	{ "Find something that can throw a parcel", "seen", "launcher" }, { "Send the first parcel up", "seen", "post_gate" }, { "Send the second parcel up", "solved", "the_spring_lift" }, { "Go on to the energy centre", "seen", "centre_room" },
 	{ "Fill the first receiver", "seen", "centre_gate" }, { "Fill the second receiver", "solved", "the_rough_track" }, { "Go on to the Energy Core", "seen", "energy_room" },
 	{ "Restart the Energy Core", "solved", "the_energy_core" }, { "Look in the desk drawer", "seen", "the_file" },
+	{ "Go out through the storm shutter", "seen", "rim_room" }, { "Walk round the Rim", "seen", "wren_rim" },
 }
 for i, step in ipairs(steps) do
 	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])
@@ -44,6 +45,9 @@ pages.added(state, "drawings")
 state.solved.the_drop = true
 check("a newer puzzle page goes in front", pages.newest(state) == #pages.PUZZLES + 1)
 state.seen.drawing1, state.seen.drawing4 = nil, nil
+state.seen.scrap2 = true
+check("the old recording has a page once a scrap is heard", pages.list(state)[1] == "scraps" and pages.scraps(state) == 1)
+state.seen.scrap2 = nil
 state.seen.day3 = true
 check("the first radio adds the page about the seven days", pages.list(state)[1] == "seven_days" and pages.days(state) == 1)
 
@@ -59,13 +63,16 @@ settings.music = settings.LOUDEST
 check("volume stops at the loudest", not settings.change("music", 1) and settings.music == settings.LOUDEST)
 settings.shake = 0
 check("shake off means none", settings.shaking() == 0)
+check("flashes start full, and can be softened", settings.flashing() == 1 and settings.change("flash", -1) and settings.flashing() < 0.5)
+settings.flash = 0
+check("flashes off means none", settings.flashing() == 0)
 
 local file
 sys = { get_save_file = function() return "settings" end, save = function(_, d) file = d return true end, load = function() return file or {} end }
 settings.save()
-settings.music, settings.sound, settings.shake = 1, 1, 1
+settings.music, settings.sound, settings.shake, settings.flash = 1, 1, 1, 1
 settings.load()
-check("settings come back", settings.music == settings.LOUDEST and settings.sound == 0 and settings.shake == 0)
+check("settings come back", settings.music == settings.LOUDEST and settings.sound == 0 and settings.shake == 0 and settings.flash == 0)
 file = { music = 99, sound = "loud", shake = 0.5 }
 settings.load()
 check("damaged settings are ignored", settings.music == settings.LOUDEST and settings.sound == 0 and settings.shake == 0)

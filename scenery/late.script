@@ -1,0 +1,32 @@
+-- A screen that shows the player half a second late. It writes down where they
+-- were and how they were drawn, then plays the list back.
+local state = require("game.state")
+
+go.property("delay", 0.5)      -- seconds behind
+go.property("half", 72)        -- half the width of the screen, in units
+go.property("size", 0.36)      -- how big the player is drawn: 0.5 is life size
+go.property("see", 230)        -- how far to each side this screen's camera sees
+
+local PLAYER = "/player#sprite"
+local EDGE = 12                -- units over which the picture fades at the sides
+
+function init(self)
+	self.home, self.time, self.past, self.first = go.get_position(), 0, {}, 1
+	go.set_scale(self.size * 2)
+end
+
+function late_update(self, dt)
+	self.time = self.time + dt
+	local at = go.get_position("/player")
+	self.past[#self.past + 1] = { time = self.time, x = at.x - self.home.x, y = at.y - 64, facing = state.facing, anim = go.get(PLAYER, "animation"), cursor = go.get(PLAYER, "cursor") }
+	-- Forget what has already been shown, and stop at the newest moment that is old enough.
+	while #self.past > 1 and self.past[2].time <= self.time - self.delay do table.remove(self.past, 1) end
+	local was = self.past[1]
+	if was.anim ~= self.shown then self.shown = was.anim sprite.play_flipbook("#sprite", was.anim) end
+	go.set("#sprite", "cursor", was.cursor)
+	sprite.set_hflip("#sprite", was.facing < 0)
+	local x = was.x / self.see * self.half
+	local seen = math.max(0, math.min(1, (self.half - 10 - math.abs(x)) / EDGE)) * (0.8 + 0.06 * math.sin(self.time * 13))
+	go.set("#sprite", "tint", vmath.vector4(0.85 * seen, 1.05 * seen, 1.5 * seen, seen))
+	go.set_position(vmath.vector3(self.home.x + x, self.home.y + was.y * self.size * 1.6, self.home.z))
+end

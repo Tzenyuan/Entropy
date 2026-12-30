@@ -20,6 +20,7 @@ images { image: "/assets/art/ui_message.png" }
 images { image: "/assets/art/ui_wren.png" }
 images { image: "/assets/art/ui_tomas.png" }
 images { image: "/assets/art/ui_file.png" }
+images { image: "/assets/art/ui_signal.png" }
 images { image: "/assets/art/drawing1.png" }
 images { image: "/assets/art/drawing2.png" }
 images { image: "/assets/art/drawing3.png" }

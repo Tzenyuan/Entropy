@@ -10,6 +10,11 @@ export const SUNSET = {                                                      // 
   star: [255, 232, 190], beam: hex("ffe08a"), halo: hex("ff9a4d"), core: [255, 250, 225], sun: true, dim: hex("b8705e"),      // most of its windows have gone out
 };
 
+export const STORM = {                                                       // Chapter 3: night, close to the Engine, in a storm that never moves on
+  sky: ["04061a", "090d2e", "101a52", "1b2c80", "3440a8", "5a4cc8", "8f72ea", "cbb8ff"].map(hex),
+  far: ramp("0c1138", "151c54", "222c78", "3644a0", "5868cc", "93a2f0"), near: ramp("080a26", "0f133c", "1a205a", "293280", "434eae", "7482dc", "b4c0ff"),
+  star: [200, 210, 255], beam: hex("7f7bff"), halo: hex("4a3fc0"), core: [226, 220, 255], dim: hex("6c78d8"),
+};
 export function sky(ex = 1010, ey = 330, size = 236, look = DUSK) {          // where the Engine is, and how big
   const SKY = look.sky;
   const c = new Canvas(1500, 860);
