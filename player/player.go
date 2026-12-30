@@ -26,5 +26,5 @@ embedded_components {
 embedded_components {
   id: "body"
   type: "collisionobject"
-  data: "type: COLLISION_OBJECT_TYPE_KINEMATIC\nmass: 0.0\nfriction: 0.0\nrestitution: 0.0\ngroup: \"player\"\nmask: \"ground\"\nmask: \"platform\"\nembedded_collision_shape {\n  shapes {\n    shape_type: TYPE_BOX\n    position { x: 0.0 y: 23.0 }\n    rotation { }\n    index: 0\n    count: 3\n  }\n  data: 7.0\n  data: 23.0\n  data: 10.0\n}\n"
+  data: "type: COLLISION_OBJECT_TYPE_KINEMATIC\nmass: 0.0\nfriction: 0.0\nrestitution: 0.0\ngroup: \"player\"\nmask: \"ground\"\nmask: \"platform\"\nmask: \"ledge\"\nembedded_collision_shape {\n  shapes {\n    shape_type: TYPE_BOX\n    position { x: 0.0 y: 23.0 }\n    rotation { }\n    index: 0\n    count: 3\n  }\n  data: 7.0\n  data: 23.0\n  data: 10.0\n}\n"
 }

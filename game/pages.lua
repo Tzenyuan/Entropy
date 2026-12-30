@@ -6,7 +6,7 @@ local drawings = require("data.drawings")
 local scraps = require("data.scraps")
 
 local M = { PUZZLES = { "the_drop", "the_heavy_switch", "the_runaway_cart", "dead_lift", "the_gap", "stop_the_fall",
-	"the_slope", "the_flywheel", "the_spring_lift", "the_rough_track", "the_energy_core" } }
+	"the_slope", "the_flywheel", "the_spring_lift", "the_rough_track", "the_energy_core", "the_broken_line" } }
 
 function M.days(state)                           -- how many radios have been heard
 	local n = 0

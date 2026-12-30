@@ -2,6 +2,7 @@
 -- and shudders. A room script describes its own and passes messages through.
 local lights = require("game.lights")
 local quake = require("rooms.quake")
+local sound = require("game.sound")
 local state = require("game.state")
 local use = require("game.use")
 
@@ -10,7 +11,8 @@ local HUD = "main:/screens#hud"
 
 -- place: the name shown on arriving.  flag: the moment to remember, when the
 -- first conversation ends.  say, hints: from the puzzle's data.  solved: the
--- puzzle's name.  doors: { x, y, words = function, to = { room, x, y } }
+-- puzzle's name.  doors: { x, y, words = function, to = { room, x, y } }, with
+-- open = function for a door that isn't always open.
 function M.enter(self, o)
 	msg.post(".", "acquire_input_focus")
 	self.o, self.doors = o, {}
@@ -59,8 +61,9 @@ function M.on_message(self, message_id, message)
 		self.talking, self.after = nil, nil
 		if after then after() end
 	elseif message_id == hash("use") and message.go then
-		local to = self.o.doors[message.go].to
-		if not to then return end                    -- a door to a room that isn't built yet
+		local door = self.o.doors[message.go]
+		local to = door.to
+		if door.open and not door.open() then return sound.play("clunk", 0.3, 1.4) end      -- its words say why
 		msg.post("main:/rooms", "go_to", { room = to.room, x = to.x, y = to.y or 64 })
 	end
 end

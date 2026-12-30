@@ -263,7 +263,7 @@ embedded_instances {
 }
 embedded_instances {
   id: "storm"
-  data: "components {\n  id: \"script\"\n  component: \"/scenery/storm.script\"\n  properties { id: \"wait\" value: \"6\" type: PROPERTY_TYPE_NUMBER }\n}\n"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/storm.script\"\n  properties { id: \"wait\" value: \"6\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"depth\" value: \"0.04\" type: PROPERTY_TYPE_NUMBER }\n}\n"
   position { x: 0 y: 0 z: 0 }
 }
 embedded_instances {

@@ -38,7 +38,7 @@ function on_message(self, message_id)
 	elseif message_id == hash("talked") then
 		if state.seen["echo_" .. self.name] then return end
 		state.seen["echo_" .. self.name] = true
-		local first = self.lines[1].who == "Tomas" and "first_tomas" or "first"      -- NOVA explains each person once
+		local first = ({ Tomas = "first_tomas", Suri = "first_suri" })[self.lines[1].who] or "first"      -- NOVA explains each person once
 		local flag = first == "first" and "echo" or first
 		if not state.seen[flag] then
 			state.seen[flag] = true

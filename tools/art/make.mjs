@@ -28,6 +28,8 @@ import * as post from "./post.mjs";
 import * as centre from "./centre.mjs";
 import * as energy from "./energy.mjs";
 import * as rim from "./rim.mjs";
+import * as wiring from "./wiring.mjs";
+import * as tower from "./tower.mjs";
 import * as notebook from "./notebook.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
@@ -48,7 +50,7 @@ const JOBS = {
     [0, 0, 0, 1, 1, 0, 2, 3, 2, 3, 0, 0].forEach((pose, i) => save("perch" + two(i + 1), life.perch(pose)));
   },
   gap: () => { save("gap_start", gap.start()); save("gap_middle", gap.middle()); save("gap_end", gap.end()); save("field", gap.field()); save("sheen", gap.sheen()); each(gap.props()); },
-  people: () => { for (const kind of ["watch", "crate", "think", "boast", "heart", "feel"]) for (let i = 0; i < 8; i++) save(`echo_${kind}0${i + 1}`, people.echo(kind, i)); save("radio", people.radio()); save("ui_cole", people.coleFace()); save("ui_radio", people.radioFace()); save("ui_message", people.messageFace()); },
+  people: () => { for (const kind of ["watch", "crate", "think", "boast", "heart", "feel", "meter", "fuse", "tired"]) for (let i = 0; i < 8; i++) save(`echo_${kind}0${i + 1}`, people.echo(kind, i)); save("radio", people.radio()); save("ui_cole", people.coleFace()); save("ui_radio", people.radioFace()); save("ui_suri", people.suriFace()); save("ui_message", people.messageFace()); },
   drop: () => each(drop.all()),
   garden: () => each(garden.all()),
   prologue: () => { const story = prologue.all(); for (const name in story) save("story_" + name, story[name]); },
@@ -79,6 +81,8 @@ const JOBS = {
   // Chapter 3: night, close to the Engine.
   storm: () => { save("storm_sky", city.sky(800, 350, 320, city.STORM)); save("storm_skyline", city.skyline(city.STORM)); [16, 26, 40].forEach((s, i) => save("storm_rock" + (i + 1), city.rock(s, i + 12, city.STORM))); [[150, 240, 3], [110, 170, 4]].forEach(([w, h, seed], i) => save("storm_tower" + (i + 1), city.building(w, h, seed, city.STORM))); },
   rim: () => each(rim.all()),
+  wiring: () => each(wiring.all()),
+  tower: () => each(tower.all()),
   notebook: () => each(notebook.all()),
 };
 

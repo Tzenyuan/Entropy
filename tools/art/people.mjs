@@ -41,7 +41,30 @@ function reyes(pose, p) {
   const near = limb(X - 9, chest + 6, ...pose.arms[0], 19, 17, 7.8, 6, 3, 25); c.ball(near[0], near[1] + 1, 5.4, G, 3.2, { z: 28 });
   return c;
 }
+// Suri Lang: a short puppet with a long plait, goggles pushed up, and a coil of
+// cable over one shoulder. She is always in the middle of fixing something.
+function lang(pose, p) {
+  const c = new Canvas(ECHO_W, ECHO_H), X = 60, foot = 170, sit = pose.sit ?? 0, hip = foot - 62 + sit, chest = hip - 36 + Math.sin(p) * 0.8, hx = X + 3 + (pose.lean ?? 0), hy = chest - 21 + Math.sin(p - 0.5) * 0.8;
+  const limb = (x, y, a, b, l1, l2, r1, r2, base, z) => { const kx = x + Math.sin(a) * l1, ky = y + Math.cos(a) * l1, ex = kx + Math.sin(a + b) * l2, ey = ky + Math.cos(a + b) * l2; c.tube(x, y, kx, ky, r1, r2 + 0.6, G, base, { z }); c.tube(kx, ky, ex, ey, r2 + 0.4, r2, G, base, { z }); return [ex, ey]; };
+  const far = limb(X + 7, chest + 4, ...pose.arms[1], 17, 16, 5.6, 4.4, 1, 0); c.ball(far[0], far[1] + 1, 4, G, 2.4, { z: 1 });
+  for (const [i, base] of [[1, 0.8], [0, 1.6]]) { const [fx, fy] = limb(X + (i ? 5 : -4), hip, ...pose.legs[i], 31, 28, 7.6, 5.6, base, i ? 0 : 3); c.tube(fx - 1, fy + 1, fx + 10, fy + 3, 5.2, 4, G, base - 0.4, { z: 4 }); }
+  c.tube(X, chest + 4, X, hip - 4, 11.5, 12.5, G, 2.4, { z: 6 }); c.rect(X - 13, hip - 6, 27, 6, G[1], { z: 20 }); c.rect(X + 2, hip - 4, 8, 11, G[3], { z: 21 });
+  for (let k = 0; k < 3; k++) c.disc(X - 2 + k, chest + 14, 19 - k * 3, 21 - k * 3, (i, j, d) => (d > 0.8 ? G[k % 2 ? 2 : 4] : null), { z: 22 + k });                        // the cable
+  for (let k = 0; k < 10; k++) c.ball(hx - 11 - k * 1.1 + Math.sin(p + k * 0.5) * k * 0.16, hy - 2 + k * 6, 5 - k * 0.24, G, k % 2 ? 1.2 : 2.2, { z: 9 });                    // the plait
+  c.tube(hx - 1, hy + 7, X, chest, 4, 5, G, 1.7, { z: 6 }); c.tube(hx, hy - 1, hx + 2, hy + 5, 10, 8.4, G, 3, { z: 12 }); c.ball(hx + 11, hy + 2, 2.4, G, 3.6, { z: 20 });
+  c.disc(hx - 1, hy - 4, 13, 12, (i, j) => (j > i * 0.5 + 1 ? null : tone(G, 1.6 - i / 14 + (Math.sin(i * 1.3) > 0.6 ? 0.8 : 0))), { z: 18 });
+  c.line(hx - 12, hy - 7, hx + 12, hy - 11, G[0], 3, { z: 24 }); for (const s of [3, 11]) c.disc(hx + s, hy - 12, 5, 5, (i, j, d) => (d > 0.6 ? G[1] : G[5]), { z: 26, glow: 0.7 });
+  c.line(hx + 7, hy - 1, hx + 10, hy - 1, G[0], 2, { z: 22 }); c.line(hx + 6, hy + 7, hx + 10, hy + (pose.cross ? 6 : 8), G[1], 1.6, { z: 22 });
+  const near = limb(X - 7, chest + 5, ...pose.arms[0], 17, 16, 6, 4.6, 3, 26); c.ball(near[0], near[1] + 1, 4.4, G, 3.2, { z: 28 });
+  if (pose.meter) { c.block(near[0] - 5, near[1] - 12, 15, 20, G, 2.4, { z: 32, edge: 2 }); c.disc(near[0] + 2, near[1] - 6, 5, 5, G[5], { z: 34, glow: 1 }); }
+  if (pose.fuse) { c.line(near[0], near[1] - 1, near[0] + 14, near[1] - 5, G[5], 5, { z: 32, glow: 0.8 }); c.ball(near[0] + 14, near[1] - 5, 3, G, 1, { z: 34 }); }
+  if (pose.stool) { c.rect(X - 18, hip + 4, 34, 6, G[2], { z: 2 }); for (const x of [X - 15, X + 9]) c.rect(x, hip + 10, 4, foot - hip - 4, G[1], { z: 1 }); }
+  return c;
+}
 const POSES = {
+  meter: { legs: [[0.1, -0.05], [-0.16, 0]], arms: [[0.7, 1.3], [-0.2, 0.5]], suri: true, meter: true, cross: true },
+  fuse: { legs: [[0.06, 0], [-0.2, 0.06]], arms: [[1.1, 0.9], [0.3, 1.7]], suri: true, fuse: true, lean: 3 },
+  tired: { legs: [[1.35, -1.35], [1.2, -1.3]], arms: [[0.55, 1.95], [0.4, 0.5]], suri: true, sit: 27, stool: true, lean: 4, cross: true },
   boast: { legs: [[0.12, -0.06], [-0.16, 0.02]], arms: [[1.2, 1.1], [-0.5, 1.3]], tomas: true },
   heart: { legs: [[0.06, -0.04], [-0.12, 0]], arms: [[0.35, 2.1], [-0.1, 0.25]], tomas: true },
   feel: { legs: [[1.3, -1.9], [0.3, -1.5]], arms: [[0.9, 0.35], [0.5, 1.2]], sit: 26, lean: 6, tomas: true },
@@ -51,7 +74,7 @@ const POSES = {
 };
 // Light that is losing its place: lines missing, and rows that slip sideways.
 export function echo(kind, n, count = 8) {
-  const src = (POSES[kind].tomas ? reyes : cole)(POSES[kind], n / count * 6.283), c = new Canvas(ECHO_W, ECHO_H);
+  const src = (POSES[kind].tomas ? reyes : POSES[kind].suri ? lang : cole)(POSES[kind], n / count * 6.283), c = new Canvas(ECHO_W, ECHO_H);
   for (let y = 0; y < ECHO_H; y++) {
     const band = Math.floor(y / 5), slip = noise(band, n, 31) > 0.9 ? Math.round((noise(band, n, 32) - 0.5) * 16) : 0, dim = y % 3 === 0 ? 0.42 : 0.88, lost = clamp((y - 118) / 56);
     for (let x = 0; x < ECHO_W; x++) { const i = y * ECHO_W + x - slip, col = src.at ? src.at(x - slip, y) : null; if (!col) continue; if (lost > 0 && noise(x >> 1, y >> 1, 7 + (n >> 1)) < lost * 0.95) continue; c.dot(x, y, col, 0, 0.8, dim); }
@@ -85,3 +108,15 @@ export function radioFace() {
   for (const y of [90, 114]) { c.ball(113, y, 10, R.brass, 3, { z: 20 }); c.line(113, y, 118, y - 7, W[0], 2.4); } c.outline(INK); return c;
 }
 export function messageFace() { const c = new Canvas(148, 148); c.rect(0, 0, 148, 148, (i, j) => { const v = noise(i >> 1, j >> 1, 3) * (0.35 + 0.65 * noise(j >> 3, 1, 5)); return mix(hex("05060f"), hex("a9b2e6"), v * 0.8); }); for (let k = 0; k < 148; k++) { const y = 74 + Math.sin(k * 0.5) * 22 * Math.sin(k / 148 * 3.14) * noise(k >> 2, 2); c.rect(k, y, 2, 3, [238, 242, 255], { glow: 1 }); } return c; }
+
+export function suriFace() {
+  const S = 148, c = new Canvas(S, S);
+  c.poly([[14, 148], [28, 124], [58, 112], [94, 112], [124, 126], [136, 148]], (x, y) => tone(G, 2.6 - (x - 76) / 50 + dither(x, y) * 0.5)); for (let k = 0; k < 3; k++) c.line(28 + k * 7, 122 + k * 2, 96 + k * 7, 148, G[k % 2 ? 1 : 4], 5);
+  c.rect(64, 92, 26, 26, (i) => tone(G, 1.2 + i / 26)); for (let k = 0; k < 13; k++) c.ball(36 - k * 0.6 + Math.sin(k) * 1.4, 66 + k * 7, 9 - k * 0.2, G, k % 2 ? 0.8 : 1.8, { z: 6 });
+  c.poly([[48, 46], [47, 72], [55, 92], [71, 104], [83, 104], [97, 91], [103, 70], [101, 44], [84, 32], [60, 32]], (x, y) => tone(G, 2.5 + (x - 76) / 30 - (y > 94 ? 0.6 : 0) - (y < 50 ? 0.6 : 0) + dither(x, y) * 0.4));
+  c.poly([[40, 72], [38, 38], [54, 18], [84, 12], [106, 24], [110, 46], [98, 40], [74, 42], [54, 54], [48, 76]], (x, y) => tone(G, 1 + (Math.sin(x * 0.5 + y * 0.2) > 0.5 ? 0.9 : 0) + dither(x, y) * 0.3), { z: 6 });
+  c.line(40, 40, 110, 28, G[0], 6, { z: 8 }); for (const [x, y] of [[66, 32], [94, 27]]) { c.disc(x, y, 14, 12, (i, j, d) => (d > 0.72 ? G[1] : tone(G, 3.6 + (i + j) / 14)), { z: 12, glow: 0.5 }); c.line(x - 5, y + 3, x + 2, y - 6, G[5], 3, { z: 14 }); }
+  for (const x of [58, 84]) { c.poly([[x, 68], [x + 8, 64], [x + 16, 68], [x + 8, 73]], G[5]); c.disc(x + 9, 68, 3.4, 4, G[0]); c.line(x, 64, x + 16, 65, G[0], 3); c.line(x + 2, 77, x + 14, 78, G[1], 2); } c.line(56, 57, 74, 58, G[0], 3); c.line(84, 58, 100, 55, G[0], 3);
+  c.line(79, 74, 82, 83, G[1], 2); c.line(70, 93, 87, 91, G[0], 2.4); c.rect(94, 78, 8, 3, G[1]);
+  const out = new Canvas(S, S); for (let y = 0; y < S; y++) { const slip = [44, 45, 110, 111].includes(y) ? 6 : 0; for (let x = 0; x < S; x++) { const col = c.at(x - slip, y); if (col) out.dot(x, y, y % 3 ? col : mix(col, G[0], 0.45), 0, 0, y % 3 ? 1 : 0.8); } } return out;
+}

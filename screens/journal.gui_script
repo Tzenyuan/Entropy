@@ -13,10 +13,17 @@ local the_flywheel = require("data.the_flywheel")
 local the_spring = require("data.the_spring_lift")
 local the_rough = require("data.the_rough_track")
 local the_core = require("data.the_energy_core")
+local the_line = require("data.the_broken_line")
+local the_door = require("data.the_dark_door")
+local the_fuse = require("data.the_burning_fuse")
+local one_path = require("data.one_path")
+local two_paths = require("data.two_paths")
+local the_engine = require("data.open_the_engine")
 local drawings = require("data.drawings")
 local records = require("data.records")
 local scraps = require("data.scraps")
 local pages = require("game.pages")
+local circuit = require("physics.circuit")
 local drop = require("physics.drop")
 local energy = require("physics.energy")
 local fall = require("physics.fall")
@@ -51,6 +58,9 @@ local function push_working(name, mass)
 	return name .. ": " .. p.force .. " N ÷ " .. mass .. " kg = " .. tidy(p.force / mass) .. " m/s²\nafter "
 		.. p.seconds .. " s: " .. tidy(push.speed(mass, p)) .. " m/s"
 end
+
+-- "12 V ÷ 6 Ω = 2 A", worked out by the same rules the machines use.
+local function amps(volts, ohms) return volts .. " V ÷ " .. ohms .. " Ω = " .. tidy(circuit.current(volts, ohms)) .. " A" end
 
 local function joules(n) return kit.number(math.floor(n + 0.5)) .. " J" end
 
@@ -259,6 +269,80 @@ local PAGES = {
 			local hill, work, heat = energy.height(the_core.cart, high), spring.work(the_spring.spring, press), energy.heat(the_core.friction, the_core.track)
 			return "Hill: " .. the_core.cart .. " × 10 × " .. high .. " m = " .. joules(hill) .. "\nSpring: " .. kit.number(spring.average(the_spring.spring, press)) .. " N × " .. press .. " m = " .. joules(work)
 				.. "\nHeat: " .. the_core.friction .. " N × " .. the_core.track .. " m = " .. joules(heat) .. "\n" .. hill .. " + " .. work .. " − " .. heat .. " = " .. joules(hill + work - heat) .. "\nExactly what the city needed"
+		end,
+	},
+	{
+		name = "the_broken_line", page = the_line.journal, formula = the_line.journal.formula,
+		draw = function(root)
+			kit.image(root, 720, 440, "ui_wireSketch", 330, 190)
+			kit.text(root, 872, 492, "a gap", "chalk", kit.colour("c4472f"))
+			kit.text(root, 664, 540, "supply", "chalk", BLUE)
+		end,
+		example = function()
+			return "The tower's line\nOne gap: 0 A everywhere\nNo gaps: " .. #the_line.lamps .. " lamps of " .. the_line.lamp .. " Ω\n" .. amps(the_line.volts, #the_line.lamps * the_line.lamp) .. "\nthe same in every lamp"
+		end,
+	},
+	{
+		name = "the_dark_door", page = the_door.journal, formula = the_door.journal.formula,
+		draw = function(root)
+			kit.image(root, 720, 440, "ui_ohmSketch", 330, 190)
+			kit.text(root, 836, 640, "push: volts", "chalk", PURPLE)
+			kit.text(root, 806, 494, "holds back: ohms", "chalk", kit.colour("a5562f"))
+			kit.text(root, 664, 578, "amps", "chalk", BLUE)
+		end,
+		example = function()
+			local words = "The door's two bolts"
+			for i, bolt in ipairs(the_door.bolts) do words = words .. "\nBolt " .. i .. " needs " .. bolt.goal .. " A:\n" .. amps(the_door.volts, bolt.answer) end
+			return words
+		end,
+	},
+	{
+		name = "the_burning_fuse", page = the_fuse.journal, formula = the_fuse.journal.formula,
+		draw = function(root)
+			kit.image(root, 720, 440, "ui_fuseSketch", 330, 190)
+			kit.text(root, 664, 612, "3 A", "chalk", BLUE)
+			kit.text(root, 664, 526, "6 A", "chalk", kit.colour("c4472f"))
+		end,
+		example = function()
+			local one, two = the_fuse.spans[1], the_fuse.spans[2]
+			return "The first span\n" .. amps(one.volts, one.answer) .. "\nThe second, with the same coil\n" .. amps(two.volts, one.answer) .. ": it melts\nTwice the ohms\n" .. amps(two.volts, two.answer)
+		end,
+	},
+	{
+		name = "one_path", page = one_path.journal, formula = one_path.journal.formula,
+		draw = function(root)
+			kit.image(root, 720, 440, "ui_oneSketch", 330, 190)
+			kit.text(root, 800, 558, one_path.harbour .. " Ω", "chalk", PURPLE)
+			kit.text(root, 914, 558, one_path.answer .. " Ω", "chalk", PURPLE)
+			kit.text(root, 852, 516, "2 A", "chalk", BLUE)
+		end,
+		example = function()
+			local both = one_path.harbour + one_path.answer
+			local a = circuit.current(one_path.volts, both)
+			return "Harbour and hospital\n" .. one_path.harbour .. " Ω + " .. one_path.answer .. " Ω = " .. both .. " Ω\n" .. amps(one_path.volts, both) .. "\nThe 12 V is shared out:\n" .. tidy(a) .. " A × " .. one_path.harbour .. " Ω = " .. tidy(a * one_path.harbour) .. " V\n" .. tidy(a) .. " A × " .. one_path.answer .. " Ω = " .. tidy(a * one_path.answer) .. " V"
+		end,
+	},
+	{
+		name = "two_paths", page = two_paths.journal, formula = two_paths.journal.formula,
+		draw = function(root)
+			kit.image(root, 720, 440, "ui_twoSketch", 330, 190)
+			kit.text(root, 830, 540, two_paths.harbour .. " Ω", "chalk", PURPLE)
+			kit.text(root, 950, 540, two_paths.hospital .. " Ω", "chalk", PURPLE)
+		end,
+		example = function()
+			local each = circuit.paths(two_paths.volts, { { two_paths.harbour }, { two_paths.hospital } })
+			return "Harbour\n" .. amps(two_paths.volts, two_paths.harbour) .. "\nHospital\n" .. amps(two_paths.volts, two_paths.hospital) .. "\nFrom the supply\n" .. tidy(each[1].amps) .. " A + " .. tidy(each[2].amps) .. " A = " .. tidy(each.total) .. " A"
+		end,
+	},
+	{
+		name = "open_the_engine", page = the_engine.journal, formula = the_engine.journal.formula,
+		draw = function(root) kit.image(root, 720, 440, "ui_allSketch", 330, 190) end,
+		example = function()
+			local m, e = the_engine.mass.cage + the_engine.mass.player, the_engine
+			local words = "Lift: 3,000 N + " .. m .. " kg × 1 = " .. kit.number(e.force.answer) .. " N\nBar: " .. e.bar .. " × 10 × " .. e.clips .. " m = " .. joules(energy.height(e.bar, e.clips))
+				.. "\nSpring at " .. e.press.answer .. " m: " .. joules(spring.work(e.spring, e.press.answer))
+			for _, core in ipairs(e.cores) do words = words .. "\n" .. amps(e.volts, core.answer) end
+			return words
 		end,
 	},
 }

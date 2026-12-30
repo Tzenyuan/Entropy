@@ -13,7 +13,7 @@ function init(self)
 		place = "The Rim", flag = "rim_room", say = signal, ambient = vmath.vector4(0.25, 0.25, 0.43, 1),
 		doors = {
 			{ x = 47, words = function() return "Go back to the Energy Core" end, to = { room = "energy", x = 1360 } },
-			{ x = 1345, words = function() return "The Signal Tower is still being built" end },
+			{ x = 1345, words = function() return "Go in to the Signal Tower" end, to = { room = "tower", x = 60 } },
 		},
 	})
 	self.hum = 0

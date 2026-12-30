@@ -42,6 +42,13 @@ return {
 		{ points = cable(1013, 277, 1165, 285, 15, cable(313, 262, 1013, 277, 29, cable(90, 290, 313, 262, 17))), every = 170, speed = 150, size = 0.45, z = -0.61 },
 		{ points = cable(947, 231, 1165, 247, 15, cable(247, 216, 947, 231, 20, cable(90, 252, 247, 216, 17))), every = 210, speed = 130, size = 0.45, z = -0.61 },
 	},
+	tower = {                                    -- under the deck, and up the mast
+		steady = true,
+		{ points = { { -40, 24 }, { 1020, 24 } }, every = 110, speed = 120 },
+		{ points = { { -40, 11 }, { 1020, 11 } }, every = 150, speed = 90, size = 0.35 },
+		{ points = { { 401, 64 }, { 401, 660 } }, every = 130, speed = 80, size = 0.4, z = -0.59 },
+		{ points = { { 423, 660 }, { 423, 64 } }, every = 170, speed = 60, size = 0.4, z = -0.59 },
+	},
 	energy = {
 		{ points = { { -40, 31 }, { 1460, 31 } }, every = 72, speed = 78 },
 		{ points = { { -40, 12 }, { 1460, 12 } }, every = 104, speed = 58, size = 0.35 },

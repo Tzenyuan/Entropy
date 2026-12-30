@@ -185,7 +185,30 @@ return {
 			nova("There was only one accident. It was a large one."),
 		} },
 	},
+	tower = {
+		{ x = 90, y = 64, words = "Look at the spools", lines = {
+			you("There must be forty spools of cable here."),
+			nova("Suri liked to be sure. She was never short of cable, only of sleep."),
+		} },
+		{ x = 376, y = 64, words = "Read the sign", lines = {
+			you("\"Please do not climb the tower.\""),
+			nova("I am looking the other way."),
+		} },
+		{ x = 428, y = 448, words = "Look at the dish", lines = {
+			you("Who was this tower talking to?"),
+			nova("The ground, once. Then the city stopped listening."),
+		} },
+		{ x = 722, y = 64, words = "Look at the kettle", lines = {
+			you("Her kettle is wired into the tower."),
+			nova("It took a minute off her tea, and a year off me."),
+		} },
+		{ x = 812, y = 450, words = "Look outside", lines = {
+			you("The lightning always hits the same place."),
+			nova("It is the tallest thing left. It has stopped taking it personally."),
+		} },
+	},
 	robots = {
+		tower = { you("It's trying to sweep up a cable."), nova("The cable is four hundred metres long. It is an optimist.") },
 		rim = { you("It's chasing sparks."), nova("They go out before it reaches them. It is counting them as swept.") },
 		energy = { you("It's going round the wires very carefully."), nova("It saw what happened to Unit 11.") },
 		centre = { you("It's sweeping snow. Indoors."), nova("It has waited its whole life for this.") },

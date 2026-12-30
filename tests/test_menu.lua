@@ -27,6 +27,7 @@ local steps = {
 	{ "Fill the first receiver", "seen", "centre_gate" }, { "Fill the second receiver", "solved", "the_rough_track" }, { "Go on to the Energy Core", "seen", "energy_room" },
 	{ "Restart the Energy Core", "solved", "the_energy_core" }, { "Look in the desk drawer", "seen", "the_file" },
 	{ "Go out through the storm shutter", "seen", "rim_room" }, { "Walk round the Rim", "seen", "wren_rim" },
+	{ "Go in to the Signal Tower", "seen", "tower_room" }, { "Reconnect the tower", "solved", "the_broken_line" }, { "Look in Suri's bag", "seen", "multimeter" },
 }
 for i, step in ipairs(steps) do
 	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])

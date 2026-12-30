@@ -1,0 +1,135 @@
+-- The Signal Tower's line: one supply at the bottom, four lamps on the way up
+-- and down, and three cables with a loose end. physics/circuit.lua follows the
+-- cables. Unless they lead all the way home, no lamp gets anything at all.
+local circuit = require("physics.circuit")
+local puzzle = require("data.the_broken_line")
+local flow = require("rig.flow")
+local wiring = require("rig.wiring")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+
+local HUD = "main:/screens#hud"
+local SUPPLY = { x = 300, y = 64 }
+local LAMPS = { { x = 460, y = 112 }, { x = 780, y = 208 }, { x = 730, y = 450 }, { x = 930, y = 256 } }      -- where each one stands
+local GLOW = { 60, 60, 130, 60 }
+local IN, OUT, HIGH = -14, 14, 38                -- a lamp's two posts, from its middle
+
+local function links(self)                       -- which post each post leads to, with every cable as it is now
+	local out = {}
+	for from, to in pairs(puzzle.fixed) do out[from] = to end
+	for _, from in ipairs(puzzle.loose) do out[from] = self.w.ends[from].on end
+	return out
+end
+
+-- Works out the whole circuit again. Called whenever a cable is moved.
+local function think(self)
+	local ohms = {}
+	for _, lamp in ipairs(puzzle.lamps) do ohms[lamp] = puzzle.lamp end
+	local round = circuit.trace(links(self), "plus", "minus", ohms)
+	local path = round.closed and circuit.path(puzzle.volts, round.parts) or { amps = 0 }
+	self.amps, self.closed, self.count, self.short = path.amps, round.closed, #round.parts, round.closed and path.short
+	self.on = {}
+	for _, post in ipairs(round.posts) do self.on[post] = true end
+	label.set_text("/supply_words#label", self.short and "OFF" or puzzle.volts .. " V")
+end
+
+local function changed(self, name, post)
+	think(self)
+	if self.short then
+		sound.play("snap", 0.6) sound.play("shutdown", 0.3, 1.4)
+		msg.post("/effects", "burst", { kind = "sparks", x = SUPPLY.x, y = 122, count = 16, wide = 40 })
+		state.shake = 2
+		return msg.post(HUD, "bark", { lines = puzzle.say.short })
+	end
+	if not post then return end
+	if not self.closed then
+		if not state.seen.first_cable then room.once("first_cable", puzzle.say.first) end
+	elseif self.count < #puzzle.lamps then
+		msg.post(HUD, "bark", { lines = room.fill(puzzle.say.missed, { count = #puzzle.lamps - self.count }) })
+	else
+		state.busy = true
+		self.lit = 0                             -- the lamps come on one after another, as the eye follows them
+		sound.play("swell", 0.7)
+		msg.post("/story", "joined")
+	end
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.time, self.done, self.shine = 0, state.solved.the_broken_line, {}
+	local function on(post) return self.done and post or nil end
+	local function post(i, side) return LAMPS[i].x + side, LAMPS[i].y + HIGH end
+	local x1, y1 = post(1, IN) local x2, y2 = post(2, OUT) local x3, y3 = post(3, IN) local x4, y4 = post(4, OUT)
+	self.w = wiring.new({
+		ends = {
+			plus = { x = 278, y = 122, rest = { 236, 69 }, floor = 64, on = on("lamp1"), sag = 10, droop = 0.05, plug = "/plug1" },
+			lamp2 = { x = x2, y = y2, rest = { 826, 213 }, floor = 208, on = on("lamp3"), sag = 10, droop = 0.05, plug = "/plug2", pieces = 14 },
+			lamp4 = { x = x4, y = y4, rest = { 903, 261 }, floor = 256, on = on("minus"), sag = 10, droop = 0.14, plug = "/plug3", pieces = 16 },
+		},
+		posts = {
+			lamp1 = { x = x1, y = y1, floor = 112, words = "the first lamp" },
+			lamp3 = { x = x3, y = y3, floor = 450, words = "the beacon" },
+			minus = { x = 322, y = 122, floor = 64, words = "the supply" },
+		},
+		free = function() return state.seen.tower_room and not state.solved.the_broken_line end,
+		changed = function(name, to) changed(self, name, to) end,
+	})
+	local a, b = LAMPS[1], LAMPS[2]
+	self.first = flow.new(flow.hang(a.x + OUT, a.y + HIGH, b.x + IN, b.y + HIGH, 30, 14), { drawn = true, z = -0.32 })
+	a, b = LAMPS[3], LAMPS[4]
+	self.second = flow.new(flow.hang(a.x + OUT, a.y + HIGH, b.x + IN, b.y + HIGH, 24, 12), { drawn = true, z = -0.32 })
+	self.lights = {}
+	for i, at in ipairs(LAMPS) do
+		self.shine[i] = 0
+		self.lights[i] = lights.add({ x = at.x, y = at.y + 66, height = 40, radius = i == 3 and 330 or 190, r = 1.25, g = 1, b = 0.72, strength = 0 })
+	end
+	think(self)
+end
+
+function final(self)
+	wiring.final(self.w)
+	for _, light in ipairs(self.lights) do lights.remove(light) end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") then wiring.use(self.w, message.what) end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	wiring.update(self.w, dt)
+	for _, e in pairs(self.w.ends) do flow.run(e.wire, self.on[e.name] and self.amps or 0, dt) end
+	flow.run(self.first, self.on.lamp1 and self.amps or 0, dt)
+	flow.run(self.second, self.on.lamp3 and self.amps or 0, dt)
+	if self.lit then self.lit = self.lit + dt * 1.8 end
+
+	-- The lamps, and a small light on each post that the supply can reach.
+	for i, name in ipairs(puzzle.lamps) do
+		local goal = self.closed and not self.short and self.on[name] and math.min(1.4, self.amps / 2) or 0
+		if self.lit and self.lit < i then goal = 0 end
+		if goal > 0 and self.shine[i] < 0.05 then sound.play("chime", 0.3, 0.8 + i * 0.12) end
+		self.shine[i] = self.shine[i] + (goal - self.shine[i]) * math.min(1, dt * (goal > 0 and 6 or 14))
+		local k = self.shine[i]
+		go.set("/lamp" .. i .. "_on#sprite", "tint", vmath.vector4(k, k, k, k))
+		go.set("/lamp" .. i .. "_glow#sprite", "tint", vmath.vector4(0.8 * k, 0.62 * k, 0.4 * k, 1))
+		self.lights[i].strength = k
+		local live = self.on[name] and not self.short and 0.75 + 0.25 * math.sin(self.time * 4 + i) or 0.12
+		go.set("/post" .. i .. "#sprite", "tint", vmath.vector4(0.35 * live, 0.9 * live, live, 1))
+	end
+	local k = self.shine[3]
+	for i = 1, 2 do                              -- the beacon's two beams go round
+		local turn = self.time * 0.7 + (i - 1) * math.pi
+		go.set_scale(vmath.vector3(math.max(0.02, math.abs(math.cos(turn))), 1, 1), "/beam" .. i)
+		go.set_rotation(vmath.quat_rotation_z(math.cos(turn) < 0 and math.pi or 0), "/beam" .. i)
+		go.set("/beam" .. i .. "#sprite", "tint", vmath.vector4(0.5 * k, 0.45 * k, 0.4 * k, 1) * (0.4 + 0.6 * math.abs(math.cos(turn))))
+	end
+	-- An end that the supply can reach, with nothing on it, spits a spark now and then.
+	for _, e in pairs(self.w.ends) do
+		if self.on[e.name] and not e.on and not self.short and math.random() < dt * 1.6 then
+			msg.post("/effects", "burst", { kind = "sparks", x = e.tx, y = e.ty, count = 2, wide = 4 })
+		end
+	end
+end

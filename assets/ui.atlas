@@ -21,6 +21,13 @@ images { image: "/assets/art/ui_wren.png" }
 images { image: "/assets/art/ui_tomas.png" }
 images { image: "/assets/art/ui_file.png" }
 images { image: "/assets/art/ui_signal.png" }
+images { image: "/assets/art/ui_suri.png" }
+images { image: "/assets/art/ui_wireSketch.png" }
+images { image: "/assets/art/ui_ohmSketch.png" }
+images { image: "/assets/art/ui_fuseSketch.png" }
+images { image: "/assets/art/ui_oneSketch.png" }
+images { image: "/assets/art/ui_twoSketch.png" }
+images { image: "/assets/art/ui_allSketch.png" }
 images { image: "/assets/art/drawing1.png" }
 images { image: "/assets/art/drawing2.png" }
 images { image: "/assets/art/drawing3.png" }

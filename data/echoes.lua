@@ -2,6 +2,7 @@
 -- answers. Copied from Dialogue.md, and a test checks they still match.
 local function cole(text) return { who = "Dr Cole", text = text } end
 local function tomas(text) return { who = "Tomas", text = text } end
+local function suri(text) return { who = "Suri", text = text } end
 
 return {
 	first = {                                    -- after hearing an Echo for the first time
@@ -15,6 +16,12 @@ return {
 		{ who = "NOVA", text = "Tomas Reyes. He kept the energy lines running, and he talked the whole time." },
 		{ who = "You", text = "Where is he now?" },
 		{ who = "NOVA", text = "He never went far from his work." },
+	},
+	first_suri = {                               -- after hearing Suri for the first time
+		{ who = "You", text = "She sounds worn out." },
+		{ who = "NOVA", text = "Suri Lang. She could hear a loose wire from two rooms away." },
+		{ who = "You", text = "Where is she now?" },
+		{ who = "NOVA", text = "Closer than the others were." },
 	},
 	drop = {
 		cole("I dropped a steel block and an empty tin down the shaft, with the air pumped out."),
@@ -39,5 +46,17 @@ return {
 	centre = {
 		tomas("The boss says energy is going missing. I say, touch the track."),
 		tomas("Warm, isn't it? Funny place for a thief to hide."),
+	},
+	tower = {
+		suri("Every wire is new. The supply is on. Still dark!"),
+		suri("One gap. One tiny gap at the far end, and nothing moves anywhere."),
+	},
+	storm = {
+		suri("I thought less resistance meant a better line. Easier for the current, right?"),
+		suri("That's nine fuses today. Nine."),
+	},
+	exchange = {
+		suri("I put the whole city on one path. It was neat. It was cheap."),
+		suri("Then one lamp failed in the harbour, and the hospital went dark."),
 	},
 }

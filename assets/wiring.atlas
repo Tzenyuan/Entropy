@@ -1,0 +1,14 @@
+images { image: "/assets/art/lamp3.png" }
+images { image: "/assets/art/lamp3_light.png" }
+images { image: "/assets/art/supply.png" }
+images { image: "/assets/art/plug.png" }
+images { image: "/assets/art/multi.png" }
+images { image: "/assets/art/multi_hand.png" }
+images { image: "/assets/art/clip_red.png" }
+images { image: "/assets/art/clip_blue.png" }
+images { image: "/assets/art/coil_frame.png" }
+images { image: "/assets/art/coil_turn.png" }
+images { image: "/assets/art/coil_slide.png" }
+images { image: "/assets/art/bag.png" }
+images { image: "/assets/art/bag_open.png" }
+extrude_borders: 2

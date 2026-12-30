@@ -49,11 +49,11 @@ local function spoken(lines)
 		count = count + 1
 	end
 end
-for _, room in ipairs({ "wake", "drop", "garden", "hall", "lift", "gap", "core", "street", "hill", "yard", "post", "centre", "energy", "rim" }) do
+for _, room in ipairs({ "wake", "drop", "garden", "hall", "lift", "gap", "core", "street", "hill", "yard", "post", "centre", "energy", "rim", "tower" }) do
 	for _, look in ipairs(looks[room]) do spoken(look.lines) spoken(look.later and look.later.lines or {}) end
 	if looks.robots[room] then spoken(looks.robots[room]) end
 end
-check(count .. " remarks " .. notes.result, count == 104)
+check(count .. " remarks " .. notes.result, count == 116)
 
 local parts = 0
 for _, scene in ipairs(require("data.prologue")) do
@@ -104,8 +104,10 @@ do
 	end
 	local names = { "looks", "drawings", "city", "records", "quests", "echoes", "signal", "scraps" }
 	for _, name in ipairs(require("game.pages").PUZZLES) do names[#names + 1] = name end
-	for _, name in ipairs(names) do
-		local words = assert(io.open("data/" .. name .. ".lua", "rb"))
+	local files = { "screens/journal.gui_script", "rig/coil.lua", "rig/flow.lua", "data/finale.lua" }
+	for _, name in ipairs(names) do files[#files + 1] = "data/" .. name .. ".lua" end
+	for _, name in ipairs(files) do
+		local words = assert(io.open(name, "rb"))
 		for letter in words:read("*a"):gmatch("[\194-\239][\128-\191]+") do if not font[code(letter)] then missing[#missing + 1] = letter end end
 		words:close()
 	end

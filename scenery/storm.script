@@ -7,6 +7,7 @@ local sound = require("game.sound")
 local view = require("game.view")
 
 go.property("wait", 6)         -- the shortest time between two flashes, in seconds
+go.property("depth", 0.04)     -- where the rain is drawn. Indoors it falls behind the wall
 
 local RISE, FALL = 0.22, 1.3   -- seconds for a flash to come and to go
 
@@ -38,7 +39,7 @@ local function flash(self, dt)
 	local k = f.time < RISE and f.time / RISE or math.max(0, 1 - (f.time - RISE) / FALL)
 	k = k * k * f.power
 	go.set("/bolt" .. f.bolt .. "#sprite", "tint", vmath.vector4(k, k, k, 1))
-	self.light.x, self.light.strength = view.x + f.side * 160, k * 0.8
+	self.light.x, self.light.y, self.light.strength = view.x + f.side * 160, view.y + 120, k * 0.8
 	if f.time > RISE + FALL then self.flash, self.next = nil, self.wait + math.random() * 7 end
 end
 
@@ -46,9 +47,9 @@ function update(self, dt)
 	dt = math.min(dt, 1 / 20)
 	for _, r in ipairs(self.rain) do
 		r.y = r.y + r.speed * dt
-		if r.y > 400 then drop(r, 60) end
+		if r.y > 4000 then drop(r, 0) end
 		-- The rain belongs to the air, not the room, so it wraps round the camera.
-		go.set_position(vmath.vector3(view.x - 380 + (r.x - view.x) % 760, r.y, 0.04), r.id)
+		go.set_position(vmath.vector3(view.x - 380 + (r.x - view.x) % 760, view.y - 200 + (r.y - view.y) % 400, self.depth), r.id)
 		go.set_scale(vmath.vector3(0.08, r.long, 1), r.id)
 	end
 	if self.flash then return flash(self, dt) end

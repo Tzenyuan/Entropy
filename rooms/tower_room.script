@@ -1,0 +1,67 @@
+-- The Signal Tower: the first puzzle of Chapter 3, Suri's bag, and a voice.
+local puzzle = require("data.the_broken_line")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+local HUD, CAMERA = "main:/screens#hud", "/camera"
+local BAG, VOICE = 868, 905                      -- where the bag hangs, and where the voice is heard
+
+function init(self)
+	room.enter(self, {
+		place = "The Signal Tower", flag = "tower_room", solved = "the_broken_line", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.24, 0.22, 0.42, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to the Rim" end, to = { room = "rim", x = 1345 } },
+			{ x = 950, words = function()
+				if not state.solved.the_broken_line then return "This door has no power" end
+				return state.seen.multimeter and "Go on to the dark door" or "Look in Suri's bag first"
+			end, to = { room = "door", x = 60 }, open = function() return state.solved.the_broken_line and state.seen.multimeter end },
+		},
+	})
+	self.bag = use.add({ x = BAG, y = 64, reach = 24, rank = 3, what = "bag", words = function()
+		if state.solved.the_broken_line and not state.seen.multimeter and not state.busy then return "Look in Suri's bag" end
+	end })
+	if state.seen.multimeter then sprite.play_flipbook("/bag#sprite", "bag_open") end
+end
+
+function final(self)
+	use.remove(self.bag)
+	room.final(self)
+end
+
+on_input = room.on_input
+
+function update(self, dt)
+	room.update(self, dt)
+	if state.seen.multimeter and not state.seen.signal_one and not state.busy and not self.talking and go.get_position("/player").x > VOICE then
+		state.busy = true
+		sound.play("static", 0.6)
+		timer.delay(0.8, false, function()
+			self.talking = "signal_one"
+			msg.post(HUD, "talk", { lines = puzzle.say.signal, done = msg.url(), cut = true })
+		end)
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("joined") then         -- all four lamps are on the path
+		msg.post(CAMERA, "look", { x = 730, y = 470, speed = 1.4 })
+		timer.delay(4, false, function()
+			room.say(self, nil, puzzle.say.solved, function()
+				state.solved.the_broken_line, state.xp = true, state.xp + puzzle.xp.solved
+				msg.post(CAMERA, "look_away")
+				msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+			end)
+		end)
+	elseif message_id == hash("use") and message.what == "bag" then
+		state.busy = true
+		sprite.play_flipbook("/bag#sprite", "bag_open")
+		sound.play("page", 0.5) sound.play("chime", 0.5)
+		msg.post("/effects", "burst", { kind = "sparks", x = BAG, y = 112, count = 14, wide = 20 })
+		go.set_position(vmath.vector3(BAG, 132, 0.02), "/found")
+		go.animate("/found", "position.y", go.PLAYBACK_ONCE_FORWARD, 146, go.EASING_OUTBACK, 0.6)
+		timer.delay(0.8, false, function()
+			room.say(self, "multimeter", puzzle.say.bag, function() go.set_position(vmath.vector3(0, -900, 0), "/found") end)
+		end)
+	else room.on_message(self, message_id, message) end
+end

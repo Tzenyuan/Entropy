@@ -16,7 +16,7 @@ local GROUND = { hash("ground") }
 function init(self)
 	msg.post(".", "acquire_input_focus")
 	go.set_position(vmath.vector3(state.place.x, state.place.y + 2, 0))
-	self.body = movement.new()
+	self.body, self.fell = movement.new(), 0
 	self.keys = {}
 	self.pressed = false
 	self.pushed_out = vmath.vector3()
@@ -30,7 +30,7 @@ end
 function on_input(self, action_id, action)
 	if action_id == hash("use") and action.pressed and self.near and not state.busy and not state.at_wheel then
 		local thing = self.near
-		msg.post(thing.owner, "use", { x = thing.x, crate = thing.crate, go = thing.go, look = thing.look })
+		msg.post(thing.owner, "use", { x = thing.x, crate = thing.crate, go = thing.go, look = thing.look, what = thing.what })
 	end
 	if (action_id == JUMP or action_id == UP and not self.in_field) and action.pressed then self.pressed = true end
 	if action_id then self.keys[action_id] = not action.released end
@@ -113,7 +113,7 @@ end
 
 local function return_to_safety(self)
 	go.set_position(self.safe_spot)
-	self.body = movement.new()
+	self.body, self.fell = movement.new(), 0
 	msg.post("main:/screens#hud", "fade_in")
 end
 
@@ -174,6 +174,7 @@ function update(self, dt)
 		local dx, dy
 		dx, dy, jumped = movement.step(body, input, dt)
 		position.x, position.y, position.z = position.x + dx, position.y + dy, 0
+		self.fell = math.max(0, -dy)
 	end
 	go.set_position(position)
 
@@ -228,6 +229,8 @@ function on_message(self, message_id, message)
 		self.act, self.facing, self.playing = 0.7, 1, nil
 	end
 	if message_id ~= CONTACT or message.distance <= 0 then return end
+	-- A ledge is solid only for feet that land on it. He can jump up through it.
+	if message.other_group == hash("ledge") and (message.normal.y < 0.7 or self.body.vy > 1 or message.distance > self.fell + 4) then return end
 	local already = vmath.dot(self.pushed_out, message.normal)
 	if already < message.distance then
 		local push = (message.distance - already) * message.normal

@@ -76,4 +76,43 @@ animations {
   playback: PLAYBACK_LOOP_FORWARD
   fps: 9
 }
+animations {
+  id: "echo_meter"
+  images { image: "/assets/art/echo_meter01.png" }
+  images { image: "/assets/art/echo_meter02.png" }
+  images { image: "/assets/art/echo_meter03.png" }
+  images { image: "/assets/art/echo_meter04.png" }
+  images { image: "/assets/art/echo_meter05.png" }
+  images { image: "/assets/art/echo_meter06.png" }
+  images { image: "/assets/art/echo_meter07.png" }
+  images { image: "/assets/art/echo_meter08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+animations {
+  id: "echo_fuse"
+  images { image: "/assets/art/echo_fuse01.png" }
+  images { image: "/assets/art/echo_fuse02.png" }
+  images { image: "/assets/art/echo_fuse03.png" }
+  images { image: "/assets/art/echo_fuse04.png" }
+  images { image: "/assets/art/echo_fuse05.png" }
+  images { image: "/assets/art/echo_fuse06.png" }
+  images { image: "/assets/art/echo_fuse07.png" }
+  images { image: "/assets/art/echo_fuse08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+animations {
+  id: "echo_tired"
+  images { image: "/assets/art/echo_tired01.png" }
+  images { image: "/assets/art/echo_tired02.png" }
+  images { image: "/assets/art/echo_tired03.png" }
+  images { image: "/assets/art/echo_tired04.png" }
+  images { image: "/assets/art/echo_tired05.png" }
+  images { image: "/assets/art/echo_tired06.png" }
+  images { image: "/assets/art/echo_tired07.png" }
+  images { image: "/assets/art/echo_tired08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
 extrude_borders: 2

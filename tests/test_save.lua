@@ -143,6 +143,9 @@ check("the Energy Core: kept once the centre is done", back_at("energy", 1200, {
 over.the_energy_core = true
 check("the Rim: not before the shutter has opened", back_at("rim", 900, { the_file = true }, over) == false)
 check("the Rim: kept once it has", back_at("rim", 900, { the_file = true, way_in = true }, over) == 900)
+over.way_in = nil
+check("the Signal Tower: only after the Rim is open", back_at("tower", 700, {}, over) == false)
+check("the Signal Tower: kept once it is", back_at("tower", 700, { way_in = true }, over) == 700)
 check("the Energy Core: not before", back_at("energy", 1200, {}, fallen) == false)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()

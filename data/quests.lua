@@ -32,4 +32,7 @@ return {
 	{ text = "Look in the desk drawer", done = { "seen", "the_file" } },
 	{ text = "Go out through the storm shutter", done = { "seen", "rim_room" } },
 	{ text = "Walk round the Rim", done = { "seen", "wren_rim" } },
+	{ text = "Go in to the Signal Tower", done = { "seen", "tower_room" } },
+	{ text = "Reconnect the tower", done = { "solved", "the_broken_line" } },
+	{ text = "Look in Suri's bag", done = { "seen", "multimeter" } },
 }

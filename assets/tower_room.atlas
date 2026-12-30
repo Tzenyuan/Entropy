@@ -1,0 +1,5 @@
+images { image: "/assets/art/tower_up_left.png" }
+images { image: "/assets/art/tower_up_right.png" }
+images { image: "/assets/art/tower_low_left.png" }
+images { image: "/assets/art/tower_low_right.png" }
+extrude_borders: 2
