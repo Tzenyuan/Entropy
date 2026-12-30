@@ -1,0 +1,4 @@
+images { image: "/assets/art/video_face.png" }
+images { image: "/assets/art/last_restore.png" }
+images { image: "/assets/art/last_shutdown.png" }
+extrude_borders: 2

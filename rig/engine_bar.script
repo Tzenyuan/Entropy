@@ -1,0 +1,127 @@
+-- The main switch: the Spring Launcher throws a 6 kg bar into its clips. The
+-- clips can only close on a bar that has almost stopped, 6 metres up.
+local energy = require("physics.energy")
+local spring = require("physics.spring")
+local puzzle = require("data.open_the_engine")
+local board = require("rig.board")
+local control = require("rig.control")
+local launcher = require("rig.launcher")
+local meter = require("rig.meter")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local X, LATCH, SCALE = 580, 304, puzzle.scale
+local HALF = 7.5                                 -- half the bar's thickness, in units
+local GOAL = puzzle.clips
+local KEYS = { { "↑", "↓", "Press the spring" }, { "Space", "Let it go" }, { "E", "Step away" } }
+
+local function press(self) return self.steps * puzzle.press.step end
+local function put(metres) go.set_position(vmath.vector3(X, LATCH + metres * SCALE + HALF, -0.15), "/main_bar") end
+local function words(self) label.set_text("/bar_words#label", state.seen.engine_bar and "" or string.format("%.1f M", press(self))) end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.steps, self.lift, self.time, self.mode = 1, 0, 0, state.seen.engine_bar and "shut" or "set"
+	put(self.mode == "shut" and GOAL or 0)
+	words(self)
+	meter.hide()
+	self.thing = use.add({ x = X - 65, y = 256, reach = 28, rank = 2, what = "bar", words = function()
+		if self.mode == "set" and state.seen.engine_lift and not state.at_wheel and not state.busy then return "Work the main switch" end
+	end })
+	board.write("engine_bar", 2)
+end
+
+function final(self) use.remove(self.thing) end
+
+local function change(self, axis, way)
+	local to = math.max(1, math.min(math.floor(puzzle.press.max / puzzle.press.step + 0.5), self.steps + way))
+	if axis ~= "y" or to == self.steps then return end
+	self.steps = to
+	sound.play("click", 0.5, 1.25 - to * 0.07)
+	words(self)
+	return true
+end
+
+local function let_go(self)
+	self.throw = spring.throw(puzzle.spring, press(self), puzzle.bar)
+	self.mode, self.time = "rise", 0
+	self.how = energy.judge(self.throw.rise, GOAL, puzzle.slack)
+	msg.post("/player", "crank")
+	msg.post("main:/screens#hud", "keys", {})
+	sound.play("clamp", 0.7, 1.3) sound.play("whoosh", 0.3 + self.steps * 0.07, 0.7 + self.steps * 0.08)
+	msg.post("/effects", "burst", { kind = "sparks", x = X, y = LATCH - 6, count = 3 + self.steps * 2, wide = 18 })
+	state.shake = 0.5 + self.steps * 0.35
+end
+
+local function write_down(self)
+	board.add("engine_bar", tostring(self.steps), { string.format("%.1f M", press(self)), string.format("%.1f M", self.throw.rise) }, puzzle.xp.new_test)
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.mode ~= "set") end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("use") then return end
+	control.take(self, { x = X - 65, look = { x = X, y = 396 }, keys = KEYS, change = function(axis, way) return change(self, axis, way) end, go = function() let_go(self) end })
+end
+
+local function shut(self)                        -- it is in the clips, and the hall has power
+	self.mode = "shut"
+	state.busy = true
+	put(GOAL)
+	write_down(self)
+	words(self)
+	label.set_text("/bar_words#label", "")
+	sound.play("clamp", 1, 0.8) sound.play("swell", 0.6)
+	state.shake = 2.5
+	for _, side in ipairs({ -36, 36 }) do msg.post("/effects", "burst", { kind = "sparks", x = X + side, y = LATCH + GOAL * SCALE + HALF, count = 18, wide = 10 }) end
+	timer.delay(1.8, false, function()
+		meter.hide()
+		control.leave(self)
+		msg.post("/story", "locked")
+	end)
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	control.update(self, dt, self.mode ~= "set")
+	self.time = self.time + dt
+	local t, p = self.time, press(self)
+	if self.mode == "rise" then
+		local y, v = spring.at(self.throw, math.min(t, self.throw.top))
+		self.lift = math.min(y, p)
+		local stored, high = puzzle.spring * math.max(0, p - y) ^ 2 / 2, energy.height(puzzle.bar, y)
+		meter.show(X + 128, math.min(LATCH + y * SCALE, 452), { { "spring", stored }, { "moving", math.max(0, spring.work(puzzle.spring, p) - stored - high) }, { "height", high } }, string.format("%.1f M", y))
+		put(y)
+		local roof = GOAL + 0.9
+		if t >= self.throw.top or y >= roof then
+			if self.how == "good" then return shut(self) end
+			if y >= roof then sound.play("thud", 0.9) state.shake = 3 end
+			self.mode, self.time, self.from = "fall", 0, y
+			write_down(self)
+			msg.post("main:/screens#hud", "bark", { lines = room.fill(puzzle.say[self.how], { height = string.format("%.1f", self.throw.rise) }) })
+		end
+	elseif self.mode == "fall" then
+		local y = self.from - energy.G * t * t / 2
+		self.lift = p * (1 + 0.25 * math.exp(-t * 7) * math.sin(t * 38))
+		if y <= p then
+			y, self.mode, self.time = p, "read", 0
+			meter.hide()
+			sound.play("thud", 0.6, 1.2) sound.play("clink", 0.3, 0.8)
+			state.shake = math.max(state.shake, 1)
+			msg.post("/effects", "burst", { kind = "dust", x = X, y = LATCH + y * SCALE, count = 6, wide = 20 })
+		end
+		put(y)
+	elseif self.mode == "read" then                                              -- then the plate goes back to its catch
+		local back = math.max(0, math.min(1, (t - 0.5) / 0.6))
+		self.lift = math.max(0, p * (1 - back))
+		put(self.lift)
+		if t > 1.2 then
+			self.mode = "set"
+			sound.play("clunk", 0.5, 1.3)
+			if self.hold then control.frame(self.hold) end
+		end
+	end
+	launcher.draw(X, LATCH, SCALE, puzzle.spring, p, self.mode == "shut" and p or self.lift)
+end

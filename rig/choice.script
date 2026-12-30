@@ -1,0 +1,65 @@
+-- The last two switches. They look the same and work the same: hold one down
+-- for two seconds. The game never says which is right. Progress is kept here,
+-- in front of them, so Continue always comes back to the choice.
+local lights = require("game.lights")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local FLOOR, HOLD, NEAR = 256, 2, 34             -- units, seconds, and how close is close enough to hear about one
+local SWITCHES = {
+	{ which = "restore", x = 1335, words = "Hold E to restore the Engine", to = { room = "restore", x = 60, y = 64, ending = true } },
+	{ which = "shutdown", x = 1465, words = "Hold E to shut the Engine down", to = { room = "ground", x = 150, y = 64, ending = true } },
+}
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.time = 0
+	for i, s in ipairs(SWITCHES) do
+		s.held, s.light = 0, lights.add({ x = s.x, y = FLOOR + 50, height = 30, radius = 120, r = 1.2, g = 0.95, b = 0.6, strength = 0 })
+		s.thing = use.add({ x = s.x - 34, y = FLOOR, reach = 26, rank = 3, what = tostring(i), words = function()
+			if state.seen["at_" .. s.which] and not state.busy and not self.chosen then return s.words end
+		end })
+	end
+end
+
+function final() for _, s in ipairs(SWITCHES) do use.remove(s.thing) lights.remove(s.light) end end
+
+function on_input(self, action_id, action)
+	if action_id == hash("use") and action.released then self.holding = nil end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") then
+		self.holding = SWITCHES[tonumber(message.what)]
+		msg.post("/player", "pull")
+		sound.play("clunk", 0.6, 0.7)
+	end
+end
+
+local function choose(self, s)
+	self.chosen, self.holding, state.busy = s, nil, true
+	state.seen.ended = true
+	sound.play("clamp", 1, 0.7) sound.play("swell", 0.9)
+	state.shake = 3
+	msg.post("/effects", "burst", { kind = "sparks", x = s.x, y = FLOOR + 50, count = 24, wide = 24 })
+	timer.delay(1.6, false, function() msg.post("main:/rooms", "go_to", s.to) end)
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.time = self.time + dt
+	local x, y = go.get_position("/player").x, go.get_position("/player").y
+	for i, s in ipairs(SWITCHES) do
+		local open = state.seen.truth
+		if self.holding == s then
+			if math.abs(x - s.x + 34) > 40 then self.holding = nil end
+			s.held = math.min(HOLD, s.held + dt)
+			if math.random() < dt * 14 then msg.post("/effects", "burst", { kind = "sparks", x = s.x, y = FLOOR + 48, count = 1, wide = 10 }) end
+			if s.held >= HOLD then choose(self, s) end
+		elseif self.chosen ~= s then s.held = math.max(0, s.held - dt * 4) end       -- let go, and it springs back
+		go.set_rotation(vmath.quat_rotation_z(math.rad(48 - 96 * s.held / HOLD)), "/last_lever" .. i)
+		s.light.strength = open and 0.6 + 0.15 * math.sin(self.time * 2 + i) + s.held * 0.4 or 0
+		if open and not state.busy and not state.seen["at_" .. s.which] and y > FLOOR - 4 and math.abs(x - s.x + 30) < NEAR then msg.post("/story", "near", { which = s.which }) end
+	end
+end

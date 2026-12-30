@@ -39,7 +39,7 @@ end
 -- Standing in a socket on the floor.  x: the middle of the socket.
 function M.draw(x, latch, scale, stiffness, press, lift)
 	M.aim(x, latch, math.pi / 2, scale, press, lift)
-	M.dial(x + 44, 104, stiffness, press, lift)
+	M.dial(x + 44, latch - 8, stiffness, press, lift)
 end
 
 function M.hide()

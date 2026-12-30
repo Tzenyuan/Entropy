@@ -1,0 +1,4 @@
+images { image: "/assets/art/shore.png" }
+images { image: "/assets/art/land1.png" }
+images { image: "/assets/art/land2.png" }
+extrude_borders: 2

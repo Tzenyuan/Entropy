@@ -307,7 +307,7 @@ embedded_instances {
 }
 embedded_instances {
   id: "late1"
-  data: "components {\n  id: \"script\"\n  component: \"/scenery/late.script\"\n  properties { id: \"half\" value: \"32\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"size\" value: \"0.2\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"see\" value: \"130\" type: PROPERTY_TYPE_NUMBER }\n}\nembedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"idle\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/late.atlas\\\"\\n}\\n\"\n  position { x: 2 y: 30 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
+  data: "components {\n  id: \"script\"\n  component: \"/scenery/late.script\"\n  properties { id: \"half\" value: \"32\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"size\" value: \"0.2\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"see\" value: \"130\" type: PROPERTY_TYPE_NUMBER }\n  properties { id: \"floor\" value: \"64\" type: PROPERTY_TYPE_NUMBER }\n}\nembedded_components {\n  id: \"sprite\"\n  type: \"sprite\"\n  data: \"default_animation: \\\"idle\\\"\\nmaterial: \\\"/builtins/materials/sprite.material\\\"\\ntextures {\\n  sampler: \\\"texture_sampler\\\"\\n  texture: \\\"/assets/late.atlas\\\"\\n}\\n\"\n  position { x: 2 y: 30 z: 0 }\n  scale { x: 0.5 y: 0.5 z: 1.0 }\n}\n"
   position { x: 1404 y: 251.4 z: -0.58 }
 }
 embedded_instances {

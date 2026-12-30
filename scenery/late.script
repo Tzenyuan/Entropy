@@ -7,6 +7,8 @@ go.property("half", 72)        -- half the width of the screen, in units
 go.property("size", 0.36)      -- how big the player is drawn: 0.5 is life size
 go.property("see", 230)        -- how far to each side this screen's camera sees
 
+go.property("floor", 64)       -- the height of the floor that it watches
+
 local PLAYER = "/player#sprite"
 local EDGE = 12                -- units over which the picture fades at the sides
 
@@ -15,10 +17,30 @@ function init(self)
 	go.set_scale(self.size * 2)
 end
 
+-- "look_out": it stops copying the player, walks to the middle, and faces out.
+function on_message(self, message_id, message)
+	if message_id == hash("look_out") then
+		local was = self.past[1]
+		self.out = was and math.max(-self.half, math.min(self.half, was.x / self.see * self.half)) or 0
+		self.shown = "run"
+		sprite.play_flipbook("#sprite", "run")
+	elseif message_id == hash("copy") then self.out, self.past = nil, {} end
+end
+
+local function look_out(self, dt)
+	local way = self.out > 0 and -1 or 1
+	if math.abs(self.out) > 1 then self.out = self.out + way * math.min(math.abs(self.out), 26 * dt)
+	elseif self.shown ~= "idle" then self.shown = "idle" sprite.play_flipbook("#sprite", "idle") end
+	sprite.set_hflip("#sprite", way < 0)
+	go.set("#sprite", "tint", vmath.vector4(0.85, 1.05, 1.5, 1) * (0.85 + 0.06 * math.sin(self.time * 13)))
+	go.set_position(vmath.vector3(self.home.x + self.out, self.home.y, self.home.z))
+end
+
 function late_update(self, dt)
 	self.time = self.time + dt
+	if self.out then return look_out(self, dt) end
 	local at = go.get_position("/player")
-	self.past[#self.past + 1] = { time = self.time, x = at.x - self.home.x, y = at.y - 64, facing = state.facing, anim = go.get(PLAYER, "animation"), cursor = go.get(PLAYER, "cursor") }
+	self.past[#self.past + 1] = { time = self.time, x = at.x - self.home.x, y = at.y - self.floor, facing = state.facing, anim = go.get(PLAYER, "animation"), cursor = go.get(PLAYER, "cursor") }
 	-- Forget what has already been shown, and stop at the newest moment that is old enough.
 	while #self.past > 1 and self.past[2].time <= self.time - self.delay do table.remove(self.past, 1) end
 	local was = self.past[1]

@@ -1,0 +1,119 @@
+-- Ending B. The city sinks through the clouds and lands on real ground. The
+-- last thing the player does is let two stones go, for somebody new to watch.
+local finale = require("data.finale")
+local lights = require("game.lights")
+local morning = require("rooms.morning")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local WORDS = finale.shutdown
+local SINK, DEEP = 95, 380                       -- units a second, and how far down the ground is when it is first seen
+local FAMILY_X, WREN_X, STONES_X = 500, 700, 937
+local G, METRE, HAND, CUT = 9.8, 36, 42, 0.36    -- the stones fall for CUT seconds, and nobody sees them land
+
+local function after(seconds, go) timer.delay(seconds, false, go) end
+local function ground(y) go.set_position(vmath.vector3(0, y, 0), "/land") go.set_position(vmath.vector3(0, y * 0.35, 0), "/shift") end
+
+function init(self)
+	morning.enter(self)
+	lights.ambient = morning.LIGHT
+	self.wind, self.deep = SINK * 1.5, DEEP
+	ground(-DEEP)
+	self.eye = lights.add({ x = 236, y = 140, height = 24, radius = 110, r = 0.4, g = 1.2, b = 1.4, strength = 1 })
+	self.nova = 1
+	for i = 1, 3 do sprite.set_hflip("/kid" .. i .. "#sprite", true) end
+	sprite.set_hflip("/lucia#sprite", true)
+	go.set("/wren#sprite", "tint", vmath.vector4(1, 1, 1, 0))
+	self.stones = use.add({ x = STONES_X - 12, y = 64, reach = 26, rank = 2, what = "stones", words = function()
+		if state.busy or not self.wren then return end
+		return self.ready and "Let them go" or "Pick up the two stones"
+	end })
+	sound.level("hum", 0.14, 0.6)
+	sound.level("wind", 0.3)
+	after(2, function()
+		room.say(self, nil, WORDS.sinking, function()
+			state.busy, self.slowing, self.clearing = true, true, true
+		end)
+	end)
+end
+
+function final(self)
+	use.remove(self.stones)
+	lights.remove(self.eye)
+	sound.level("hum", 0) sound.level("wind", 0)
+end
+
+local function landed(self)
+	self.wind, self.slowing, self.landed = 0, nil, true
+	ground(0)
+	sound.play("thud", 1, 0.6) sound.play("rumble", 0.5)
+	sound.level("hum", 0) sound.level("wind", 0.1)      -- for the first time, nothing hums
+	state.shake = 5
+	for i = 1, 5 do msg.post("/effects", "burst", { kind = "dust", x = 380 + i * 18, y = 62, count = 6, wide = 20 }) end
+	after(2.2, function() state.busy = false end)
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	morning.update(self, dt)
+	-- Slowing down evenly: the speed left is what it needs to stop exactly at
+	-- the ground, from "speed squared = 2 x slowing x distance".
+	if self.slowing then
+		local speed = math.max(3, SINK * math.sqrt(self.deep / DEEP))
+		self.deep = self.deep - speed * dt
+		self.wind, self.nova = speed * 1.5, math.max(0, self.nova - dt / 5)
+		sound.level("hum", 0.14 * self.deep / DEEP, 0.4 + 0.2 * self.deep / DEEP)
+		if self.deep <= 0 then landed(self) else ground(-self.deep) end
+	end
+	local k = self.nova * (0.9 + 0.1 * math.sin(self.time * 3))
+	go.set("/nova_on#sprite", "tint", vmath.vector4(k, k, k, k))
+	self.eye.strength = k
+	for i = 1, 4 do                                -- mist, low over the grass
+		local at = go.get_position("/mist" .. i)
+		at.x = 520 + i * 190 + math.sin(self.time * 0.13 + i * 2) * 50
+		go.set_position(at, "/mist" .. i)
+		local thick = (self.clear or 1) * (0.62 + 0.15 * math.sin(self.time * 0.4 + i))
+		go.set("/mist" .. i .. "#sprite", "tint", vmath.vector4(thick, thick, thick, thick))
+	end
+	if self.wren_near then self.clear = math.max(0.2, (self.clear or 1) - dt / 5) end
+
+	local x = go.get_position("/player").x
+	if self.landed and not state.busy and not self.family and x > FAMILY_X then
+		self.family, state.busy = true, true
+		msg.post("/camera", "look", { x = 600, y = 184, speed = 2.5 })
+		after(0.8, function() room.say(self, nil, WORDS.family, function() state.busy = false msg.post("/camera", "look_away") end) end)
+	elseif self.family and not state.busy and not self.wren_near and x > WREN_X then
+		self.wren_near, state.busy = true, true
+		msg.post("/camera", "look", { x = 790, y = 184, speed = 2 })
+		go.animate("/wren#sprite", "tint.w", go.PLAYBACK_ONCE_FORWARD, 1, go.EASING_INOUTQUAD, 1.8, 0.4)
+		morning.go_to("/wren", { x = 762 }, 4.6, "wren_haul", "wren_carry", function()
+			after(0.5, function() room.say(self, nil, WORDS.wren, function() state.busy, self.wren = false, true msg.post("/camera", "look_away") end) end)
+		end)
+	end
+	if self.falling then
+		self.falling = self.falling + dt
+		local y = 64 + HAND - G * METRE * self.falling ^ 2 / 2         -- the big one and the small one: the same sum
+		for i = 1, 2 do local at = go.get_position("/stone" .. i) at.y = y go.set_position(at, "/stone" .. i) end
+		if self.falling >= CUT then self.falling = nil morning.last(self, "shutdown") end
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") and message.what == "stones" then
+		if not self.ready then
+			state.busy = true
+			msg.post("/player", "hold_wheel", { x = STONES_X - 12, facing = 1, pose = "carry" })
+			msg.post("/camera", "look", { x = STONES_X + 40, y = 150, zoom = 1.35, speed = 1.6 })
+			sound.play("page", 0.6)
+			for i = 1, 2 do
+				local at = go.get_position("/stone" .. i)
+				go.animate("/stone" .. i, "position", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(STONES_X - 6 + i * 11, 64 + HAND, 0.05), go.EASING_INOUTQUAD, 0.6, i * 0.1)
+			end
+			after(1.3, function() room.say(self, nil, WORDS.lesson, function() state.busy, self.ready = false, true end) end)
+		else
+			self.falling, self.ready, state.busy = 0, nil, true
+		end
+	else room.on_message(self, message_id, message) end
+end

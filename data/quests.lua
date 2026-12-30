@@ -46,4 +46,10 @@ return {
 	{ text = "Take one of the two lamps out", done = { "solved", "one_path" } },
 	{ text = "Give each lamp its own path, then switch on", done = { "seen", "two_lit" } },
 	{ text = "Take the harbour lamp out again", done = { "solved", "two_paths" } },
+	{ text = "Go in to the Genesis Engine", done = { "seen", "engine_room" } },
+	{ text = "Ride the lift to the top", done = { "seen", "engine_lift" } },
+	{ text = "Throw the main switch shut", done = { "seen", "engine_bar" } },
+	{ text = "Wake the three cores", done = { "seen", "engine_core3" } },
+	{ text = "Tell the supply the total", done = { "solved", "open_the_engine" } },
+	{ text = "Choose", done = { "seen", "ended" } },
 }

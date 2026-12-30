@@ -31,6 +31,7 @@ local steps = {
 	{ "Go on to the dark door", "seen", "door_room" }, { "Draw the first bolt with 2 amps", "seen", "door_bolt" }, { "Draw the second bolt with 1 amp", "solved", "the_dark_door" },
 	{ "Go out on to the bridge", "seen", "storm_room" }, { "Lower the first span", "seen", "first_span" }, { "Lower the second span", "solved", "the_burning_fuse" },
 	{ "Go in to the Exchange", "seen", "exchange_room" }, { "Give both lamps 2 amps, on one path", "seen", "one_lit" }, { "Take one of the two lamps out", "solved", "one_path" }, { "Give each lamp its own path, then switch on", "seen", "two_lit" }, { "Take the harbour lamp out again", "solved", "two_paths" },
+	{ "Go in to the Genesis Engine", "seen", "engine_room" }, { "Ride the lift to the top", "seen", "engine_lift" }, { "Throw the main switch shut", "seen", "engine_bar" }, { "Wake the three cores", "seen", "engine_core3" }, { "Tell the supply the total", "solved", "open_the_engine" }, { "Choose", "seen", "ended" },
 }
 for i, step in ipairs(steps) do
 	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])

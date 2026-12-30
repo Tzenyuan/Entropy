@@ -15,6 +15,11 @@ export const STORM = {                                                       // 
   far: ramp("0c1138", "151c54", "222c78", "3644a0", "5868cc", "93a2f0"), near: ramp("080a26", "0f133c", "1a205a", "293280", "434eae", "7482dc", "b4c0ff"),
   star: [200, 210, 255], beam: hex("7f7bff"), halo: hex("4a3fc0"), core: [226, 220, 255], dim: hex("6c78d8"),
 };
+export const MORNING = {                                                     // the endings: the first new morning
+  sky: ["2f5f9e", "4a82b8", "6da6cc", "98c6d8", "c6dfd8", "f2e6c4", "ffd9a2", "fff4d8"].map(hex),
+  far: ramp("6c86ac", "7c98ba", "92adc6", "aec4d0", "cbd8d6", "f4ecd2"), near: ramp("3c4c74", "50648c", "6a82a6", "8aa4bc", "b2c4c8", "dcdcc8", "fff2d0"),
+  star: [190, 220, 235], beam: hex("e2fdff"), halo: hex("9fe4f0"), core: [255, 255, 255], dim: hex("e8f0dc"), calm: true, whole: true,
+};
 export function sky(ex = 1010, ey = 330, size = 236, look = DUSK) {          // where the Engine is, and how big
   const SKY = look.sky;
   const c = new Canvas(1500, 860);
@@ -22,26 +27,26 @@ export function sky(ex = 1010, ey = 330, size = 236, look = DUSK) {          // 
     const v = (y / c.h) ** 1.1 * 7.2 + (smooth(x * 0.5, y * 2.2, 90, 5) - 0.5) * 1.3 + dither(x, y) * 0.55;
     const k = clamp(Math.floor(v), 0, 6); return mix(SKY[k], SKY[k + 1], Math.round(clamp(v - k) * 2) / 2);
   });
-  for (let i = 0; i < 420; i++) { const x = noise(i, 1) * c.w, y = noise(i, 2) ** 1.6 * 520, b = noise(i, 3); c.rect(x, y, b > 0.94 ? 2 : 1, b > 0.94 ? 2 : 1, mix(SKY[3], look.star, b)); }
+  if (!look.calm) for (let i = 0; i < 420; i++) { const x = noise(i, 1) * c.w, y = noise(i, 2) ** 1.6 * 520, b = noise(i, 3); c.rect(x, y, b > 0.94 ? 2 : 1, b > 0.94 ? 2 : 1, mix(SKY[3], look.star, b)); }
   if (look.sun) sunDisc(c, ex - 330, 610, SKY);
   for (let k = 0; k < 7; k++) {                                            // long banks of cloud
     const cy = 430 + k * 58, col = SKY[Math.min(7, 4 + (k >> 1))];
     for (let x = 0; x < c.w; x++) { const h = (smooth(x + k * 333, k * 9, 130, 8) * 0.7 + smooth(x, k, 34, 9) * 0.3 - 0.42) * 74; for (let y = 0; y < h; y++) if (dither(x, cy - y) * 0.7 + y / h < 0.95) c.dot(x, cy - y, mix(col, SKY[7], y > h - 4 ? 0.55 : 0.12));
       if (look.sun && h > 0) for (let y = 0; y < 30; y++) if (dither(x, cy + y) + 0.5 > y / 26) c.dot(x, cy + y, mix(col, SKY[7], 0.12)); }          // soft undersides
   }
-  engine(c, ex, ey, size, look);
+  if (size) engine(c, ex, ey, size, look);
   return c;
 }
 function sunDisc(c, x, y, SKY) {                                             // low, huge, and going nowhere
   c.shade(0, 0, c.w, c.h, (i, j, q) => { const d = Math.hypot(i - x, (j - y) * 1.25), k = clamp(1 - d / 560) ** 1.7; return mix(q, SKY[7], Math.round((k * 0.75 + dither(i, j) * 0.05) * 16) / 16); });
   c.disc(x, y, 104, 104, (i, j) => (j > 24 && (j - 24) % 16 < 3 + (j - 24) / 9 ? null : mix([255, 250, 214], SKY[6], clamp((j + 50) / 210))), { glow: 0.5 });
 }
-function engine(c, cx, cy, r, look = DUSK) { 
+export function engine(c, cx, cy, r, look = DUSK) { 
   const FAR = look.far;                                            // a ring as big as the city, snapped apart
   for (let k = 0; k < 2600; k++) {
     const a = k / 2600 * Math.PI * 2, gap = (a > 0.35 && a < 0.62) || (a > 2.5 && a < 2.66) || (a > 4.0 && a < 4.13);
-    if (gap) continue;
-    const slip = a > 0.62 && a < 2.5 ? 13 : a > 4.13 ? -7 : 0, seg = k % 100, ox = slip, oy = slip * 0.8;
+    if (gap && !look.whole) continue;
+    const slip = look.whole ? 0 : a > 0.62 && a < 2.5 ? 13 : a > 4.13 ? -7 : 0, seg = k % 100, ox = slip, oy = slip * 0.8;
     for (let w = -17; w <= 17; w++) {
       const x = cx + ox + Math.cos(a) * (r + w), y = cy + oy + Math.sin(a) * (r + w), e = Math.abs(w);
       const t = seg < 3 ? 0 : e > 14 ? 4 : e > 12 ? 1 : 2 + (w / 17) * -1.2 * Math.sin(a) + (noise(k >> 3, w >> 2) > 0.8 ? -1 : 0);
@@ -50,7 +55,7 @@ function engine(c, cx, cy, r, look = DUSK) {
     }
   }
   for (let k = 0; k < 900; k++) { const a = k / 900 * Math.PI * 2; if (noise(Math.floor(a * 9), 7) > 0.35) for (let w = 0; w < 5; w++) c.dot(cx + Math.cos(a) * (r * 0.68 + w), cy + Math.sin(a) * (r * 0.68 + w), FAR[w < 2 ? 4 : 2]); }
-  for (let y = -330; y <= 480; y++) { const w = 3 + Math.max(0, 1 - Math.abs(y) / 200) * 13 + noise(y >> 3, 3) * 2; for (let x = -w * 3; x <= w * 3; x++) { const d = Math.abs(x) / w; if (d < 1) c.dot(cx + x, cy + y, d < 0.5 ? look.core : look.beam, undefined, 1); else if (dither(x, y) + 0.5 > d / 3) c.dot(cx + x, cy + y, look.halo, undefined, 0.4, 0.35); } }
+  if (!look.dead) for (let y = -330; y <= 480; y++) { const w = 3 + Math.max(0, 1 - Math.abs(y) / 200) * 13 + noise(y >> 3, 3) * 2; for (let x = -w * 3; x <= w * 3; x++) { const d = Math.abs(x) / w; if (d < 1) c.dot(cx + x, cy + y, d < 0.5 ? look.core : look.beam, undefined, 1); else if (dither(x, y) + 0.5 > d / 3) c.dot(cx + x, cy + y, look.halo, undefined, 0.4, 0.35); } }
   const q = random(5); for (let k = 0; k < 40; k++) { const a = q(6.28), d = r + 24 + q(90), s = 2 + q(9); c.poly([[cx + Math.cos(a) * d, cy + Math.sin(a) * d - s], [cx + Math.cos(a) * d + s, cy + Math.sin(a) * d], [cx + Math.cos(a) * d - s * 0.5, cy + Math.sin(a) * d + s]], FAR[2 + k % 3]); }
 }
 export function skyline(look = DUSK) {

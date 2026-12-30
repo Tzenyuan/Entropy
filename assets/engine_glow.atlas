@@ -1,0 +1,2 @@
+images { image: "/assets/art/engine_beam.png" }
+extrude_borders: 2

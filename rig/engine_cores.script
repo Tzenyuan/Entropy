@@ -1,0 +1,203 @@
+-- The three cores, each on its own path from one supply, and the supply that
+-- must be told the total. Then the Engine starts.
+local circuit = require("physics.circuit")
+local puzzle = require("data.open_the_engine")
+local board = require("rig.board")
+local coil = require("rig.coil")
+local control = require("rig.control")
+local flow = require("rig.flow")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD = "main:/screens#hud"
+local AT, FLOOR, COIL_Y, CORE_Y = { 860, 1030, 1200 }, 256, 322, 452
+local HIGH, LOW = 505, 278                       -- the rails that every path starts from and comes home to
+local SUPPLY, SWITCH_X = 728, 688
+local RING = { 1030, 500 }
+local COLOURS = { { 0.72, 0.36, 1.25 }, { 1.3, 0.92, 0.35 }, { 0.35, 0.7, 1.4 } }      -- gravity, energy, current
+local KEYS = { { "<", ">", "Coil" }, { "Space", "Pull the switch" }, { "E", "Step away" } }
+local READY = { { "↑", "↓", "Amps ready" }, { "Space", "Pull the lever" }, { "E", "Step away" } }
+local RUN, TRIP = 2.4, 1.9
+
+local function flag(i) return "engine_core" .. i end
+local function lit(i) return state.seen[flag(i)] or state.seen.truth or false end
+local function all_lit() return lit(1) and lit(2) and lit(3) end
+local function free() return not state.at_wheel and not state.busy end
+
+local function set_coil(c, ohms)
+	c.ohms = ohms
+	local x, y = coil.finish(c.wire, ohms)
+	flow.move(c.turns, { { c.x - 45, y }, { x, y }, { x, y + 22 }, { c.x + 47, y + 22 } })
+end
+
+local function ready(self, amps)
+	self.ready = amps
+	label.set_text("/ready_words#label", amps .. " A")
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.time, self.clock, self.spin, self.angle, self.heart, self.power = 0, 0, 0, 0, 0, 1
+	self.cores, self.things, self.rails = {}, {}, {}
+	local steel = { drawn = true, z = -0.2, thick = 0.7 }
+	for i, x in ipairs(AT) do
+		local c = { x = x, amps = 0, shine = 0, glow = lights.add({ x = x, y = CORE_Y, height = 40, radius = 210, r = COLOURS[i][1], g = COLOURS[i][2], b = COLOURS[i][3], strength = 0 }) }
+		self.cores[i] = c
+		c.wire = coil.new("coil" .. i, x, COIL_Y)
+		c.wires = {
+			flow.new({ { x, HIGH }, { x, CORE_Y + 36 } }, steel),
+			flow.new({ { x, CORE_Y - 38 }, { x, 392 }, { x - 45, 392 }, { x - 45, COIL_Y } }, { drawn = true, z = -0.53, thick = 0.7 }),
+			flow.new({ { x - 45, COIL_Y }, { x, COIL_Y } }, { z = -0.16 }),
+			flow.new({ { x + 47, COIL_Y + 22 }, { x + 58, COIL_Y + 22 }, { x + 58, LOW } }, steel),
+		}
+		c.turns = c.wires[3]
+		set_coil(c, lit(i) and puzzle.cores[i].answer or puzzle.coil.start)
+		self.things[i] = use.add({ x = x, y = FLOOR, reach = 48, rank = 2, what = "core" .. i, words = function()
+			if not state.seen.engine_bar or lit(i) or not free() then return end
+			return (i == 1 or lit(i - 1)) and "Wire the " .. puzzle.cores[i].name .. " core" or "First wake the core before this one"
+		end })
+		-- The rails between the paths carry less and less: each core takes its own share off.
+		local before = i == 1 and SUPPLY - 22 or AT[i - 1]
+		self.rails[i] = {
+			flow.new(i == 1 and { { before, FLOOR + 58 }, { before, HIGH }, { x, HIGH } } or { { before, HIGH }, { x, HIGH } }, { drawn = true, z = i == 1 and -0.5 or -0.2, thick = 0.8 }),
+			flow.new(i == 1 and { { x + 58, LOW }, { SUPPLY + 48, LOW }, { SUPPLY + 48, FLOOR + 58 }, { SUPPLY + 22, FLOOR + 58 } } or { { x + 58, LOW }, { AT[i - 1] + 58, LOW } }, { drawn = true, z = -0.2, thick = 0.8 }),
+		}
+	end
+	self.mains = flow.new(flow.hang(616, 455, SUPPLY - 40, FLOOR + 40, 26, 12), { drawn = true, z = -0.3 })
+	self.things[4] = use.add({ x = SWITCH_X, y = FLOOR, reach = 30, rank = 2, what = "supply", words = function()
+		if state.seen.engine_bar and all_lit() and not state.seen.truth and free() then return "Tell the supply the total" end
+	end })
+	ready(self, state.seen.truth and puzzle.total or 0)
+	self.beam = lights.add({ x = RING[1], y = RING[2], height = 90, radius = 420, r = 0.8, g = 0.85, b = 1.4, strength = 0 })
+	board.write("engine_cores", 3)
+end
+
+function final(self)
+	for _, thing in ipairs(self.things) do use.remove(thing) end
+	for _, c in ipairs(self.cores) do lights.remove(c.glow) end
+	lights.remove(self.beam)
+end
+
+local function pull(self, i)                     -- i: a core, or 0 for the supply
+	self.run, self.time, self.judged = i, 0, false
+	msg.post("/player", "crank")
+	msg.post(HUD, "keys", {})
+	sound.play("clamp", 0.7, 1.2)
+end
+
+local function judge(self)
+	if self.run > 0 then
+		local i = self.run
+		local c, core = self.cores[i], puzzle.cores[i]
+		local amps = circuit.current(puzzle.volts, c.ohms)
+		board.add("engine_cores", i .. "_" .. c.ohms, { puzzle.volts .. " V", c.ohms .. " Ω", flow.words(amps) .. " A" }, puzzle.xp.new_test)
+		if math.abs(amps - core.goal) > 1e-9 then
+			sound.play("shutdown", 0.25, 1.6)
+			return msg.post(HUD, "bark", { lines = room.fill(puzzle.say.wrong, { current = flow.words(amps), goal = core.goal }) })
+		end
+		self.run, state.busy = nil, true
+		self.waking = i
+		sound.play("swell", 0.7, 0.9 + i * 0.08) sound.play("chime", 0.5, 0.7 + i * 0.12)
+		state.shake = 2
+		msg.post("/effects", "burst", { kind = "sparks", x = c.x, y = CORE_Y, count = 22, wide = 30 })
+		timer.delay(1.6, false, function() control.leave(self) msg.post("/story", "woke", { number = i }) end)
+		return
+	end
+	local all = circuit.paths(puzzle.volts, { { self.cores[1].ohms }, { self.cores[2].ohms }, { self.cores[3].ohms } })
+	if math.abs(all.total - self.ready) > 1e-9 then
+		self.off = TRIP
+		sound.play("snap", 0.7) sound.play("shutdown", 0.35, 1.3)
+		state.shake = 1.5
+		msg.post("/effects", "burst", { kind = "sparks", x = SUPPLY, y = FLOOR + 58, count = 16, wide = 40 })
+		return msg.post(HUD, "bark", { lines = room.fill(puzzle.say.total, { set = self.ready, current = flow.words(all.total) }) })
+	end
+	self.run, state.busy, self.started = nil, true, true
+	control.leave(self)
+	msg.post("/story", "started")
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.run ~= nil) end
+
+function on_message(self, message_id, message)
+	if message_id == hash("dark") then self.dark = true                          -- NOVA turns everything off
+	elseif message_id == hash("light") then self.dark, self.started = false, false
+	elseif message_id == hash("use") then
+		local i = tonumber(message.what:match("^core(%d)"))
+		if i then
+			if i > 1 and not lit(i - 1) then return sound.play("clunk", 0.3, 1.4) end
+			local c = self.cores[i]
+			control.take(self, { x = c.x, look = { x = c.x, y = 384 }, keys = KEYS, go = function() pull(self, i) end, change = function(axis, way)
+				local to = math.max(puzzle.coil.min, math.min(puzzle.coil.max, c.ohms + way))
+				if axis ~= "x" or to == c.ohms then return end
+				set_coil(c, to)
+				sound.play("click", 0.5, 1.3 - to * 0.05)
+				return true
+			end })
+		else
+			control.take(self, { x = SWITCH_X, facing = -1, look = { x = 860, y = 384 }, keys = READY, go = function() pull(self, 0) end, change = function(axis, way)
+				local to = math.max(puzzle.supply.min, math.min(puzzle.supply.max, self.ready + way))
+				if axis ~= "y" or to == self.ready then return end
+				ready(self, to)
+				sound.play("click", 0.5, 0.8 + to * 0.05)
+				return true
+			end })
+		end
+	end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.clock, self.time = self.clock + dt, self.time + dt
+	control.update(self, dt, self.run ~= nil)
+	if self.off then self.off = self.off > dt and self.off - dt or nil end
+	if self.run then
+		if self.time > 0.8 and not self.judged then self.judged = true judge(self) end
+		if self.run and self.time > RUN then self.run = nil if self.hold then control.frame(self.hold) end end
+	end
+	self.power = math.max(0, math.min(1, self.power + (self.dark and -dt / 1.2 or dt / 2)))
+
+	local total, awake = 0, 0
+	for i, c in ipairs(self.cores) do
+		if self.waking == i and lit(i) then self.waking = nil end
+		local on = lit(i) or self.waking == i
+		local testing = self.run == i and self.time > 0.2 and self.time < RUN - 0.3
+		c.amps = (on or testing) and not self.off and not self.dark and circuit.current(puzzle.volts, c.ohms) or 0
+		total, awake = total + c.amps, awake + (on and 1 or 0)
+		local goal = c.amps == 0 and 0 or on and 1 or math.min(1.3, c.amps / puzzle.cores[i].goal) * (0.5 + 0.35 * math.random())      -- a core with the wrong current only flickers
+		c.shine = c.shine + (goal - c.shine) * math.min(1, dt * 7)
+		local k, tint = c.shine * (0.94 + 0.06 * math.sin(self.clock * 5 + i)), COLOURS[i]
+		go.set("/core_on" .. i .. "#sprite", "tint", vmath.vector4(tint[1] * k, tint[2] * k, tint[3] * k, math.min(1, k)))
+		go.set("/core_glow" .. i .. "#sprite", "tint", vmath.vector4(tint[1] * k * 0.6, tint[2] * k * 0.6, tint[3] * k * 0.6, 1))
+		c.glow.strength = k
+		for _, part in ipairs(c.wires) do flow.run(part, c.amps, dt) end
+		coil.update(c.wire, c.ohms, math.min(1, c.amps / 6), dt)
+		local lever = on and 1 or self.run == i and math.min(1, self.time / 0.18) - math.max(0, math.min(1, (self.time - RUN + 0.3) / 0.2)) or 0
+		go.set_rotation(vmath.quat_rotation_z(math.rad(50 - lever * 50)), "/knife" .. i)
+	end
+	local left = total
+	for i, pair in ipairs(self.rails) do
+		flow.run(pair[1], left, dt) flow.run(pair[2], left, dt)
+		left = left - self.cores[i].amps
+	end
+	local mains = state.seen.engine_bar and not self.dark
+	flow.run(self.mains, mains and math.max(1.5, total) or 0, dt)
+	label.set_text("/supply_words#label", mains and (self.off and "OFF" or puzzle.volts .. " V") or "")
+	local lever = (self.started or state.seen.truth) and 1 or self.run == 0 and math.min(1, self.time / 0.18) - math.max(0, math.min(1, (self.time - RUN + 0.3) / 0.2)) or 0
+	go.set_rotation(vmath.quat_rotation_z(math.rad(50 - lever * 50)), "/knife0")
+
+	-- The ring turns faster with each core, and the light in the middle grows.
+	local want = self.dark and 0 or self.started and 64 or awake * 3 + 1.2
+	self.spin = self.spin + (want - self.spin) * math.min(1, dt * (self.dark and 1.5 or 0.7))
+	self.angle = self.angle + self.spin * dt
+	go.set_rotation(vmath.quat_rotation_z(math.rad(-self.angle)), "/ring")
+	local heart = self.dark and 0 or self.started and 1 or state.seen.truth and 0.5 or awake * 0.09
+	self.heart = self.heart + (heart - self.heart) * math.min(1, dt * (self.dark and 4 or 0.9))
+	local k = self.heart * (0.93 + 0.07 * math.sin(self.clock * 9))
+	go.set("/engine_beam#sprite", "tint", vmath.vector4(k, k, k, 1))
+	go.set_scale(vmath.vector3(0.3 + self.heart * 1.2, 3.4, 1), "/engine_beam")
+	self.beam.strength = k * 0.9
+	if self.started then state.shake = math.max(state.shake, 0.8) sound.level("hum", 0.3, 0.6 + self.spin / 60) end
+end

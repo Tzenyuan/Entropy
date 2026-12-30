@@ -1,0 +1,5 @@
+images { image: "/assets/art/engine_low1.png" }
+images { image: "/assets/art/engine_low2.png" }
+images { image: "/assets/art/engine_low3.png" }
+images { image: "/assets/art/engine_low4.png" }
+extrude_borders: 2

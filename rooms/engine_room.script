@@ -1,0 +1,109 @@
+-- In front of the Genesis Engine: the last puzzle, the truth, and the choice.
+local finale = require("data.finale")
+local lights = require("game.lights")
+local puzzle = require("data.open_the_engine")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local HUD, ENDING, CAMERA, SCREEN, FACE = "main:/screens#hud", "/ending#gui", "/camera", "/late1", "/late_face#sprite"
+local UP = 256                                   -- the height of the upper floor
+local GLOOM = 0.14                               -- how much light is left when NOVA turns everything off
+local MUSIC = { "music", "signal", "pulse", "drums" }
+
+local function after(seconds, go) timer.delay(seconds, false, go) end
+
+function init(self)
+	room.enter(self, {
+		place = "The Genesis Engine", flag = "engine_room", solved = "open_the_engine", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.24, 0.22, 0.42, 1), quake = 26,
+		doors = { { x = 47, words = function() return "Go back to the Exchange" end, to = { room = "exchange", x = 1395 } } },
+	})
+	self.gloom = 0
+	go.set(FACE, "tint", vmath.vector4(1, 1, 1, 0))
+end
+
+function final(self)
+	room.final(self)
+	lights.power = 1
+end
+
+on_input = room.on_input
+
+function update(self, dt)
+	room.update(self, dt)
+	self.gloom = math.max(0, math.min(1, self.gloom + (self.dim and dt or -dt) / 1.1))
+	if self.gloom > 0 then lights.power = 1 - (1 - GLOOM) * self.gloom end
+	if not state.seen.engine_lift and not self.talking and not state.busy and not state.riding and go.get_position("/player").y > UP - 4 then
+		room.say(self, "engine_lift", puzzle.say.lifted)
+	end
+end
+
+-- ------------------------------------------------------------------- the end
+
+local function lights_out(self)                  -- NOVA stops the countdown
+	self.dim = true
+	msg.post("/cores", "dark")
+	sound.play("shutdown", 0.9)
+	for _, name in ipairs(MUSIC) do sound.level(name, 0) end
+	sound.level("hum", 0)
+	after(2.2, function()
+		room.say(self, nil, finale.dark, function()
+			state.busy = true
+			msg.post(CAMERA, "look", { x = 1400, y = 372, zoom = 1.5, speed = 1.3 })
+			after(1.2, function() msg.post(SCREEN, "look_out") end)
+			after(4.6, function()                -- the one on the screen has stopped copying. Now they come closer
+				sound.play("static", 0.6)
+				go.animate(FACE, "tint.w", go.PLAYBACK_ONCE_FORWARD, 1, go.EASING_INOUTQUAD, 1.2)
+			end)
+			after(6.4, function()
+				room.say(self, nil, finale.voice, function()
+					state.busy = true
+					local lines = {}
+					for i, line in ipairs(finale.truth) do lines[i] = line.text end
+					msg.post(ENDING, "video", { lines = lines, done = msg.url() })
+				end)
+			end)
+		end)
+	end)
+end
+
+local function truth_told(self)
+	state.busy, self.dim = true, false
+	go.set(FACE, "tint", vmath.vector4(1, 1, 1, 0))
+	msg.post(SCREEN, "copy")
+	msg.post("/cores", "light")
+	sound.play("clunk", 0.6)
+	sound.level("music", 0.4) sound.level("harp", 0.24) sound.level("signal", 0.2)
+	after(1.8, function()
+		room.say(self, nil, finale.after, function()
+			state.busy = true
+			after(0.8, function()
+				room.say(self, "truth", finale.question, function()
+					state.solved.open_the_engine, state.xp = true, state.xp + puzzle.xp.solved
+					state.scene, state.busy = nil, false
+					msg.post(CAMERA, "look_away")
+					msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+				end)
+			end)
+		end)
+	end)
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("locked") then room.say(self, "engine_bar", puzzle.say.locked)
+	elseif message_id == hash("woke") then room.say(self, "engine_core" .. message.number, puzzle.say.core[message.number])
+	elseif message_id == hash("near") then room.say(self, "at_" .. message.which, finale["at_" .. message.which])
+	elseif message_id == hash("started") then
+		state.scene, state.busy = true, true
+		sound.play("rumble", 0.7) sound.play("swell", 0.9)
+		sound.level("drums", 0.42)
+		msg.post(CAMERA, "look", { x = 1030, y = 440, speed = 1.4 })
+		after(3, function()
+			room.say(self, nil, finale.count, function()
+				state.busy = true
+				sound.level("drums", 0)
+				lights_out(self)
+			end)
+		end)
+	elseif message_id == hash("video_over") then truth_told(self)
+	else room.on_message(self, message_id, message) end
+end

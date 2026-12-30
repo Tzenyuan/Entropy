@@ -273,7 +273,29 @@ return {
 			nova("It was cheaper to draw."),
 		} },
 	},
+	engine = {
+		{ x = 476, y = 256, words = "Look at the Engine", lines = {
+			you("It's beautiful."),
+			nova("You said that the first time, too."),
+		} },
+		{ x = 102, y = 64, words = "Read the name plate", lines = {
+			you("The name on this plate has been scratched out."),
+			nova("Not by me."),
+		}, later = { seen = "truth", lines = {
+			you("It was my name."),
+			nova("You did it yourself, with a spoon. It took all night."),
+		} } },
+		{ x = 446, y = 256, words = "Look at the chair", lines = {
+			you("One chair, facing the Engine."),
+			nova("Somebody sat there for a long time, trying to decide."),
+		} },
+		{ x = 154, y = 64, words = "Look at the wall", lines = {
+			you("There are marks scratched all over this wall."),
+			nova("One for each morning. I told Wren I had lost count. That was a lie, too."),
+		} },
+	},
 	robots = {
+		engine = { you("It came all this way."), nova("It says the floor was worth it.") },
 		exchange = { you("It's sweeping the harbour."), nova("The very small harbour. It is pleased with its progress.") },
 		storm = { you("It's sweeping the rain back down."), nova("I admire its principles.") },
 		door = { you("It's waiting for the door to open."), nova("It has wanted to clean the other side for years.") },

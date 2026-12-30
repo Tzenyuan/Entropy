@@ -5,11 +5,12 @@ import { STONE, IRON, GOLD } from "./aether.mjs";
 import { lamp } from "./street.mjs";
 import { draw as hero, HERO_H } from "./hero.mjs";
 import { R, INK, floor } from "./parts.mjs";
+import { you } from "./screens.mjs";
 import { Canvas, hex, mix, tone, noise, smooth, clamp, dither, random } from "./canvas.mjs";
 const N = ["03060d", "07111c", "0c2030", "143650", "1f5a78", "3a8fae", "79cfe4", "d8fbff"].map(hex);
 const at = (v) => { const k = clamp(v, 0, 6.999), i = Math.floor(k); return mix(N[i], N[i + 1], Math.round((k - i) * 3) / 3); };
 
-export function figure() {
+export function figure(lit = false) {
   const c = new Canvas(1280, 720), cx = 640, cy = 250, q = random(9);
   c.rect(0, 0, 1280, 720, (x, y) => { const d = Math.hypot(x - cx, (y - cy) * 1.1); return at(3.1 - d / 210 + (smooth(x, y, 90, 3) - 0.5) * 0.7 + dither(x, y) * 0.6); });
   for (const [r, w, k] of [[330, 26, 2.6], [250, 9, 3.6], [420, 12, 1.5]]) for (let i = 0; i < 5200; i++) { const a = i / 5200 * 6.283; if (noise(Math.floor(a * 13), r) < 0.13) continue; for (let j = -w; j <= w; j++) c.dot(cx + Math.cos(a) * (r + j), cy + Math.sin(a) * (r + j), at(k + (j < -w + 4 ? 1.8 : 0) - Math.abs(j) / w * 0.8 - (i % 200 < 6 ? 1.5 : 0))); }
@@ -33,6 +34,9 @@ export function figure() {
   c.poly([[578, 380], [570, 330], [590, 292], [628, 270], [668, 272], [700, 298], [710, 340], [702, 384], [690, 344], [668, 322], [640, 330], [608, 320], [590, 344]], N[0]);
   for (const [x0, y0, x1, y1, w] of [[590, 316, 548, 296, 15], [600, 296, 566, 254, 16], [626, 282, 606, 236, 15], [652, 280, 650, 230, 14], [680, 290, 700, 244, 14], [700, 310, 732, 280, 13], [582, 344, 546, 344, 12], [706, 338, 734, 330, 11]]) { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l * w, ny = dx / l * w; c.poly([[x0 + nx, y0 + ny], [x0 - nx, y0 - ny], [x1, y1]], N[0]); c.line(x0 + (y1 < y0 ? nx : -nx) * 0.9, y0 + (y1 < y0 ? ny : -ny) * 0.9, x1, y1, N[5], 2); }
   c.rect(612, 372, 15, 3, N[3]); c.rect(655, 372, 15, 3, N[3]); c.rect(621, 372, 4, 3, N[6]); c.rect(657, 372, 4, 3, N[6]);
+  if (lit) {                                                                   // the same person, once the light reaches them
+    const p = you(), k = 4; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const v = p.at(x, y); if (v) c.rect(640 - 76 * k + x * k, 720 - p.h * k + y * k, k, k, mix(v, [40, 120, 160], 0.3).map((n) => n * 0.8)); }
+  }
   for (let y = 0; y < 720; y += 4) c.shade(0, y, 1280, 1, () => 0.55);           // an old screen's lines
   c.shade(0, 0, 1280, 720, (x, y) => 1.08 - Math.hypot((x - 640) / 900, (y - 360) / 560) ** 2 * 0.9);
   return c;

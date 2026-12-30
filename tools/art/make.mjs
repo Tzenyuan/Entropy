@@ -33,6 +33,9 @@ import * as tower from "./tower.mjs";
 import * as door from "./door.mjs";
 import * as bridge from "./bridge.mjs";
 import * as exchange from "./exchange.mjs";
+import * as engine from "./engine.mjs";
+import * as folk from "./folk.mjs";
+import * as morning from "./morning.mjs";
 import * as notebook from "./notebook.mjs";
 import { drawing, easel } from "./lucia.mjs";
 import { font } from "./font.mjs";
@@ -59,7 +62,7 @@ const JOBS = {
   prologue: () => { const story = prologue.all(); for (const name in story) save("story_" + name, story[name]); },
   hall: () => each(hall.all()),
   core: () => each(core.all()),
-  ending: () => { save("video_figure", ending.figure()); save("video_static", ending.snow()); save("card_far", ending.cardFar()); save("card_near", ending.cardNear()); save("city_far", ending.cityFar()); save("city_near", ending.cityNear()); },
+  ending: () => { save("video_figure", ending.figure()); save("video_face", ending.figure(true)); save("video_static", ending.snow()); save("card_far", ending.cardFar()); save("card_near", ending.cardNear()); save("city_far", ending.cityFar()); save("city_near", ending.cityNear()); },
   city: () => {
     save("sky_near", city.sky(900, 420, 330)); save("sky", city.sky()); save("skyline", city.skyline());
     [[150, 240, 3], [110, 170, 4], [190, 300, 9], [84, 130, 12]].forEach(([w, h, seed], i) => save("tower" + (i + 1), city.building(w, h, seed)));
@@ -89,6 +92,12 @@ const JOBS = {
   door: () => each(door.all()),
   bridge: () => each(bridge.all()),
   exchange: () => each(exchange.all()),
+  engine: () => each(engine.all()),
+  morning: () => each(morning.all()),
+  folk: () => {
+    for (const [who, pose, count] of [["tomas", "chair", 8], ["lucia", "walk", 8], ["lucia", "stand", 8], ["lucia", "chair", 8], ["wren", "haul", 8], ["wren", "carry", 8], ["baker", "walk", 8], ["clerk", "walk", 8], ["kid1", "floor", 8], ["kid2", "floor", 8], ["kid3", "floor", 8]]) for (let i = 0; i < count; i++) save(`${who}_${pose}${two(i + 1)}`, folk.folk(who, pose, i, count));
+    save("ui_tomas_awake", folk.tomasFace()); save("ui_lucia", folk.luciaFace());
+  },
   notebook: () => each(notebook.all()),
 };
 

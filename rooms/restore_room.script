@@ -1,0 +1,97 @@
+-- Ending A. The city rises, and Lantern Street wakes up. The last thing the
+-- player does is keep the channel to the ground open.
+local finale = require("data.finale")
+local lights = require("game.lights")
+local morning = require("rooms.morning")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local WORDS = finale.restore
+local MEET_X, RADIO_X = 560, 1146
+
+local function after(seconds, go) timer.delay(seconds, false, go) end
+
+function init(self)
+	morning.enter(self, { { id = "/baker", left = 390, right = 545, speed = 26 }, { id = "/clerk", left = 850, right = 1040, speed = 30, way = -1 } })
+	morning.brighten(0)
+	self.dawn, self.wind, self.lamps = 0, -150, {}
+	for i, x in ipairs({ 206, 452, 720, 1030, 1206 }) do self.lamps[i] = lights.add({ x = x, y = 218, height = 46, radius = 190, r = 1.25, g = 0.72, b = 0.32, strength = 0 }) end
+	self.glow = lights.add({ x = RADIO_X, y = 110, height = 24, radius = 90, r = 1.2, g = 0.8, b = 0.35, strength = 0 })
+	self.radio = use.add({ x = RADIO_X - 38, y = 64, reach = 30, rank = 2, what = "radio", words = function()
+		if state.busy then return end
+		return self.asked and "Keep the channel open" or self.met and not self.called and "Call Wren" or nil
+	end })
+	-- The city rises. Lights return, street by street.
+	sound.play("rumble", 0.6)
+	state.shake = 4
+	for i, lamp in ipairs(self.lamps) do
+		after(0.9 + i * 0.55, function()
+			sprite.play_flipbook("/lamp" .. i .. "#sprite", "lamp_on")
+			sound.play("clink", 0.3, 0.7 + i * 0.08)
+			lamp.strength = 0.8
+		end)
+	end
+	after(3.4, function() self.rising = true sound.play("chime", 0.5) end)
+	after(5.6, function() state.busy = false end)
+end
+
+function final(self)
+	use.remove(self.radio)
+	lights.remove(self.glow)
+	for _, lamp in ipairs(self.lamps) do lights.remove(lamp) end
+end
+
+function update(self, dt)
+	morning.update(self, dt)
+	if self.rising and self.dawn < 1 then
+		self.dawn = math.min(1, self.dawn + dt / 2.6)
+		morning.brighten(self.dawn)
+	end
+	self.wind = self.wind + (0 - self.wind) * math.min(1, dt * 0.5)
+	if not self.meeting and not state.busy and go.get_position("/player").x > MEET_X then
+		self.meeting, state.busy = true, true
+		msg.post("/camera", "look", { x = 790, y = 200, speed = 2.5 })
+		sound.play("step", 0.4, 1.4)
+		morning.go_to("/lucia", { x = 772 }, 1.9, "lucia_walk", "lucia_stand", function()
+			sprite.set_hflip("/lucia#sprite", true)
+			room.say(self, nil, WORDS.family, function()
+				state.busy, self.met = false, true
+				msg.post("/camera", "look_away")
+				go.set_position(vmath.vector3(764, 74, -0.11), "/lucia")
+				sprite.set_hflip("/lucia#sprite", false)
+				sprite.play_flipbook("/lucia#sprite", "lucia_chair")
+			end)
+		end)
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("use") and message.what == "radio" then
+		if not self.called then
+			self.called = true
+			sound.play("click", 0.6) sound.play("static", 0.5)
+			state.busy = true
+			after(1, function()
+				room.say(self, nil, WORDS.call, function()
+					state.busy = true
+					sound.play("static", 0.35, 0.9)
+					after(3, function() room.say(self, nil, WORDS.channel, function() state.busy, self.asked = false, true end) end)
+				end)
+			end)
+		elseif self.asked then
+			self.asked, state.busy = nil, true
+			sound.play("clamp", 0.7, 1.2)
+			sprite.play_flipbook("/radio#sprite", "radio_on")
+			self.glow.strength = 1
+			after(0.7, function()
+				room.say(self, nil, WORDS.always, function()
+					state.busy = true
+					msg.post("/camera", "look", { x = 1040, y = 270, speed = 0.7 })
+					after(3.2, function() morning.last(self, "restore") end)
+				end)
+			end)
+		end
+	else room.on_message(self, message_id, message) end
+end

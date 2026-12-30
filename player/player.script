@@ -15,7 +15,8 @@ local GROUND = { hash("ground") }
 
 function init(self)
 	msg.post(".", "acquire_input_focus")
-	go.set_position(vmath.vector3(state.place.x, state.place.y + 2, 0))
+	local place = state.ending or state.place
+	go.set_position(vmath.vector3(place.x, place.y + 2, 0))
 	self.body, self.fell = movement.new(), 0
 	self.keys = {}
 	self.pressed = false
@@ -125,7 +126,7 @@ local function float(self, position, direction, dt)
 		position.x, body.vx = state.flight.x, 0
 	else
 		position.x, body.vx = floating.step(zone, position.x, body.vx, direction, dt)
-		if not state.busy and not state.riding then state.place.x, state.place.y = position.x, 64 end
+		if not state.busy and not state.riding and not state.ending then state.place.x, state.place.y = position.x, 64 end
 	end
 	local height = zone.y + math.sin(self.time * 1.7) * 2.5
 	position.y = position.y + (height - position.y) * math.min(1, dt * 4)
@@ -181,7 +182,7 @@ function update(self, dt)
 	-- Remember the last solid place we stood, in case we fall.
 	if body.on_ground and not seat and not self.platform and floor_both_sides(position) then
 		self.safe_spot = position
-		if not state.busy and not state.riding then state.place.x, state.place.y = position.x, position.y end
+		if not state.busy and not state.riding and not state.ending then state.place.x, state.place.y = position.x, position.y end
 	end
 	if position.y < OUT_OF_WORLD then return_to_safety(self) end
 

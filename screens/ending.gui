@@ -2,6 +2,10 @@ script: "/screens/ending.gui_script"
 fonts { name: "pixel" font: "/screens/pixel.font" }
 fonts { name: "title" font: "/screens/title.font" }
 fonts { name: "chalk" font: "/screens/chalk.font" }
+textures {
+  name: "last"
+  texture: "/assets/last.atlas"
+}
 textures { name: "ui" texture: "/assets/ui.atlas" }
 textures { name: "ending" texture: "/assets/ending.atlas" }
 textures { name: "city_card" texture: "/assets/city_card.atlas" }

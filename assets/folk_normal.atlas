@@ -1,0 +1,151 @@
+images { image: "/assets/normal/bench.png" }
+images { image: "/assets/normal/stone_big.png" }
+images { image: "/assets/normal/stone_small.png" }
+images { image: "/assets/normal/radio_off.png" }
+images { image: "/assets/normal/radio_on.png" }
+images { image: "/assets/normal/nova_post_on.png" }
+images { image: "/assets/normal/nova_post_off.png" }
+animations {
+  id: "tomas_chair"
+  images { image: "/assets/normal/tomas_chair01.png" }
+  images { image: "/assets/normal/tomas_chair02.png" }
+  images { image: "/assets/normal/tomas_chair03.png" }
+  images { image: "/assets/normal/tomas_chair04.png" }
+  images { image: "/assets/normal/tomas_chair05.png" }
+  images { image: "/assets/normal/tomas_chair06.png" }
+  images { image: "/assets/normal/tomas_chair07.png" }
+  images { image: "/assets/normal/tomas_chair08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 5
+}
+animations {
+  id: "lucia_walk"
+  images { image: "/assets/normal/lucia_walk01.png" }
+  images { image: "/assets/normal/lucia_walk02.png" }
+  images { image: "/assets/normal/lucia_walk03.png" }
+  images { image: "/assets/normal/lucia_walk04.png" }
+  images { image: "/assets/normal/lucia_walk05.png" }
+  images { image: "/assets/normal/lucia_walk06.png" }
+  images { image: "/assets/normal/lucia_walk07.png" }
+  images { image: "/assets/normal/lucia_walk08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 12
+}
+animations {
+  id: "lucia_stand"
+  images { image: "/assets/normal/lucia_stand01.png" }
+  images { image: "/assets/normal/lucia_stand02.png" }
+  images { image: "/assets/normal/lucia_stand03.png" }
+  images { image: "/assets/normal/lucia_stand04.png" }
+  images { image: "/assets/normal/lucia_stand05.png" }
+  images { image: "/assets/normal/lucia_stand06.png" }
+  images { image: "/assets/normal/lucia_stand07.png" }
+  images { image: "/assets/normal/lucia_stand08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 5
+}
+animations {
+  id: "lucia_chair"
+  images { image: "/assets/normal/lucia_chair01.png" }
+  images { image: "/assets/normal/lucia_chair02.png" }
+  images { image: "/assets/normal/lucia_chair03.png" }
+  images { image: "/assets/normal/lucia_chair04.png" }
+  images { image: "/assets/normal/lucia_chair05.png" }
+  images { image: "/assets/normal/lucia_chair06.png" }
+  images { image: "/assets/normal/lucia_chair07.png" }
+  images { image: "/assets/normal/lucia_chair08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 5
+}
+animations {
+  id: "wren_haul"
+  images { image: "/assets/normal/wren_haul01.png" }
+  images { image: "/assets/normal/wren_haul02.png" }
+  images { image: "/assets/normal/wren_haul03.png" }
+  images { image: "/assets/normal/wren_haul04.png" }
+  images { image: "/assets/normal/wren_haul05.png" }
+  images { image: "/assets/normal/wren_haul06.png" }
+  images { image: "/assets/normal/wren_haul07.png" }
+  images { image: "/assets/normal/wren_haul08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+animations {
+  id: "wren_carry"
+  images { image: "/assets/normal/wren_carry01.png" }
+  images { image: "/assets/normal/wren_carry02.png" }
+  images { image: "/assets/normal/wren_carry03.png" }
+  images { image: "/assets/normal/wren_carry04.png" }
+  images { image: "/assets/normal/wren_carry05.png" }
+  images { image: "/assets/normal/wren_carry06.png" }
+  images { image: "/assets/normal/wren_carry07.png" }
+  images { image: "/assets/normal/wren_carry08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 5
+}
+animations {
+  id: "baker_walk"
+  images { image: "/assets/normal/baker_walk01.png" }
+  images { image: "/assets/normal/baker_walk02.png" }
+  images { image: "/assets/normal/baker_walk03.png" }
+  images { image: "/assets/normal/baker_walk04.png" }
+  images { image: "/assets/normal/baker_walk05.png" }
+  images { image: "/assets/normal/baker_walk06.png" }
+  images { image: "/assets/normal/baker_walk07.png" }
+  images { image: "/assets/normal/baker_walk08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 8
+}
+animations {
+  id: "clerk_walk"
+  images { image: "/assets/normal/clerk_walk01.png" }
+  images { image: "/assets/normal/clerk_walk02.png" }
+  images { image: "/assets/normal/clerk_walk03.png" }
+  images { image: "/assets/normal/clerk_walk04.png" }
+  images { image: "/assets/normal/clerk_walk05.png" }
+  images { image: "/assets/normal/clerk_walk06.png" }
+  images { image: "/assets/normal/clerk_walk07.png" }
+  images { image: "/assets/normal/clerk_walk08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 9
+}
+animations {
+  id: "kid1_floor"
+  images { image: "/assets/normal/kid1_floor01.png" }
+  images { image: "/assets/normal/kid1_floor02.png" }
+  images { image: "/assets/normal/kid1_floor03.png" }
+  images { image: "/assets/normal/kid1_floor04.png" }
+  images { image: "/assets/normal/kid1_floor05.png" }
+  images { image: "/assets/normal/kid1_floor06.png" }
+  images { image: "/assets/normal/kid1_floor07.png" }
+  images { image: "/assets/normal/kid1_floor08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 5
+}
+animations {
+  id: "kid2_floor"
+  images { image: "/assets/normal/kid2_floor01.png" }
+  images { image: "/assets/normal/kid2_floor02.png" }
+  images { image: "/assets/normal/kid2_floor03.png" }
+  images { image: "/assets/normal/kid2_floor04.png" }
+  images { image: "/assets/normal/kid2_floor05.png" }
+  images { image: "/assets/normal/kid2_floor06.png" }
+  images { image: "/assets/normal/kid2_floor07.png" }
+  images { image: "/assets/normal/kid2_floor08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 4
+}
+animations {
+  id: "kid3_floor"
+  images { image: "/assets/normal/kid3_floor01.png" }
+  images { image: "/assets/normal/kid3_floor02.png" }
+  images { image: "/assets/normal/kid3_floor03.png" }
+  images { image: "/assets/normal/kid3_floor04.png" }
+  images { image: "/assets/normal/kid3_floor05.png" }
+  images { image: "/assets/normal/kid3_floor06.png" }
+  images { image: "/assets/normal/kid3_floor07.png" }
+  images { image: "/assets/normal/kid3_floor08.png" }
+  playback: PLAYBACK_LOOP_FORWARD
+  fps: 5
+}
+extrude_borders: 2

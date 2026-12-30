@@ -1,0 +1,9 @@
+images { image: "/assets/normal/engine_ring.png" }
+images { image: "/assets/normal/station1.png" }
+images { image: "/assets/normal/station2.png" }
+images { image: "/assets/normal/station3.png" }
+images { image: "/assets/normal/core_off.png" }
+images { image: "/assets/normal/core_on.png" }
+images { image: "/assets/normal/main_bar.png" }
+images { image: "/assets/normal/last_lever.png" }
+extrude_borders: 2

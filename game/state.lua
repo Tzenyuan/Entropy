@@ -16,6 +16,7 @@ function M.new_game()
 	M.fall = nil              -- the core platform while it falls: see rig/core.script
 	M.held = nil              -- the crate in the glove's grip
 	M.place = { room = "wake", x = 150, y = 64 }   -- the last safe spot, where a saved game continues
+	M.ending = nil            -- where the player stands in an ending. The saved place stays at the two switches
 	M.shake = 0               -- how hard the camera is shaking, in pixels
 	M.solved = {}             -- puzzles finished, by name
 	M.seen = {}               -- moments that should happen only once, by name

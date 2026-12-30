@@ -8,7 +8,8 @@ local settings = require("game.settings")
 
 local LOADERS = { menu = "#menu", prologue = "#prologue", wake = "#wake_room", drop = "#drop_room", garden = "#garden_room", hall = "#hall_room", lift = "#lift_room", gap = "#gap_room", core = "#core_room",
 	street = "#street_room", hill = "#hill_room", yard = "#yard_room", post = "#post_room", centre = "#centre_room", energy = "#energy_room",
-	rim = "#rim_room", tower = "#tower_room", door = "#door_room", storm = "#storm_room", exchange = "#exchange_room" }
+	rim = "#rim_room", tower = "#tower_room", door = "#door_room", storm = "#storm_room", exchange = "#exchange_room", engine = "#engine_room",
+	restore = "#restore_room", ground = "#ground_room" }              -- the two endings
 
 -- Each room's own layers over the music. They all started together, so they
 -- stay in time however often the player goes back and forth.
@@ -23,7 +24,9 @@ local LAYERS = { drop = { harp = 0.1, drums = 0.12 }, garden = { harp = 0.34 }, 
 	tower = { signal = 0.4, pulse = 0.14 },
 	door = { signal = 0.36, pulse = 0.2 },
 	storm = { signal = 0.4, drums = 0.3, pulse = 0.12 },
-	exchange = { signal = 0.34, strings = 0.14, pulse = 0.12 } }
+	exchange = { signal = 0.34, strings = 0.14, pulse = 0.12 },
+	engine = { signal = 0.4, pulse = 0.2 },
+	restore = { harp = 0.34, strings = 0.3 }, ground = { harp = 0.34, strings = 0.3 } }
 
 -- Some browsers block storage, for example in strict private windows. Only the
 -- browser knows, so ask it. The answer arrives a moment later.
@@ -56,10 +59,10 @@ function init(self)
 end
 
 -- Fade out, then swap rooms. "place" is where the player will stand.
-local function travel(self, room, place)
+local function travel(self, room, place, ending)
 	if self.next_room then return end
 	state.busy = true
-	self.next_room, self.place = room, place
+	self.next_room, self.place, self.ending = room, place, ending
 	msg.post("/screens#hud", "fade_out")
 	timer.delay(0.4, false, function() msg.post(LOADERS[self.room], "unload") end)
 end
@@ -67,7 +70,7 @@ end
 function on_message(self, message_id, message, sender)
 	if message_id == hash("go_to") then
 		sound.play("door", 0.7)
-		travel(self, message.room, { room = message.room, x = message.x, y = message.y })
+		travel(self, message.room, { room = message.room, x = message.x, y = message.y }, message.ending)
 	elseif message_id == hash("play") then             -- from the main menu
 		if message.new then state.new_game() end
 		travel(self, message.new and "prologue" or state.place.room, state.place)
@@ -78,7 +81,9 @@ function on_message(self, message_id, message, sender)
 		travel(self, "menu", state.place)
 	elseif message_id == hash("proxy_unloaded") then
 		self.room, self.next_room = self.next_room, nil
-		state.place = self.place
+		-- An ending is never where a saved game continues: that stays at the two switches.
+		state.ending = self.ending and self.place or nil
+		if not self.ending then state.place = self.place end
 		msg.post(LOADERS[self.room], "load")
 	elseif message_id == hash("proxy_loaded") then
 		state.menu = self.room == "menu"
@@ -87,6 +92,7 @@ function on_message(self, message_id, message, sender)
 		state.at_wheel, state.held, state.riding = nil, nil, false
 		state.zone, state.flight, state.fall, state.scene = nil, nil, nil, nil
 		local layers = LAYERS[self.room] or {}
+		sound.level("music", 0.5)
 		if self.room == "core" and state.solved.stop_the_fall then layers = { harp = 0.3 } end
 		-- Once the Energy Core works, the music-box tune is back in every street.
 		if state.solved.the_energy_core and layers.strings then layers = { strings = layers.strings, ticks = layers.ticks, harp = 0.3 } end

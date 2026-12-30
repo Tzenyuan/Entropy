@@ -156,6 +156,9 @@ check("the bridge: first span down", back_at("storm", 800, { first_span = true }
 check("the bridge: second span up", back_at("storm", 1300, { first_span = true }, over) == 60)
 over.the_burning_fuse = true
 check("the Exchange: kept", back_at("exchange", 700, {}, over) == 700)
+over.one_path, over.two_paths = true, true
+check("the Engine: nobody gets up without the lift", back_at("engine", 700, {}, over) == 60)
+check("the Engine: upstairs is kept after the lift", back_at("engine", 700, { engine_lift = true }, over) == 700)
 check("the Energy Core: not before", back_at("energy", 1200, {}, fallen) == false)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()
@@ -167,4 +170,13 @@ do                                               -- the chalkboards keep their r
 	check("a damaged chalkboard still opens", save.unpack({ version = 1, tries = { hill = { "?", {} }, yard = 7 } }, kept) and #kept.tries.hill == 0)
 end
 check("the glove is remembered", (function() local s = fresh() save.unpack({ version = 1, seen = { waking = true, glove = true } }, s) return s.glove == true end)())
+do                                               -- closing the game in an ending comes back to the two switches
+	local s = fresh()
+	s.seen.engine_lift, s.solved.stop_the_fall = true, true
+	s.place = { room = "engine", x = 1301, y = 256 }
+	s.ending = { room = "ground", x = 700, y = 64 }
+	local kept = fresh()
+	save.unpack(save.pack(s), kept)
+	check("an ending is never saved as the player's place", kept.place.room ~= "ground" and kept.ending == nil)
+end
 print(passed .. " tests passed")

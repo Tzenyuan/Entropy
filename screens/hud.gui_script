@@ -14,6 +14,9 @@ local FACES = { NOVA = { "ui_nova", "blip_nova", kit.CYAN }, You = { "ui_you", "
 	Suri = { "ui_suri", "blip_echo", kit.colour("a5f3ff") },
 	Signal = { "ui_signal", "static_blip", kit.colour("d6b8ff") },
 	Message = { "ui_message", "static_blip", kit.SOFT } }
+-- In the endings everyone is awake, so they are no longer drawn as Echoes.
+local AWAKE = { Tomas = { "ui_tomas_awake", "blip_wren", kit.colour("ffc342") }, Lucia = { "ui_lucia", "blip_you", kit.colour("ffaeac") } }
+FACES["Your voice"] = { "ui_message", "old_voice", kit.CYAN }
 local LETTER = "[%z\1-\127\194-\244][\128-\191]*" -- one letter, even a special one like "²"
 
 local function fade(node, to, seconds, delay, done)
@@ -68,7 +71,7 @@ end
 -- ---------------------------------------------------------------- talking
 
 local function show_line(self, box, line)
-	local face = FACES[line.who]
+	local face = state.ending and AWAKE[line.who] or FACES[line.who]
 	box.line = { typed = 0, voice = face[2], letters = {}, wait = 0 }
 	if not box.shown then                                -- it slides in, but not between two lines
 		gui.set_position(box.root, vmath.vector3(0, gui.get_position(box.root).y + 14, 0))
