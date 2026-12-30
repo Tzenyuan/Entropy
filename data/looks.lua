@@ -251,7 +251,30 @@ return {
 			nova("The Engine is losing its grip. Down has become a suggestion."),
 		} },
 	},
+	exchange = {
+		{ x = 130, y = 64, words = "Look at the switchboard", lines = {
+			you("All these lines, and nobody talking."),
+			nova("Everyone is on hold. It is a very long hold."),
+		} },
+		{ x = 614, y = 64, words = "Look at the model street", lines = {
+			you("There's a tiny Lantern Street in here."),
+			nova("The bakery lights up. Suri insisted."),
+		} },
+		{ x = 186, y = 64, words = "Look at the headset", lines = {
+			you("This headset is still warm."),
+			nova("So is the toast in the bakery. It is still the same morning."),
+		} },
+		{ x = 1335, y = 64, words = "Look at the chess board", lines = {
+			you("Somebody left in the middle of a game."),
+			nova("Suri was winning. I had let her, and then I had not."),
+		} },
+		{ x = 647, y = 64, words = "Look at the map", lines = {
+			you("On this map, the whole city hangs from one wire."),
+			nova("It was cheaper to draw."),
+		} },
+	},
 	robots = {
+		exchange = { you("It's sweeping the harbour."), nova("The very small harbour. It is pleased with its progress.") },
 		storm = { you("It's sweeping the rain back down."), nova("I admire its principles.") },
 		door = { you("It's waiting for the door to open."), nova("It has wanted to clean the other side for years.") },
 		tower = { you("It's trying to sweep up a cable."), nova("The cable is four hundred metres long. It is an optimist.") },

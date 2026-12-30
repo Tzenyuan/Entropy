@@ -1,0 +1,44 @@
+-- The Exchange: one path, then two. Wren calls, and Suri is seen for the last time.
+local one, two = require("data.one_path"), require("data.two_paths")
+local room = require("rooms.room")
+local state = require("game.state")
+local HUD = "main:/screens#hud"
+local FIRST, SECOND = 190, 835                   -- where NOVA explains each model
+
+local function second_hints(self) if state.solved.one_path then self.o.hints, self.o.solved, state.hints = two.hints, "two_paths", 0 end end
+
+function init(self)
+	room.enter(self, {
+		place = "The Exchange", flag = "exchange_room", solved = "one_path", say = one.say, hints = one.hints, ambient = vmath.vector4(0.24, 0.22, 0.42, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to the bridge" end, to = { room = "storm", x = 1455 } },
+			{ x = 1395, words = function() return state.solved.two_paths and "Go in to the Genesis Engine" or "This door has no power" end, to = { room = "engine", x = 60 },
+				open = function() return state.solved.two_paths end },
+		},
+	})
+	second_hints(self)
+end
+
+final = room.final
+on_input = room.on_input
+
+function update(self, dt)
+	room.update(self, dt)
+	if state.busy or self.talking or state.held or not state.seen.exchange_room then return end
+	local x = go.get_position("/player").x
+	if not state.seen.one_task and x > FIRST then room.say(self, "one_task", one.say.task)
+	elseif state.solved.one_path and not state.seen.two_task and x > SECOND then
+		msg.post("/city", "second")
+		room.say(self, "two_task", two.say.task)
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("removed") then return room.on_message(self, message_id, message) end
+	local puzzle = message.puzzle == "one_path" and one or two
+	room.say(self, nil, puzzle.say.solved, function()
+		state.solved[message.puzzle], state.xp = true, state.xp + puzzle.xp.solved
+		second_hints(self)
+		msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+	end)
+end

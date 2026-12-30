@@ -1,4 +1,6 @@
 images { image: "/assets/art/lamp3.png" }
+images { image: "/assets/art/lamp3_empty.png" }
+images { image: "/assets/art/bulb.png" }
 images { image: "/assets/art/lamp3_light.png" }
 images { image: "/assets/art/supply.png" }
 images { image: "/assets/art/plug.png" }

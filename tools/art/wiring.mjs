@@ -15,13 +15,19 @@ export function terminal(c, x, y, word) {                                      /
 // A lamp on a stand. Its two posts are 28 pixels each side of the middle and
 // 76 above the floor, and the bulb is at 132.
 const LW = 104, LH = 176;
-export const lamp = () => make(LW, LH, (c) => {
+export const lamp = (full = true) => make(LW, LH, (c) => {
   const x = LW / 2, f = LH; c.block(x - 38, f - 12, 76, 12, STEEL, 3.6, { z: 20, edge: 3 }); c.block(x - 24, f - 22, 48, 12, STEEL, 2.8, { z: 17, edge: 2 });
   c.tube(x, f - 22, x, f - 104, 6, 5, STEEL, 3, { z: 12 }); c.block(x - 34, f - 68, 68, 14, VIOLET, 2.4, { z: 18, edge: 3 }); for (const s of [-28, 28]) terminal(c, x + s, f - 76);
   c.block(x - 14, f - 108, 28, 12, GOLD, 2.6, { z: 20, edge: 2 }); c.block(x - 11, f - 116, 22, 9, GOLD, 3.4, { z: 18, edge: 2 });
+  if (!full) { c.rect(x - 9, f - 116, 18, 6, BLACK[0], { z: 14 }); return; }                                   // an empty socket
   c.disc(x, f - 136, 25, 27, (i, j, d) => (d > 0.86 ? GLASS[3] : mix(hex("241a58"), hex("0f0c34"), clamp(d * 0.8 + j / 90))), { z: 16 }); c.disc(x - 9, f - 146, 5, 8, GLASS[4], { z: 22, a: 0.7 });
   c.line(x - 8, f - 118, x - 9, f - 136, STEEL[4], 2, { z: 18 }); c.line(x + 8, f - 118, x + 9, f - 136, STEEL[4], 2, { z: 18 }); for (let k = -8; k < 8; k++) c.rect(x + k, f - 138 + Math.sin(k * 1.6) * 3, 2, 2, GOLD[2], { z: 18 });
   for (const s of [-1, 1]) c.line(x + s * 25, f - 112, x + s * 27, f - 150, STEEL[4], 2, { z: 26 }); c.poly([[x - 32, f - 156], [x + 32, f - 156], [x + 14, f - 172], [x - 14, f - 172]], (i, j, u) => tone(STEEL, 4.6 - u * 2.4), { z: 24 });
+});
+// A lamp bulb on its own, to carry and to swap.
+export const bulb = () => make(54, 76, (c) => {
+  c.disc(27, 28, 25, 27, (i, j, d) => (d > 0.86 ? GLASS[3] : mix(hex("3a2c86"), hex("1a1550"), clamp(d * 0.8 + j / 90))), { z: 16 }); c.disc(18, 18, 5, 8, GLASS[4], { z: 22, a: 0.7 });
+  c.line(19, 48, 18, 28, STEEL[4], 2, { z: 18 }); c.line(35, 48, 36, 28, STEEL[4], 2, { z: 18 }); for (let k = -8; k < 8; k++) c.rect(27 + k, 26 + Math.sin(k * 1.6) * 3, 2, 2, GOLD[3], { z: 18 }); c.block(16, 52, 22, 20, GOLD, 3.2, { z: 20, edge: 2 }); for (const y of [57, 63]) c.rect(16, y, 22, 2, GOLD[1], { z: 16 }); c.outline(INK);
 });
 export const lampLight = () => make(54, 58, (c) => { c.disc(27, 29, 25, 27, (i, j, d) => mix(WARM[0], d < 0.5 ? WARM[1] : WARM[2], d), { glow: 1 }); for (let k = -8; k < 8; k++) c.rect(27 + k, 28 + Math.sin(k * 1.6) * 3, 2, 3, [255, 255, 255], { glow: 1 }); });
 // The supply: two posts, a dial's worth of screen, and jars of stored push.
@@ -57,5 +63,5 @@ export const bag = (open) => make(84, 92, (c) => {
   c.outline(INK);
 });
 export function all() {
-  return { lamp3: lamp(), lamp3_light: lampLight(), supply: supply(), plug: plug(), post_light: postLight(), beacon_beam: beam(), multi: multi(), multi_hand: multiHand(), clip_red: clip(R.red), clip_blue: clip(VIOLET), coil_frame: coilFrame(), coil_turn: coilTurn(), coil_slide: coilSlide(), bag: bag(false), bag_open: bag(true) };
+  return { lamp3: lamp(), lamp3_empty: lamp(false), bulb: bulb(), lamp3_light: lampLight(), supply: supply(), plug: plug(), post_light: postLight(), beacon_beam: beam(), multi: multi(), multi_hand: multiHand(), clip_red: clip(R.red), clip_blue: clip(VIOLET), coil_frame: coilFrame(), coil_turn: coilTurn(), coil_slide: coilSlide(), bag: bag(false), bag_open: bag(true) };
 }

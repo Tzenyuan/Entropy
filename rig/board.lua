@@ -4,9 +4,14 @@ local state = require("game.state")
 local M = {}
 M.ROWS = 5
 
+-- A long room has copies of its board, so one is always in view. These have a
+-- board of their own.
+local COPIES = { "/slate", "/slate2", "/slate3" }
+local OWN = { one_path = { "/slate" }, two_paths = { "/slate2" }, engine_lift = { "/slate" }, engine_bar = { "/slate2" }, engine_cores = { "/slate3" } }
+
 function M.write(room, columns)
 	local rows = state.tries[room] or {}
-	for _, id in ipairs({ "/slate", "/slate2", "/slate3" }) do      -- a long room has copies, so one is always in view
+	for _, id in ipairs(OWN[room] or COPIES) do
 		if go.exists(id) then
 			for r = 1, M.ROWS do
 				for c = 1, columns do label.set_text(id .. "#r" .. r .. "c" .. c, rows[r] and rows[r][c] or "") end

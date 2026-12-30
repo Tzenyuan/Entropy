@@ -28,7 +28,7 @@ return {
 	},
 	hints = {
 		nova("Measure the voltage across each lamp."),
-		nova("Measure the current in each path, then at the supply."),
+		nova("Measure the current in each path. The supply has to give both at once."),
 		nova("Each lamp feels all 12 volts. Work out one current at a time, then add them."),
 	},
 	journal = {

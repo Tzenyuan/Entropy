@@ -154,6 +154,8 @@ over.the_dark_door = true
 check("the bridge: first span up", back_at("storm", 800, {}, over) == 60)
 check("the bridge: first span down", back_at("storm", 800, { first_span = true }, over) == 800)
 check("the bridge: second span up", back_at("storm", 1300, { first_span = true }, over) == 60)
+over.the_burning_fuse = true
+check("the Exchange: kept", back_at("exchange", 700, {}, over) == 700)
 check("the Energy Core: not before", back_at("energy", 1200, {}, fallen) == false)
 do                                               -- the chalkboards keep their rows, and damaged rows are dropped
 	local s = fresh()

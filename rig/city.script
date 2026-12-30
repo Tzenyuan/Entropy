@@ -1,0 +1,345 @@
+-- The Exchange's two models of Aether. In the first, the harbour lamp and the
+-- hospital lamp share one path. In the second, two loose cables can give each
+-- lamp a path of its own. physics/circuit.lua works out every current.
+local circuit = require("physics.circuit")
+local one, two = require("data.one_path"), require("data.two_paths")
+local board = require("rig.board")
+local control = require("rig.control")
+local flow = require("rig.flow")
+local multi = require("rig.multi")
+local wiring = require("rig.wiring")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD = "main:/screens#hud"
+local AWAY = 640                                 -- the second model is a copy of the first, this far along
+local HARBOUR, HOSPITAL, METER, POSTS = 390, 540, 465, 142
+local RACK_X, RACK_Y, RACK_GAP = 664, 110, 22
+local SWITCH_X = 870
+local KEYS = { { "↑", "↓", "Amps ready" }, { "Space", "Pull the switch" }, { "E", "Step away" } }
+local TRIP, LOOK = 1.9, 1.1                      -- seconds: how long a supply stays off, and a pause to watch the lamps
+
+-- The places the Multimeter can go: in a gap it reads amps, across a lamp volts.
+local SPOTS = {
+	{ unit = "A", at = { 317, 250 }, gap = "before", x1 = 300, x2 = 334, y = 206 },
+	{ unit = "V", at = { 432, 208 }, lamp = 1, x1 = HARBOUR - 14, x2 = HARBOUR + 14, y = POSTS },
+	{ unit = "A", at = { 465, 190 }, gap = "between", x1 = 448, x2 = 482, y = POSTS },
+	{ unit = "V", at = { 498, 208 }, lamp = 2, x1 = HOSPITAL - 14, x2 = HOSPITAL + 14, y = POSTS },
+	{ unit = "A", at = { 602, 190 }, gap = "after", x1 = 585, x2 = 619, y = POSTS },
+}
+
+local function wires(dx, middle)
+	local function put(points)
+		for _, p in ipairs(points) do p[1] = p[1] + dx end
+		return flow.new(points, { drawn = true, z = -0.2, thick = 0.7 })
+	end
+	local w = {
+		before = { put({ { 228, 122 }, { 228, 206 }, { 300, 206 } }), put({ { 334, 206 }, { 356, 206 }, { 356, POSTS }, { 376, POSTS } }) },
+		after = { put({ { 554, POSTS }, { 585, POSTS } }), put({ { 619, POSTS }, { 640, POSTS }, { 640, 78 }, { 290, 78 }, { 290, 122 }, { 272, 122 } }) },
+		links = { before = put({ { 300, 206 }, { 334, 206 } }), after = put({ { 585, POSTS }, { 619, POSTS } }) },
+	}
+	if middle then
+		w.between = { put({ { 404, POSTS }, { 448, POSTS } }), put({ { 482, POSTS }, { 526, POSTS } }) }
+		w.links.between = put({ { 448, POSTS }, { 482, POSTS } })
+	end
+	return w
+end
+
+-- ------------------------------------------------------------- the two sums
+
+local function think_one(self)
+	local a = self.one
+	a.path = circuit.path(one.volts, { a.lamps[1] or circuit.GAP, a.lamps[2] or circuit.GAP })
+	a.amps = { before = a.path.amps, between = a.path.amps, after = a.path.amps }
+	a.volts = a.path.volts
+end
+
+local function think_two(self)
+	local b, first, second = self.two, self.w.ends.first.on, self.w.ends.second.on
+	local ohms = { harbour = b.lamps[1] or circuit.GAP, hospital = b.lamps[2] }
+	local links = { harbour = first, hospital = "supply" }
+	local shared = circuit.trace(links, "harbour", "supply", ohms)      -- the path through the harbour, wherever it goes on to
+	local own = circuit.trace(links, second or "nowhere", "supply", ohms)
+	b.short = second == "supply"
+	b.same = first == "hospital"
+	local p1 = shared.closed and not b.short and circuit.path(two.volts, shared.parts) or { amps = 0, volts = { 0, 0 } }
+	local p2 = second == "hospital" and own.closed and circuit.path(two.volts, own.parts) or { amps = 0, volts = { 0 } }
+	local hospital = b.same and p1.amps or p2.amps
+	b.amps = { before = p1.amps, after = hospital, first = p1.amps, second = p2.amps }
+	b.volts = { p1.volts[1], b.same and p1.volts[2] or p2.volts[1] }
+	b.total = p1.amps + p2.amps
+end
+
+local function live(s, value) return (s.off or s.short) and 0 or value or 0 end
+
+-- ------------------------------------------------------------- the Multimeter
+
+local function place_meter(self, s, n)
+	self.near, self.spot = s, n
+	local spot = SPOTS[n]
+	multi.move(self.multi, s.dx + spot.at[1], spot.at[2])
+	multi.clip(self.multi, s.dx + spot.x1, spot.y, s.dx + spot.x2, spot.y)
+	for _, each in ipairs({ self.one, self.two }) do
+		for name, link in pairs(each.wires.links) do      -- a short wire closes each gap that the meter isn't in
+			local gap
+			for _, p in ipairs(SPOTS) do if p.gap == name then gap = p end end
+			local here = each == s and spot.gap == name
+			flow.move(link, here and { { 0, -900 }, { 1, -900 } } or { { each.dx + gap.x1, gap.y }, { each.dx + gap.x2, gap.y } })
+		end
+	end
+end
+
+local function next_spot(self, s)
+	local n = self.near == s and self.spot or 0
+	repeat n = n % #SPOTS + 1 until s.dx == 0 or SPOTS[n].gap ~= "between"
+	place_meter(self, s, n)
+	sound.play("clink", 0.5, 0.9 + n * 0.06)
+end
+
+-- ------------------------------------------------------------------ the lamps
+
+local function show_lamp(s, i)
+	local ohms = s.lamps[i]
+	sprite.play_flipbook(s.ids[i] .. "#sprite", ohms and "lamp3" or "lamp3_empty")
+	label.set_text(s.ids[i] .. "_ohms#label", ohms and ohms .. " Ω" or "? Ω")
+end
+
+local function show_rack(self)
+	for i in ipairs(one.rack) do go.set_position(self.rack[i] and vmath.vector3(RACK_X + (i - 1) * RACK_GAP, RACK_Y, -0.22) or vmath.vector3(0, -900, 0), "/bulb" .. i) end
+end
+
+local function hand(self, lamp)                  -- what the player is carrying: { ohms, home = where it goes if let go }
+	self.hand, state.held = lamp, lamp and "lamp" or nil
+	if lamp then label.set_text("/bulb_held_ohms#label", lamp.ohms .. " Ω") end
+end
+
+local function put_away(self)
+	local lamp = self.hand
+	hand(self)
+	if lamp.home then
+		lamp.home.lamps[1] = lamp.ohms
+		show_lamp(lamp.home, 1)
+		if lamp.home == self.one then think_one(self) else think_two(self) end
+	else self.rack[lamp.ohms] = true show_rack(self) end
+	sound.play("clink", 0.5, 0.8)
+end
+
+local function fit(self)
+	local old, a = self.one.lamps[2], self.one
+	a.lamps[2] = self.hand.ohms
+	hand(self)
+	if old then self.rack[old] = true show_rack(self) end
+	show_lamp(a, 2)
+	think_one(self)
+	sound.play("clamp", 0.6, 1.5)
+	if not a.lamps[1] then return end
+	self.watch = { time = LOOK, done = function()
+		if not (a.lamps[1] and a.lamps[2]) then return end
+		local amps = flow.words(a.path.amps)
+		board.add("one_path", tostring(a.lamps[2]), { a.lamps[1] .. " Ω", a.lamps[2] .. " Ω", amps .. " A" }, one.xp.new_test)
+		if math.abs(a.path.amps - one.goal) < 1e-9 then
+			if not state.seen.one_lit then sound.play("swell", 0.6) state.seen.one_lit = true end
+		else msg.post(HUD, "bark", { lines = room.fill(one.say.wrong, { total = a.path.ohms, current = amps }) }) end
+	end }
+end
+
+local function take_out(self, s, i)              -- the moment both puzzles are about
+	local ohms = s.lamps[i]
+	s.lamps[i] = nil
+	hand(self, { ohms = ohms, home = i == 1 and s or nil })
+	show_lamp(s, i)
+	if s == self.one then think_one(self) else think_two(self) end
+	sound.play("lift_up", 0.5) sound.play("shutdown", 0.25, 1.5)
+	local name = s == self.one and "one_path" or "two_paths"
+	if state.solved[name] or not state.seen[s == self.one and "one_lit" or "two_lit"] then return end
+	state.busy = true
+	timer.delay(1.7, false, function() msg.post("/story", "removed", { puzzle = name }) end)
+end
+
+-- --------------------------------------------------------- the second supply
+
+local function ready(self, amps)
+	self.ready = amps
+	label.set_text("/ready_words#label", amps .. " A")
+end
+
+local function trip(self)
+	self.two.off = TRIP
+	sound.play("snap", 0.7) sound.play("shutdown", 0.35, 1.3)
+	state.shake = 1.5
+	msg.post("/effects", "burst", { kind = "sparks", x = AWAY + 250, y = 122, count = 16, wide = 40 })
+end
+
+local function judge(self)
+	local b, total = self.two, flow.words(self.two.total)
+	if b.short then
+		trip(self)
+		return msg.post(HUD, "bark", { lines = two.say.short })
+	elseif b.amps.before == 0 or b.amps.after == 0 then return msg.post(HUD, "bark", { lines = two.say.dark })
+	elseif b.same then return msg.post(HUD, "bark", { lines = room.fill(two.say.one, { current = total }) }) end
+	board.add("two_paths", tostring(self.ready), { self.ready .. " A", total .. " A" }, two.xp.new_test)
+	if math.abs(self.ready - b.total) > 1e-9 then
+		trip(self)
+		return msg.post(HUD, "bark", { lines = room.fill(two.say.wrong, { set = self.ready, current = total }) })
+	end
+	state.seen.two_lit = true
+	sound.play("swell", 0.7) sound.play("hatch", 0.5, 1.2)
+	control.leave(self)
+end
+
+local function pull(self)
+	self.run, self.time, self.judged = true, 0, false
+	msg.post("/player", "crank")
+	msg.post(HUD, "keys", {})
+	sound.play("clamp", 0.7, 1.2)
+end
+
+-- --------------------------------------------------------------------- set-up
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.time, self.clock, self.shine = 0, 0, { 0, 0, 0, 0 }
+	local first_done, second_done = state.seen.one_lit or state.solved.one_path, state.seen.two_lit or state.solved.two_paths
+	self.one = { dx = 0, lamps = { one.harbour, first_done and one.answer or nil }, ids = { "/lamp1", "/lamp2" }, wires = wires(0, true) }
+	self.two = { dx = AWAY, lamps = { two.harbour, two.hospital }, ids = { "/lamp3", "/lamp4" }, wires = wires(AWAY) }
+	self.rack = {}
+	for i in ipairs(one.rack) do self.rack[i] = not (first_done and i == one.answer) end
+	show_rack(self)
+	hand(self)
+	self.w = wiring.new({
+		ends = {
+			first = { x = AWAY + HARBOUR + 14, y = POSTS, rest = { AWAY + 448, 69 }, floor = 64, on = second_done and "supply" or "hospital", sag = 8, droop = 0.05, plug = "/plug1", pieces = 12, z = -0.15 },
+			second = { x = AWAY + 228, y = 122, rest = { AWAY + 330, 69 }, floor = 64, on = second_done and "hospital" or nil, sag = 6, droop = 0.07, plug = "/plug2", pieces = 14, z = -0.14 },
+		},
+		posts = {
+			hospital = { x = AWAY + HOSPITAL - 14, y = POSTS, floor = 64, words = "the hospital lamp" },
+			supply = { x = AWAY + 272, y = 122, floor = 64, words = "the supply", reach = 20 },
+		},
+		free = function() return state.seen.two_task and not state.seen.two_lit and not state.at_wheel and not state.busy end,
+		changed = function()
+			local was = self.two.short
+			think_two(self)
+			if self.two.short and not was then trip(self) msg.post(HUD, "bark", { lines = two.say.short }) end
+		end,
+	})
+	for i = 1, 2 do show_lamp(self.one, i) show_lamp(self.two, i) end
+	think_one(self) think_two(self)
+	ready(self, second_done and two.answer or 0)
+	self.multi = multi.new(317, 250)
+	place_meter(self, state.seen.two_task and self.two or self.one, 1)
+	board.write("one_path", 3) board.write("two_paths", 2)
+
+	local function free() return not state.busy and not state.at_wheel end
+	self.things = {
+		use.add({ x = METER, y = 64, reach = 26, rank = 1, what = "meter1", words = function() if state.seen.one_task and free() then return "Move the Multimeter" end end }),
+		use.add({ x = AWAY + METER, y = 64, reach = 26, rank = 0, what = "meter2", words = function() if state.seen.two_task and free() then return "Move the Multimeter" end end }),
+		use.add({ x = HARBOUR, y = 64, reach = 26, rank = 2, what = "out1", words = function() if state.seen.one_lit and self.one.lamps[1] and self.one.lamps[2] and free() then return "Take the harbour lamp out" end end }),
+		use.add({ x = HOSPITAL, y = 64, reach = 26, rank = 2, what = "out2", words = function() if self.one.lamps[2] and free() then return "Take the hospital lamp out" end end }),
+		use.add({ x = AWAY + HARBOUR, y = 64, reach = 26, rank = 2, what = "out3", words = function() if state.seen.two_lit and self.two.lamps[1] and free() then return "Take the harbour lamp out" end end }),
+		use.add({ x = HOSPITAL, y = 64, reach = 30, rank = 3, hands = true, what = "fit", words = function() if self.hand and not self.hand.home then return self.one.lamps[2] and "Change the lamp" or "Fit the lamp" end end }),
+		use.add({ x = 0, y = 64, reach = 1e6, rank = 0, hands = true, what = "away", words = function() if self.hand and free() then return self.hand.home and "Put the lamp back" or "Put it back on the rack" end end }),
+		use.add({ x = SWITCH_X, y = 64, reach = 24, rank = 2, what = "switch", words = function() if state.seen.two_task and not state.seen.two_lit and free() then return "Work the supply" end end }),
+	}
+	for i, ohms in ipairs(one.rack) do
+		self.things[#self.things + 1] = use.add({ x = RACK_X + (i - 1) * RACK_GAP, y = 64, reach = 11, rank = 2, what = "rack" .. i, words = function()
+			if state.seen.one_task and self.rack[i] and free() then return "Take the " .. ohms .. " Ω lamp" end
+		end })
+	end
+	self.lights = {}
+	for i = 1, 4 do self.lights[i] = lights.add({ x = i % 2 == 1 and HARBOUR + (i > 2 and AWAY or 0) or HOSPITAL + (i > 2 and AWAY or 0), y = 171, height = 40, radius = 170, r = 1.25, g = 1, b = 0.72, strength = 0 }) end
+end
+
+function final(self)
+	wiring.final(self.w)
+	hand(self)
+	for _, thing in ipairs(self.things) do use.remove(thing) end
+	for _, light in ipairs(self.lights) do lights.remove(light) end
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.run) end
+
+function on_message(self, message_id, message)
+	if message_id == hash("second") then return place_meter(self, self.two, 1) end      -- the player has walked over to the second model
+	if message_id ~= hash("use") or not message.what or wiring.use(self.w, message.what) then return end
+	local act, i = message.what:match("^(%a+)(%d?)$")
+	i = tonumber(i)
+	if act == "meter" then next_spot(self, i == 1 and self.one or self.two)
+	elseif act == "rack" then
+		self.rack[i] = false
+		show_rack(self)
+		hand(self, { ohms = one.rack[i] })
+		sound.play("clink", 0.5, 1.1)
+	elseif act == "fit" then fit(self)
+	elseif act == "away" then put_away(self)
+	elseif act == "out" then take_out(self, i == 3 and self.two or self.one, i == 2 and 2 or 1)
+	elseif act == "switch" then
+		control.take(self, { x = SWITCH_X, facing = -1, look = { x = 960, y = 176 }, keys = KEYS, go = function() pull(self) end, change = function(axis, way)
+			local to = math.max(two.supply.min, math.min(two.supply.max, self.ready + way))
+			if axis ~= "y" or to == self.ready then return end
+			ready(self, to)
+			sound.play("click", 0.5, 0.8 + to * 0.05)
+			return true
+		end })
+	end
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	self.clock = self.clock + dt
+	wiring.update(self.w, dt)
+	control.update(self, dt, self.run)
+	if self.two.off then self.two.off = self.two.off > dt and self.two.off - dt or nil end
+	if self.watch then
+		self.watch.time = self.watch.time - dt
+		if self.watch.time <= 0 then local done = self.watch.done self.watch = nil done() end
+	end
+
+	-- The switch: down while the supply checks the number.
+	local lever = state.seen.two_lit and 1 or 0
+	if self.run then
+		self.time = self.time + dt
+		lever = math.min(1, self.time / 0.18) - math.max(0, math.min(1, (self.time - 2.2) / 0.2))
+		if self.time > 0.7 and not self.judged then self.judged = true judge(self) end
+		if self.time > 2.5 or state.seen.two_lit then
+			self.run = false
+			if self.hold then control.frame(self.hold) end
+		end
+	end
+	go.set_rotation(vmath.quat_rotation_z(math.rad(50 - lever * 50)), "/knife")
+	label.set_text("/supply_words2#label", (self.two.off or self.two.short) and "OFF" or two.volts .. " V")
+
+	local cables = self.two.amps
+	flow.run(self.w.ends.first.wire, live(self.two, cables.first), dt)
+	flow.run(self.w.ends.second.wire, live(self.two, cables.second), dt)
+	for _, s in ipairs({ self.one, self.two }) do
+		for name, pair in pairs({ before = s.wires.before, between = s.wires.between, after = s.wires.after }) do
+			local amps = live(s, s.amps[name])
+			flow.run(pair[1], amps, dt) flow.run(pair[2], amps, dt)
+			flow.run(s.wires.links[name], amps, dt)
+		end
+		for i = 1, 2 do
+			local n = (s == self.two and 2 or 0) + i
+			local amps = s.lamps[i] and live(s, i == 1 and s.amps.before or s.amps.after) or 0
+			local goal = math.min(1.45, amps / 2)
+			self.shine[n] = self.shine[n] + (goal - self.shine[n]) * math.min(1, dt * (goal > self.shine[n] and 6 or 14))
+			local k = self.shine[n]
+			go.set(s.ids[i] .. "_on#sprite", "tint", vmath.vector4(k, k, k, math.min(1, k)))
+			go.set(s.ids[i] .. "_glow#sprite", "tint", vmath.vector4(0.8 * k, 0.62 * k, 0.4 * k, 1))
+			go.set("/town" .. n .. "#sprite", "tint", vmath.vector4(k, k, k, 1) * math.min(1, k + 0.1))
+			self.lights[n].strength = k
+		end
+	end
+	local spot, s = SPOTS[self.spot], self.near
+	multi.read(self.multi, live(s, spot.gap and s.amps[spot.gap] or spot.lamp and s.volts[spot.lamp]), spot.unit)
+	multi.update(self.multi, dt)
+
+	local player = go.get_position("/player")
+	go.set_position(self.hand and vmath.vector3(player.x + (state.facing or 1) * 15, player.y + 34, 0.05) or vmath.vector3(0, -900, 0), "/bulb_held")
+	-- An end that the supply can reach, with nothing on it, spits a spark now and then.
+	for _, e in pairs(self.w.ends) do
+		if not e.on and math.random() < dt * 1.4 then msg.post("/effects", "burst", { kind = "sparks", x = e.tx, y = e.ty, count = 2, wide = 4 }) end
+	end
+end

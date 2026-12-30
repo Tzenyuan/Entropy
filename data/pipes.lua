@@ -61,6 +61,12 @@ return {
 		{ points = { { 740, 27 }, { 1100, 27 } }, every = 110, speed = 110 },
 		{ points = { { 1280, 27 }, { 1540, 27 } }, every = 110, speed = 110 },
 	},
+	exchange = {
+		steady = true,
+		{ points = { { -40, 24 }, { 1480, 24 } }, every = 110, speed = 120 },
+		{ points = { { -40, 11 }, { 1480, 11 } }, every = 150, speed = 90, size = 0.35 },
+		{ points = { { -40, 356 }, { 1480, 356 } }, every = 170, speed = 110, size = 0.4, z = -0.59 },
+	},
 	energy = {
 		{ points = { { -40, 31 }, { 1460, 31 } }, every = 72, speed = 78 },
 		{ points = { { -40, 12 }, { 1460, 12 } }, every = 104, speed = 58, size = 0.35 },

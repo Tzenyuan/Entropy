@@ -30,7 +30,7 @@ return {
 	},
 	hints = {
 		nova("Measure the current before, between and after the lamps."),
-		nova("Remove one lamp and add its resistance to the other. Did the supply notice?"),
+		nova("Add the two resistances together. That is what the supply feels. How much current gets through?"),
 		nova("First find the resistance the whole path needs. The harbour lamp is already part of it."),
 	},
 	journal = {

@@ -30,6 +30,7 @@ local steps = {
 	{ "Go in to the Signal Tower", "seen", "tower_room" }, { "Reconnect the tower", "solved", "the_broken_line" }, { "Look in Suri's bag", "seen", "multimeter" },
 	{ "Go on to the dark door", "seen", "door_room" }, { "Draw the first bolt with 2 amps", "seen", "door_bolt" }, { "Draw the second bolt with 1 amp", "solved", "the_dark_door" },
 	{ "Go out on to the bridge", "seen", "storm_room" }, { "Lower the first span", "seen", "first_span" }, { "Lower the second span", "solved", "the_burning_fuse" },
+	{ "Go in to the Exchange", "seen", "exchange_room" }, { "Give both lamps 2 amps, on one path", "seen", "one_lit" }, { "Take one of the two lamps out", "solved", "one_path" }, { "Give each lamp its own path, then switch on", "seen", "two_lit" }, { "Take the harbour lamp out again", "solved", "two_paths" },
 }
 for i, step in ipairs(steps) do
 	check("goal " .. i .. ": " .. step[1], quest.current(state) == step[1])

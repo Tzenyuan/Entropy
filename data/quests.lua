@@ -41,4 +41,9 @@ return {
 	{ text = "Go out on to the bridge", done = { "seen", "storm_room" } },
 	{ text = "Lower the first span", done = { "seen", "first_span" } },
 	{ text = "Lower the second span", done = { "solved", "the_burning_fuse" } },
+	{ text = "Go in to the Exchange", done = { "seen", "exchange_room" } },
+	{ text = "Give both lamps 2 amps, on one path", done = { "seen", "one_lit" } },
+	{ text = "Take one of the two lamps out", done = { "solved", "one_path" } },
+	{ text = "Give each lamp its own path, then switch on", done = { "seen", "two_lit" } },
+	{ text = "Take the harbour lamp out again", done = { "solved", "two_paths" } },
 }
