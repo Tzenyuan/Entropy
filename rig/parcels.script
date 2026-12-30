@@ -153,7 +153,7 @@ local function result(self, s)
 end
 
 local function caught(self, s)
-	self.mode, self.time = "caught", 0
+	self.mode, self.time, s.home = "caught", 0, true                             -- it stays in the tray, even before the talk ends
 	state.busy = true
 	result(self, s)
 	sound.play("clamp", 0.9, 1.2) sound.play("chime", 0.6)
@@ -235,7 +235,7 @@ function update(self, dt)
 		put(s, s.shaft.goal - sunk * SINK / SCALE)
 	end
 	for _, each in ipairs(self.stations) do                                     -- lifted as the launcher slides in
-		if self.mode == "set" and not done(each) then
+		if self.mode == "set" and not each.home and not done(each) then
 			each.low = each.low + ((self.at == each and 0 or REST) - each.low) * math.min(1, dt * 10)
 			put(each, each.low)
 		end

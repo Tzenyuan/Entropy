@@ -50,7 +50,9 @@ function init(self)
 		self.x, self.speed, self.open = state.place.x > 1000 and STOP.x or 330, 0, true
 		open_doors(true)
 	end
-	self.board = use.add({ x = self.x, y = 64, reach = 48, rank = 2, crate = 1, words = function()
+	-- Once the test is passed, the tram waits in front of the Echo, which then comes first.
+	local rank = state.solved.the_runaway_cart and 0.9 or 2
+	self.board = use.add({ x = self.x, y = 64, reach = 48, rank = rank, crate = 1, words = function()
 		if not self.riding and platform_at(self.x) then return math.abs(self.speed) > 0.1 and "Jump on" or "Get on" end
 	end })
 	self.light = lights.add({ x = self.x, y = 104, height = 34, radius = 140, r = 0.95, g = 0.72, b = 0.45, steady = true })      -- its lanterns

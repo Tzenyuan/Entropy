@@ -114,4 +114,18 @@ do
 	check("the font has every letter the game uses" .. (missing[1] and ", but not " .. table.concat(missing, " ") or ""), #missing == 0)
 end
 
+-- In the lift room, crates win over a radio that stands behind them.
+do
+	local file = assert(io.open("rooms/lift_room.collection", "rb"))
+	local room = file:read("*a"):gsub("\r", "")
+	file:close()
+	local radio = tonumber(room:match('id: "radio"\n[^\n]*\n  position { x: (%d+)'))
+	local clear, crates = true, 0
+	for x in room:gmatch('id: "crate%d"\n[^\n]*\n  position { x: (%d+)') do
+		crates = crates + 1
+		if math.abs(tonumber(x) - radio) < 50 then clear = false end          -- a crate's reach and the radio's
+	end
+	check("no crate stands in front of the workshop radio", crates == 3 and clear)
+end
+
 print(passed .. " tests passed")

@@ -112,7 +112,10 @@ local function next_big(self)
 		return show_line(self, self.big, line)
 	end
 	hide(self.big)
-	timer.delay(0.05, false, function() state.busy = state.scene or false end)    -- so this key press isn't also a jump
+	-- A moment later the player may move, so this key press isn't also a jump.
+	-- If the room has asked for them to stand still by then, they still do.
+	state.busy = "closing"
+	timer.delay(0.05, false, function() if state.busy == "closing" then state.busy = state.scene or false end end)
 	if self.done then msg.post(self.done, "talked") end
 	self.done = nil
 end

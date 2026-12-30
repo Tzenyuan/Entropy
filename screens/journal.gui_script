@@ -286,7 +286,7 @@ local PAGES = {
 		name = "the_dark_door", page = the_door.journal, formula = the_door.journal.formula,
 		draw = function(root)
 			kit.image(root, 720, 440, "ui_ohmSketch", 330, 190)
-			kit.text(root, 836, 640, "push: volts", "chalk", PURPLE)
+			kit.text(root, 890, 640, "push: volts", "chalk", PURPLE)
 			kit.text(root, 806, 494, "holds back: ohms", "chalk", kit.colour("a5562f"))
 			kit.text(root, 664, 578, "amps", "chalk", BLUE)
 		end,
