@@ -1,0 +1,7 @@
+images { image: "/assets/art/dark_door.png" }
+images { image: "/assets/art/door_beyond.png" }
+images { image: "/assets/art/door_bolt.png" }
+images { image: "/assets/art/jam_jar.png" }
+images { image: "/assets/art/knife_base.png" }
+images { image: "/assets/art/knife_lever.png" }
+extrude_borders: 2

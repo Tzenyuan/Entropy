@@ -59,8 +59,9 @@ end
 
 local HIDDEN = vmath.vector3(0, -900, 0)
 -- Call this every frame. amps: 0 means nothing moves, anywhere on this cable.
+-- Below 0, it runs from the far end back to the start.
 function M.run(w, amps, dt)
-	local on = amps > 0.001
+	local on = math.abs(amps) > 0.001
 	w.at = w.at + (on and amps * PACE * dt or 0)
 	w.shine = math.max(0, math.min(1, w.shine + (on and dt or -dt) * 8))
 	local need = w.shine > 0 and math.ceil(w.long / w.every) or 0

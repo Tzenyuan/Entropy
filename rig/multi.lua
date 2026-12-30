@@ -17,7 +17,7 @@ function M.move(m, x, y)
 	go.set_position(vmath.vector3(x, y, -0.12), "/multi")
 end
 
--- Two clips, at two places. The leads slide there.
+-- Two clips, at two places: the current comes from the first. The leads slide there.
 function M.clip(m, x1, y1, x2, y2) m.to = { { x1, y1 }, { x2, y2 } } end
 
 function M.read(m, value, unit) m.value, m.unit = value, unit end
@@ -36,6 +36,7 @@ function M.update(m, dt)
 		at[1], at[2] = at[1] + (to[1] - at[1]) * ease, at[2] + (to[2] - at[2]) * ease
 		flow.move(m[i], flow.hang(m.x + (i == 1 and -7 or 7), m.y - 22, at[1], at[2], 10, 8))
 		go.set_position(vmath.vector3(at[1], at[2], -0.11), "/clip" .. i)
+		flow.run(m[i], m.unit == "A" and (i == 1 and -m.value or m.value) or 0, dt)     -- in a gap, the current goes through the meter
 	end
 end
 

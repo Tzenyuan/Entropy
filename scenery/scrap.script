@@ -8,11 +8,12 @@ local state = require("game.state")
 local use = require("game.use")
 
 go.property("number", 1)
+go.property("floor", 64)       -- the height the player stands at to reach it
 
 function init(self)
 	local at = go.get_position()
 	self.flag, self.time = "scrap" .. self.number, 0
-	self.thing = use.add({ x = at.x, y = at.y - 21, reach = 20, rank = 0.5, words = function() return "Play the tape" end })
+	self.thing = use.add({ x = at.x, y = self.floor, reach = 20, rank = 0.5, words = function() return "Play the tape" end })
 	self.light = lights.add({ x = at.x, y = at.y + 12, height = 14, radius = 60, r = 0.8, g = 0.5, b = 1.5, steady = true })
 end
 

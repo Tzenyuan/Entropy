@@ -35,4 +35,7 @@ return {
 	{ text = "Go in to the Signal Tower", done = { "seen", "tower_room" } },
 	{ text = "Reconnect the tower", done = { "solved", "the_broken_line" } },
 	{ text = "Look in Suri's bag", done = { "seen", "multimeter" } },
+	{ text = "Go on to the dark door", done = { "seen", "door_room" } },
+	{ text = "Draw the first bolt with 2 amps", done = { "seen", "door_bolt" } },
+	{ text = "Draw the second bolt with 1 amp", done = { "solved", "the_dark_door" } },
 }

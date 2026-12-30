@@ -207,7 +207,30 @@ return {
 			nova("It is the tallest thing left. It has stopped taking it personally."),
 		} },
 	},
+	door = {
+		{ x = 456, y = 64, words = "Look at the jars", lines = {
+			you("These batteries are in jam jars."),
+			nova("The jam came first. The batteries were better."),
+		} },
+		{ x = 800, y = 64, words = "Read the sign", lines = {
+			you("\"Authorised staff only.\""),
+			nova("You are the only staff. I checked."),
+		} },
+		{ x = 162, y = 64, words = "Look at the calendar", lines = {
+			you("Every day on this calendar is the same day."),
+			nova("It has been a long one."),
+		} },
+		{ x = 112, y = 64, words = "Look at the coat", lines = {
+			you("This coat is my size."),
+			nova("A great many people are your size. Please leave it there."),
+		} },
+		{ x = 940, y = 64, words = "Look at the door", unless = "the_dark_door", lines = {
+			you("There's a light on behind that door."),
+			nova("It has been on the whole time. I was asked not to mention it."),
+		} },
+	},
 	robots = {
+		door = { you("It's waiting for the door to open."), nova("It has wanted to clean the other side for years.") },
 		tower = { you("It's trying to sweep up a cable."), nova("The cable is four hundred metres long. It is an optimist.") },
 		rim = { you("It's chasing sparks."), nova("They go out before it reaches them. It is counting them as swept.") },
 		energy = { you("It's going round the wires very carefully."), nova("It saw what happened to Unit 11.") },

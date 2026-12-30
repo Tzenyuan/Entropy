@@ -1,0 +1,260 @@
+-- The Dark Door's two machines. The bench lets the player find a pattern in
+-- volts, ohms and amps, up to 6 volts. The door has 12, and two bolts that each
+-- need their own current. Every number comes from physics/circuit.lua.
+local circuit = require("physics.circuit")
+local puzzle = require("data.the_dark_door")
+local board = require("rig.board")
+local coil = require("rig.coil")
+local control = require("rig.control")
+local flow = require("rig.flow")
+local multi = require("rig.multi")
+local lights = require("game.lights")
+local room = require("rooms.room")
+local sound = require("game.sound")
+local state = require("game.state")
+local use = require("game.use")
+
+local HUD = "main:/screens#hud"
+local BENCH = { x = 345, look = { x = 395, y = 176 }, coil = { 420, 130 }, meter = { 500, 126 }, gap = { 446, 412, 174 },
+	keys = { { "↑", "↓", "Battery jars" }, { "<", ">", "Coil" }, { "Space", "Move the clips" }, { "E", "Step away" } } }
+local DOOR = { x = 700, look = { x = 735, y = 176 }, coil = { 690, 130 }, meter = { 737, 246 }, gap = { 718, 684, 206 },
+	keys = { { "<", ">", "Coil" }, { "Space", "Pull the switch" }, { "E", "Step away" } } }
+local BOLTS = { { y = 172 }, { y = 108 } }
+local BOLT_X, PULLED = 812, 30                   -- a bolt's middle when it is shut, and how far it comes out
+local SETTLE, RUN = 0.8, 2.7                     -- seconds: before a reading is written down, and for one try at the door
+local DARK, LIT = vmath.vector4(0.3, 0.3, 0.42, 1), vmath.vector4(1)
+
+local function open_bolts() return state.solved.the_dark_door and 2 or state.seen.door_bolt and 1 or 0 end
+
+-- One machine's wires. Its coil decides how long one of them is. On the bench
+-- they run the way the current goes. At the door it comes from the other end.
+local function wire(s, from, home)
+	local x, y = s.coil[1], s.coil[2]
+	local right, left, high = s.gap[1], s.gap[2], s.gap[3]
+	local steel = { drawn = true, z = -0.2, thick = 0.7 }
+	s.feed = flow.new({ from, { from[1] + 14, from[2] }, { from[1] + 14, y }, { x - 45, y } }, steel)
+	s.turns = flow.new({ { x - 45, y }, { x, y } }, { z = -0.16 })
+	s.out = flow.new(home.out(x, y, right, high), steel)
+	s.link = flow.new({ { right, high }, { left, high } }, steel)
+	s.back = flow.new(home.back(left, high), steel)
+end
+
+local function set_coil(s, ohms)
+	s.ohms = ohms
+	local end_x, end_y = coil.finish(s.wire, ohms)
+	flow.move(s.turns, { { s.coil[1] - 45, end_y }, { end_x, end_y }, { end_x, end_y + 22 }, { s.coil[1] + 47, end_y + 22 } })
+end
+
+-- Where the clips are. "across" is over the coil, and otherwise in the gap.
+local function clip(self)
+	local s = self.near
+	if self.across and s == BENCH then multi.clip(self.multi, s.coil[1] - 45, s.coil[2], s.coil[1] + (s.ohms - 6) * 7, s.coil[2])
+	elseif s == DOOR then multi.clip(self.multi, s.gap[2], s.gap[3], s.gap[1], s.gap[3])
+	else multi.clip(self.multi, s.gap[1], s.gap[3], s.gap[2], s.gap[3]) end
+	for _, each in ipairs({ BENCH, DOOR }) do    -- a short wire closes the gap when the meter isn't in it
+		local in_gap = each == s and not (self.across and s == BENCH)
+		flow.move(each.link, in_gap and { { 0, -900 }, { 1, -900 } } or { { each.gap[1], each.gap[3] }, { each.gap[2], each.gap[3] } })
+	end
+end
+
+local function near(self, s)                     -- the player brings the Multimeter along
+	self.near = s
+	multi.move(self.multi, s.meter[1], s.meter[2])
+	clip(self)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.time, self.jars, self.across, self.settle = 0, 1, false, -1
+	for name, s in pairs({ bench = BENCH, door = DOOR }) do s.wire = coil.new(name .. "_coil", s.coil[1], s.coil[2]) s.amps, s.hot = 0, 0 end
+	wire(BENCH, { 334, 124 }, {
+		out = function(x, y, right, high) return { { x + 47, y + 22 }, { x + 47, high }, { right, high } } end,
+		back = function(left, high) return { { left, high }, { 226, high }, { 226, 124 } } end,
+	})
+	wire(DOOR, { 612, 123 }, {                    -- this one goes through the bolts' motor on its way home
+		out = function(x, y, right, high) return { { x + 47, y + 22 }, { x + 47, 186 }, { 766, 186 }, { 766, high }, { right, high } } end,
+		back = function(left, high) return { { left, high }, { 568, high }, { 568, 123 } } end,
+	})
+	local pulled = open_bolts()
+	set_coil(BENCH, 1)
+	set_coil(DOOR, pulled > 0 and puzzle.bolts[pulled].answer or puzzle.coil.start)
+	self.multi = multi.new(BENCH.meter[1], BENCH.meter[2])
+	near(self, BENCH)
+	self.bolts = { pulled >= 1 and 1 or 0, pulled >= 2 and 1 or 0 }
+	self.roll = pulled == 2 and 1 or 0
+	self.uses = {
+		use.add({ x = BENCH.x, y = 64, reach = 74, rank = 2, what = "bench", words = function()
+			if state.seen.door_room and not state.at_wheel and not state.busy then return "Use Suri's bench" end
+		end }),
+		use.add({ x = DOOR.x, y = 64, reach = 40, rank = 2, what = "door", words = function()
+			if state.seen.door_room and not state.at_wheel and not state.busy and not state.solved.the_dark_door then return "Work the door" end
+		end }),
+	}
+	self.lights = {}
+	for i, b in ipairs(BOLTS) do self.lights[i] = lights.add({ x = 777, y = b.y, height = 16, radius = 60, strength = 0.9 }) end
+	self.beyond = lights.add({ x = 870, y = 130, height = 50, radius = 210, r = 0.8, g = 0.85, b = 1.4, strength = 0 })
+	self.heat = lights.add({ x = 0, y = 130, height = 20, radius = 90, r = 1.5, g = 0.6, b = 0.25, strength = 0 })
+	board.write("door", 3)
+end
+
+function final(self)
+	for _, thing in ipairs(self.uses) do use.remove(thing) end
+	for _, light in ipairs({ self.lights[1], self.lights[2], self.beyond, self.heat }) do lights.remove(light) end
+end
+
+local function write_down(volts, ohms, amps)
+	board.add("door", volts .. "_" .. ohms, { volts .. " V", ohms .. " Ω", flow.words(amps) .. " A" }, puzzle.xp.new_test)
+end
+
+-- --------------------------------------------------------------- the controls
+
+local function bench_change(self, axis, way)
+	local limits = axis == "y" and puzzle.bench or puzzle.coil
+	local now = axis == "y" and self.jars or BENCH.ohms
+	local to = math.max(limits.min, math.min(limits.max, now + way))
+	if to == now then return end
+	if axis == "y" then
+		self.jars = to
+		sound.play("clink", 0.45, 0.8 + to * 0.08)
+	else
+		set_coil(BENCH, to)
+		sound.play("click", 0.5, 1.3 - to * 0.05)
+	end
+	clip(self)
+	self.settle = SETTLE
+	return true
+end
+
+local function door_change(self, axis, way)
+	if axis ~= "x" then return end
+	local to = math.max(puzzle.coil.min, math.min(puzzle.coil.max, DOOR.ohms + way))
+	if to == DOOR.ohms then return end
+	set_coil(DOOR, to)
+	sound.play("click", 0.5, 1.3 - to * 0.05)
+	return true
+end
+
+local function switch(self)                      -- let the current through, and see what the bolt does
+	local which = open_bolts() + 1
+	self.run, self.time, self.judged = which, 0, false
+	self.goal = puzzle.bolts[which].goal
+	msg.post("/player", "crank")
+	msg.post(HUD, "keys", {})
+	sound.play("clamp", 0.7, 1.2)
+	msg.post("/effects", "burst", { kind = "sparks", x = 757, y = 124, count = 6, wide = 8 })
+end
+
+function on_input(self, action_id, action) control.input(self, action_id, action, self.run ~= nil) end
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("use") then return end
+	if message.what == "bench" then
+		near(self, BENCH)
+		self.settle = SETTLE
+		control.take(self, { x = BENCH.x, look = BENCH.look, keys = BENCH.keys, change = function(axis, way) return bench_change(self, axis, way) end, go = function()
+			self.across = not self.across
+			clip(self)
+			sound.play("clink", 0.5, self.across and 1.2 or 0.9)
+			self.settle = SETTLE
+		end })
+	else
+		near(self, DOOR)
+		self.settle = -1
+		control.take(self, { x = DOOR.x, look = DOOR.look, keys = DOOR.keys, change = function(axis, way) return door_change(self, axis, way) end, go = function() switch(self) end })
+	end
+end
+
+-- ------------------------------------------------------------------ every frame
+
+local function judge(self)
+	local amps, which = DOOR.amps, self.run
+	write_down(puzzle.volts, DOOR.ohms, amps)
+	if math.abs(amps - self.goal) < 0.01 then
+		self.how = "good"
+		state.busy = true
+		sound.play("hatch", 0.7, 1.2)
+		state.shake = 1.5
+	else
+		self.how = amps < self.goal and "low" or "high"
+		if self.how == "high" then
+			sound.play("snap", 0.6)
+			state.shake = 2
+			msg.post("/effects", "burst", { kind = "sparks", x = 790, y = BOLTS[which].y, count = 16, wide = 14 })
+		else sound.play("thud", 0.5, 1.4) end
+		msg.post(HUD, "bark", { lines = room.fill(puzzle.say[self.how], { current = flow.words(amps), goal = self.goal }) })
+	end
+end
+
+local function finish(self)
+	local which, good = self.run, self.how == "good"
+	self.run = nil
+	if not good then return self.hold and control.frame(self.hold) end
+	control.leave(self)
+	msg.post("/story", "bolt", { number = which })
+end
+
+function update(self, dt)
+	dt = math.min(dt, 1 / 20)
+	control.update(self, dt, self.run ~= nil)
+	local solved = state.solved.the_dark_door
+
+	-- The bench is always on. The door only while its switch is down.
+	BENCH.amps = circuit.current(self.jars, BENCH.ohms)
+	local down = solved and 1 or 0
+	if self.run then
+		self.time = self.time + dt
+		local t = self.time
+		down = math.min(1, t / 0.18) - math.max(0, math.min(1, (t - RUN + 0.3) / 0.2))
+		if t > 1.3 and not self.judged then self.judged = true judge(self) end
+	end
+	DOOR.amps = down > 0.9 and circuit.current(puzzle.volts, DOOR.ohms) or 0
+	go.set_rotation(vmath.quat_rotation_z(math.rad(50 - down * 50)), "/knife")
+	for _, s in ipairs({ BENCH, DOOR }) do
+		for _, part in ipairs({ s.feed, s.turns, s.out, s.link, s.back }) do flow.run(part, s == DOOR and -s.amps or s.amps, dt) end
+		coil.update(s.wire, s.ohms, math.min(1, s.amps / 6), dt)
+	end
+	local warm = self.near
+	self.heat.x, self.heat.strength = warm.coil[1], math.min(1, warm.amps / 8)
+
+	for i = 1, puzzle.bench.max do go.set("/jar" .. i .. "#sprite", "tint", i <= self.jars and LIT or DARK) end
+	label.set_text("/jar_words#label", self.jars .. " V")
+	if self.across and self.near == BENCH then multi.read(self.multi, circuit.voltage(BENCH.amps, BENCH.ohms), "V") else multi.read(self.multi, self.near.amps, "A") end
+	multi.update(self.multi, dt)
+
+	-- A reading that has stood still for a moment goes on the chalkboard.
+	if self.settle > 0 and self.hold and self.near == BENCH and not self.across then
+		self.settle = self.settle - dt
+		if self.settle <= 0 then write_down(self.jars, BENCH.ohms, BENCH.amps) end
+	end
+
+	for i, b in ipairs(BOLTS) do
+		local out = self.bolts[i]
+		if self.run == i and self.judged then
+			if self.how == "good" then
+				out = math.min(1, out + dt * 1.4)
+				self.bolts[i] = out
+			else out = math.max(0, math.sin(self.time * 34)) * 0.12 * math.max(0, 1 - (self.time - 1.3) / 0.8) end
+		end
+		local shiver = self.run == i and self.how ~= "good" and self.judged and 0.6 or 0
+		go.set_position(vmath.vector3(BOLT_X - out * PULLED, b.y + (math.random() - 0.5) * shiver, -0.5), "/bolt_" .. i)
+		local light, done = self.lights[i], self.bolts[i] >= 1
+		light.r, light.g, light.b = done and 0.3 or 1.4, done and 1.4 or 0.45, done and 0.7 or 0.2
+		go.set("/bolt_light" .. i .. "#sprite", "tint", done and vmath.vector4(0.3, 1, 0.55, 1) or vmath.vector4(1, 0.35, 0.12, 1))
+	end
+
+	-- With both bolts out, the door rolls away.
+	if self.rolling then
+		self.roll = math.min(1, self.roll + dt / 3.2)
+		state.shake = math.max(state.shake, 0.6)
+		if self.roll >= 1 then self.rolling = nil sound.play("thud", 0.9) state.shake = 2.5 end
+	end
+	local far = self.roll * self.roll * (3 - 2 * self.roll) * 168
+	go.set_position(vmath.vector3(870 + far, 136, -0.62), "/dark_door")
+	go.set_rotation(vmath.quat_rotation_z(-far / 74), "/dark_door")
+	self.beyond.strength = self.roll * 0.45
+	if self.run and self.time > RUN then finish(self) end
+	if state.solved.the_dark_door and self.roll == 0 and not self.rolling then
+		self.rolling = true
+		sound.play("rumble", 0.5) sound.play("clunk", 0.8, 0.6)
+	end
+end

@@ -1,0 +1,31 @@
+-- The Dark Door: Suri's bench, and two bolts that each need their own current.
+local puzzle = require("data.the_dark_door")
+local room = require("rooms.room")
+local state = require("game.state")
+local HUD = "main:/screens#hud"
+
+function init(self)
+	room.enter(self, {
+		place = "The Dark Door", flag = "door_room", solved = "the_dark_door", say = puzzle.say, hints = puzzle.hints, ambient = vmath.vector4(0.24, 0.22, 0.42, 1),
+		doors = {
+			{ x = 47, words = function() return "Go back to the Signal Tower" end, to = { room = "tower", x = 950 } },
+			{ x = 870, words = function() return state.solved.the_dark_door and "Go out on to the bridge" or "This door is shut" end, to = { room = "storm", x = 60 }, reach = 40,
+				open = function() return state.solved.the_dark_door end },
+		},
+	})
+end
+
+final = room.final
+update = room.update
+on_input = room.on_input
+
+function on_message(self, message_id, message)
+	if message_id ~= hash("bolt") then return room.on_message(self, message_id, message) end
+	if message.number == 1 then room.say(self, "door_bolt", puzzle.say.bolt)
+	else
+		room.say(self, nil, puzzle.say.solved, function()
+			state.solved.the_dark_door, state.xp = true, state.xp + puzzle.xp.solved
+			msg.post(HUD, "toast", { title = puzzle.journal.title, text = "Written in your Journal. Press J." })
+		end)
+	end
+end

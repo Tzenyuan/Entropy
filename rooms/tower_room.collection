@@ -328,6 +328,7 @@ instances {
   component_properties {
     id: "script"
     properties { id: "number" value: "2" type: PROPERTY_TYPE_NUMBER }
+    properties { id: "floor" value: "448" type: PROPERTY_TYPE_NUMBER }
   }
 }
 embedded_instances {
