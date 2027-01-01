@@ -200,4 +200,4 @@ The tests also compare the spoken lines with the writer's script. That script gi
 
 ## License
 
-© 2026 Tzenyuan. All rights reserved. No open-source license has been chosen yet, so please ask before reusing the code, art or sound.
+[MIT](LICENSE) © 2026 Tzenyuan. You may reuse the code, art and sound if you keep the copyright notice.
