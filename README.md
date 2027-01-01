@@ -18,13 +18,36 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
 </p>
 
-[Preview](#preview) · [Features](#features) · [Architecture](#architecture) · [Installation](#installation) · [Usage](#usage) · [Judge's guide](<Judge Guide.md>)
+[Why I built it](#why-i-built-it) · [Preview](#preview) · [Features](#features) · [Architecture](#architecture) · [Installation](#installation) · [Usage](#usage) · [Judge's guide](<Judge Guide.md>)
 
 </div>
 
 ENTROPY is a 2D story-driven physics RPG for the browser. You wake in a falling city with no memory, and repair it by experimenting with real physics. It was made solo for Cosmo Hacks 2026 (College+ division).
 
 All three chapters are playable from start to end.
+
+## Why I built it
+
+Physics is often taught as formulas first, with the reason to care left for later. I wanted to turn that around: give players a city worth saving, and make physics the way to save it.
+
+Many learning tools are simulations or quizzes with a game's look. ENTROPY is **a complete video game first**. It has a world to explore, a mystery to follow and an ending to reach, and you learn physics by playing it.
+
+| | Typical physics simulation | Typical quiz app | ENTROPY |
+|---|---|---|---|
+| **What you do** | Change values and watch | Pick an answer | Explore a city and repair its machines |
+| **Why you do it** | To see what happens | To earn points | To save the city and find out what went wrong |
+| **When you're wrong** | You work out why yourself | You're told it's wrong | You see what your answer does, then try again |
+| **How it ends** | It's open-ended | With a score | With one of two endings you choose |
+
+**Trial and error is how you play.** At a broken bridge, for example, you choose a crate and push off it to fly across. Choose the wrong one and you bump into a closed door. A rope pulls you back, and you can try another straight away.
+
+### Who it's for
+
+Physics beginners, especially students just starting secondary school. You don't need to know any physics before you play.
+
+### Inspiration
+
+The dark neon ruins take direction from *Hyper Light Drifter*, the light and suspense from *INSIDE*, and the characters and cosy interiors from *Eastward*. All the art in ENTROPY is original.
 
 ## Preview
 
@@ -193,7 +216,7 @@ The tests also compare the spoken lines with the writer's script. That script gi
 ## Credits
 
 - **Engine:** Defold.
-- **Inspiration:** Hyper Light Drifter, INSIDE and Eastward. No art or other content from them is used.
+- **Inspiration:** *Hyper Light Drifter*, *INSIDE* and *Eastward*. No art or other content from them is used.
 - **Art and lettering:** original, drawn by the code in `tools/art`.
 - **Sound and music:** original, made by `tools/make_sound.mjs`.
 - **Badges:** [Shields.io](https://shields.io/) and [Simple Icons](https://simpleicons.org/).
