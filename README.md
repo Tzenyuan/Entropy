@@ -1,8 +1,53 @@
+<div align="center">
+
 # ENTROPY: The Falling City
 
-A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosmo Hacks 2026 (College+ division, solo). Players repair a falling city by experimenting with real physics.
+**The laws of physics broke. Learn them. Save the city.**
 
-**Progress:** all three chapters are playable from start to end, with 17 puzzles and two endings. Progress saves by itself in your browser.
+<img src="docs/banner-3x2.png" alt="ENTROPY: a figure in a long coat and pink scarf looks out at a beam of light over a falling city" width="860">
+
+<br><br>
+
+<p>
+  <img alt="Defold" src="https://img.shields.io/badge/Defold-1a1744?style=for-the-badge">
+  <img alt="Lua" src="https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white">
+  <img alt="WebAssembly" src="https://img.shields.io/badge/WebAssembly-654FF0?style=for-the-badge&logo=webassembly&logoColor=white">
+  <img alt="WebGL" src="https://img.shields.io/badge/WebGL-990000?style=for-the-badge&logo=webgl&logoColor=white">
+  <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
+</p>
+
+[Preview](#preview) · [Features](#features) · [Architecture](#architecture) · [Installation](#installation) · [Usage](#usage) · [Judge's guide](<Judge Guide.md>)
+
+</div>
+
+ENTROPY is a 2D story-driven physics RPG for the browser. You wake in a falling city with no memory, and repair it by experimenting with real physics. It was made solo for Cosmo Hacks 2026 (College+ division).
+
+All three chapters are playable from start to end.
+
+## Preview
+
+| | |
+|:---:|:---:|
+| <img src="docs/gallery/04-chapter-1.png" alt="Chapter 1: floating buildings, a tram and a broken lift"><br>**Chapter 1: The Falling City** | <img src="docs/gallery/05-chapter-2.png" alt="Chapter 2: a street at sunset, a cart on a hill and the Energy Core"><br>**Chapter 2: The City of Silence** |
+| <img src="docs/gallery/06-chapter-3.png" alt="Chapter 3: a pylon in a storm, a beacon and a model city"><br>**Chapter 3: The Last Signal** | <img src="docs/gallery/02-how-it-plays.png" alt="The five steps of a puzzle: explore, experiment, predict, run it, record"><br>**How every puzzle works** |
+| <img src="docs/gallery/09-the-gap.png" alt="The player flies across a broken bridge after pushing a heavy crate"><br>**Every push pushes back** | <img src="docs/gallery/14-the-journal.png" alt="An open notebook explaining how height turns into speed"><br>**The Research Journal** |
+
+More pictures are in [docs/gallery](docs/gallery).
+
+## Features
+
+- **17 physics puzzles in three chapters**, from falling weights to electric circuits.
+- **Machines instead of quizzes.** You carry, turn, push and wire things. Nothing is multiple choice.
+- **Experiment first, explain after.** Wrong tries cost nothing, and each one shows you why.
+- **A Research Journal** that gains a page for each puzzle you solve.
+- **Two endings.** You decide what happens to the city.
+- **Saves by itself** in your browser. There's no login, no account and nothing to pay.
+- **Original art and sound**, all made by scripts in this repo.
+
+<details>
+<summary><b>See every puzzle and what it teaches</b></summary>
 
 ### Chapter 1: The Falling City
 
@@ -36,34 +81,97 @@ A 2D story-driven physics RPG for the browser, made with Defold and Lua for Cosm
 | Two paths | Give each lamp its own path | Each path gets the full voltage, and the currents add up |
 | Open the Engine | Use a lift, a spring and three circuits, one after another | One idea from each chapter |
 
-At the end you choose what happens to the city by holding one of two switches.
+</details>
 
 **Judging, or stuck on a puzzle?** The [Judge's guide](<Judge Guide.md>) has every answer, with steps, pictures and the physics behind it.
 
-## Controls
-- **Arrow keys or A and D:** move
-- **Space, Up or W:** jump (hold for a higher jump)
-- **E:** use what you are standing beside
-- **Tab:** show your current goal
-- **Esc:** return to the main menu
-- **J:** open the Research Journal, once you have a page
-- **At machines and with the Gravity Glove:** the keys to use appear on screen
-- **In the prologue:** Space goes on, Esc skips
-- **In the Journal:** left and right turn the page
-- **H:** ask for a hint
+## Architecture
 
-## Run it on Windows
-You need [Defold](https://defold.com/) and Python. If Defold isn't in `Downloads\Defold-x86_64-win32\Defold`, set `DEFOLD_HOME` to the folder that contains `Defold.exe`.
+The physics rules are kept apart from the graphics. The machines on screen and the tests use the same sums, so what you see is what was tested.
 
-1. Build: `powershell -ExecutionPolicy Bypass -File tools/build_web.ps1`
-2. Start: `python -m http.server 5180 --directory bundle/ENTROPYTheFallingCity`
-3. Open `http://localhost:5180`.
+```mermaid
+flowchart TD
+    Main["<b>main</b><br/>loads one room at a time"] --> Rooms["<b>rooms</b><br/>places and what happens in them"]
+    Main --> Screens["<b>screens</b><br/>menu, speech, Journal"]
+    Rooms --> Rig["<b>rig</b><br/>the puzzle machines"]
+    Rooms --> Player["<b>player</b><br/>walking and floating"]
+    Rig --> Physics["<b>physics</b><br/>the sums, with no graphics"]
+    Rig --> Data["<b>data</b><br/>numbers, words and hints"]
+    Screens --> Data
+    Rig --> Game["<b>game</b><br/>progress, saving, settings"]
+    Screens --> Game
+    Game <--> Browser[("Browser storage")]
+    Tests["<b>tests</b>"] -.-> Physics
+    Tests -.-> Data
+    Tools["<b>tools</b><br/>draw the art, make the sound"] -.-> Assets["<b>assets</b>"]
+    Assets --> Render["<b>render</b><br/>light and glow"]
+    Rooms --> Render
+```
 
-You can also open `game.project` in the Defold editor. To run the tests, use `powershell -ExecutionPolicy Bypass -File tools/test.ps1`. The tests also compare the spoken lines with the writer's script. That script gives away the whole story, so it isn't here and the tests skip that part.
+Every main puzzle follows the same five steps:
 
-To redraw the art or remake the sound, you need [Node](https://nodejs.org/): `node tools/art/make.mjs` and `node tools/make_sound.mjs`.
+```mermaid
+flowchart LR
+    A[Explore] --> B[Experiment] --> C[Predict] --> D[Run it]
+    D -- "not yet: see why" --> B
+    D -- "it works" --> E[Record]
+```
 
-## Where things are
+## Installation
+
+You need Windows, [Defold](https://defold.com/) and [Python](https://www.python.org/).
+
+1. Get the code:
+
+   ```powershell
+   git clone https://github.com/Tzenyuan/Entropy.git
+   cd Entropy
+   ```
+
+2. If Defold isn't in `Downloads\Defold-x86_64-win32\Defold`, set `DEFOLD_HOME` to the folder that contains `Defold.exe`.
+
+3. Build the game for the browser:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools/build_web.ps1
+   ```
+
+## Usage
+
+Start a local server, then open <http://localhost:5180>:
+
+```powershell
+python -m http.server 5180 --directory bundle/ENTROPYTheFallingCity
+```
+
+You can also open `game.project` in the Defold editor.
+
+### Controls
+
+| Key | What it does |
+|---|---|
+| **Arrow keys**, or **A** and **D** | Move |
+| **Space**, **Up** or **W** | Jump (hold for a higher jump) |
+| **E** | Use what you are standing beside |
+| **H** | Ask for a hint |
+| **Tab** | Show your current goal |
+| **J** | Open the Research Journal, once you have a page |
+| **Esc** | Return to the main menu |
+
+At machines and with the Gravity Glove, the keys to use appear on screen. In the prologue, **Space** goes on and **Esc** skips. In the Journal, **left** and **right** turn the page.
+
+### For developers
+
+| Task | Command |
+|---|---|
+| Run the tests | `powershell -ExecutionPolicy Bypass -File tools/test.ps1` |
+| Redraw the art (needs [Node](https://nodejs.org/)) | `node tools/art/make.mjs` |
+| Redraw the banners | `node tools/art/banner.mjs` |
+| Remake the sound | `node tools/make_sound.mjs` |
+
+The tests also compare the spoken lines with the writer's script. That script gives away the whole story, so it isn't here and the tests skip that part.
+
+## Project structure
 
 | Folder | What it holds |
 |---|---|
@@ -79,12 +187,17 @@ To redraw the art or remake the sound, you need [Node](https://nodejs.org/): `no
 | `camera` | Following the player, and background depth |
 | `scenery` | Floating objects, the Echoes, radios, chalk drawings, the cleaning robot, animals, lights, sparks, dust, snow, the shaft, NOVA's eye, the storm, the bent air and the late screens |
 | `tools` | Drawing the art, making the sound, building and testing |
+| `tests` | Checks for the puzzles, saving, movement and the menu |
+| `docs` | The banners, the gallery and the Judge's guide pictures |
 
 ## Credits
+
 - **Engine:** Defold.
 - **Inspiration:** Hyper Light Drifter, INSIDE and Eastward. No art or other content from them is used.
 - **Art and lettering:** original, drawn by the code in `tools/art`.
 - **Sound and music:** original, made by `tools/make_sound.mjs`.
+- **Badges:** [Shields.io](https://shields.io/) and [Simple Icons](https://simpleicons.org/).
 
-## Use of AI
-Claude Code, an AI assistant by Anthropic, helped with planning, the story and dialogue, the game code, and the code that makes the art and sound. The game itself contains no AI.
+## License
+
+© 2026 Tzenyuan. All rights reserved. No open-source license has been chosen yet, so please ask before reusing the code, art or sound.
